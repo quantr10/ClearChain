@@ -27,3 +27,6 @@ val ButtonShape = RoundedCornerShape(10.dp)
 
 /** Design system `action-card-shape`: dashboard sections, dashboard action cards and Profile rows. */
 val ActionCardShape = RoundedCornerShape(16.dp)
+
+/** Design system `thumbnail-shape`: product thumbnails. */
+val ThumbnailShape = RoundedCornerShape(8.dp)

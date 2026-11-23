@@ -106,6 +106,11 @@ val TileIconSize = 24.dp
 /** Design system `detail-icon`: the icon in a card detail row. */
 val DetailIconSize = 14.dp
 
+// ── Photos ───────────────────────────────────────────────────────────────────
+
+/** Design system `thumbnail`: a product's picture in a list row. */
+val ThumbnailSize = 48.dp
+
 // ── Maps ─────────────────────────────────────────────────────────────────────
 
 /** Design system `map-pin`: a grocery's pin, and the location picker's. */
