@@ -41,7 +41,6 @@ import com.clearchain.app.domain.model.FoodCategory
 import com.clearchain.app.domain.model.Listing
 import com.clearchain.app.presentation.components.*
 import com.clearchain.app.presentation.navigation.Screen
-import com.clearchain.app.presentation.ngo.locationpicker.LocationPickerScreen
 import com.clearchain.app.ui.theme.ScreenPadding
 import com.clearchain.app.util.UiEvent
 import com.google.android.gms.maps.CameraUpdateFactory
@@ -62,13 +61,19 @@ fun BrowseListingsScreen(
     val state by viewModel.state.collectAsState()
     BlockBackWhile(state.isUpdatingCart)
     val snackbarHostState = remember { SnackbarHostState() }
-    var showLocationSheet by remember { mutableStateOf(false) }
     val touchTracker = rememberGlobalTouchTracker()
     val globalTouch = touchTracker.current
+    val openLocationPicker = {
+        navController.navigate(Screen.LocationPicker.route) { launchSingleTop = true }
+    }
 
+    // With no area saved, the picker opens by itself, once. Saved with the tab's state, so coming
+    // back without choosing doesn't open it again.
+    var pickerOffered by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(state.isLocationSet, state.isCheckingLocation) {
-        if (!state.isCheckingLocation && !state.isLocationSet) {
-            showLocationSheet = true
+        if (!state.isCheckingLocation && !state.isLocationSet && !pickerOffered) {
+            pickerOffered = true
+            openLocationPicker()
         }
     }
 
@@ -100,33 +105,6 @@ fun BrowseListingsScreen(
             onEvent = { viewModel.onEvent(it) },
             onDismiss = { viewModel.onEvent(BrowseListingsEvent.HideFilterSheet) }
         )
-    }
-
-    if (showLocationSheet) {
-        // The picker has its own "choose this location" button, so the dialog only adds Cancel,
-        // and only once a location exists; before that the NGO has to pick one.
-        ConfirmDialog(
-            onDismiss = { if (state.isLocationSet) showLocationSheet = false },
-            icon = Icons.Default.Place,
-            title = stringResource(R.string.location_picker_title),
-            message = stringResource(R.string.msg_choose_location),
-            dismissLabel = stringResource(R.string.cancel),
-            showConfirmButton = false,
-            showDismissButton = state.isLocationSet,
-            dismissible = state.isLocationSet
-        ) {
-            Box(Modifier.fillMaxWidth().height(440.dp)) {
-                LocationPickerScreen(
-                    onLocationSelected = { showLocationSheet = false },
-                    onDismiss = if (state.isLocationSet) {
-                        { showLocationSheet = false }
-                    } else {
-                        null
-                    },
-                    showTopBar = false
-                )
-            }
-        }
     }
 
     Scaffold(
@@ -176,7 +154,7 @@ fun BrowseListingsScreen(
                             // Nothing nearby: the way forward is a wider area or another place.
                             actionLabel = if (nothingNearby) stringResource(R.string.empty_action_change_location) else null,
                             onAction = if (nothingNearby) {
-                                { showLocationSheet = true }
+                                openLocationPicker
                             } else {
                                 null
                             }
@@ -197,7 +175,7 @@ fun BrowseListingsScreen(
                             ClearChainActionIconButton(
                                 icon = Icons.Default.Place,
                                 contentDescription = stringResource(R.string.cd_change_location),
-                                onClick = { showLocationSheet = true },
+                                onClick = openLocationPicker,
                                 tint = MaterialTheme.colorScheme.primary
                             )
                         }

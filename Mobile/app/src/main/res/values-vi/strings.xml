@@ -283,11 +283,11 @@
     <string name="location_detecting">Đang xác định vị trí của bạn…</string>
     <string name="location_move_to_select">Di chuyển bản đồ để chọn</string>
     <string name="location_search_radius">Bán kính tìm kiếm</string>
-    <string name="location_current">Hiện tại</string>
-    <string name="location_profile">Hồ sơ</string>
+    <string name="location_radius_value">%1$d km</string>
+    <string name="location_current">Dùng vị trí của tôi</string>
+    <string name="location_profile">Dùng địa chỉ tổ chức</string>
     <string name="location_search_hint">Thành phố, địa chỉ hoặc địa danh…</string>
     <string name="location_choose_this">Chọn vị trí này</string>
-    <string name="location_search_title">Tìm kiếm địa điểm</string>
 
     <!-- ── Onboarding ── -->
     <string name="onboarding_continue">Tiếp tục</string>

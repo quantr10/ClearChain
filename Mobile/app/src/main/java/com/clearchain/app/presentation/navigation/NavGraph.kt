@@ -299,15 +299,11 @@ fun NavGraph(
             )
         }
 
-        destination(Screen.LocationPicker.route, SystemBarInsets.Both) {
+        destination(Screen.LocationPicker.route, SystemBarInsets.StatusBar) {
             LaunchedEffect(Unit) { onShowBottomBar(false, OrganizationType.NGO) }
             LocationPickerScreen(
-                onLocationSelected = {
-                    navController.navigate(Screen.BrowseListings.route) {
-                        popUpTo(Screen.LocationPicker.route) { inclusive = true }
-                    }
-                },
-                onDismiss = null
+                onLocationSelected = { navController.navigateUp() },
+                onNavigateBack = { navController.navigateUp() }
             )
         }
 

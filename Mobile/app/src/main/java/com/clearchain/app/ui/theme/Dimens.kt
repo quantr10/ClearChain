@@ -131,6 +131,9 @@ val MapPinSize = 44.dp
 /** Design system `map-pin-badge`: the smallest size of the listing count on a grocery's pin. */
 val MapPinBadgeSize = 18.dp
 
+/** Design system `map-min-height`: the smallest height of the location picker's map. */
+val MapMinHeight = 200.dp
+
 /** Design system `map-circle-stroke`: the edge of the search area on a map. */
 val MapCircleStroke = 2.dp
 

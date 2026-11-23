@@ -318,15 +318,15 @@
     <string name="btn_share_label">Share Label</string>
 
     <!-- ── Location Picker ── -->
-    <string name="location_picker_title">Choose Location</string>
+    <string name="location_picker_title">Choose location</string>
     <string name="location_detecting">Detecting your location…</string>
     <string name="location_move_to_select">Move map to select</string>
-    <string name="location_search_radius">Search Radius</string>
-    <string name="location_current">Current</string>
-    <string name="location_profile">Profile</string>
+    <string name="location_search_radius">Search radius</string>
+    <string name="location_radius_value">%1$d km</string>
+    <string name="location_current">Use my location</string>
+    <string name="location_profile">Use our address</string>
     <string name="location_search_hint">City, address, or landmark…</string>
     <string name="location_choose_this">Choose this location</string>
-    <string name="location_search_title">Search for a place</string>
 
     <!-- ── Onboarding ── -->
     <string name="onboarding_continue">Continue</string>
@@ -1164,7 +1164,7 @@
     <string name="time_hours_ago_compact">%1$dh ago</string>
 
     <string name="error_save_location_failed">Failed to save location</string>
-    <string name="label_selected_location">Selected Location</string>
+    <string name="label_selected_location">Selected location</string>
     <string name="error_submit_dispute_failed">Failed to submit dispute</string>
     <string name="error_distribute_item_failed">Failed to distribute item</string>
     <string name="error_load_listings">Failed to load listings</string>

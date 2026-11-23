@@ -4,10 +4,12 @@ import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Context
 import android.location.Geocoder
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
@@ -15,12 +17,18 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.min
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -29,6 +37,18 @@ import com.clearchain.app.data.local.LocationPreferenceStore
 import com.clearchain.app.domain.model.LocationPreference
 import com.clearchain.app.domain.usecase.auth.GetCurrentUserUseCase
 import com.clearchain.app.presentation.components.*
+import com.clearchain.app.ui.theme.ButtonShape
+import com.clearchain.app.ui.theme.CardPadding
+import com.clearchain.app.ui.theme.ControlHeight
+import com.clearchain.app.ui.theme.ControlIconSize
+import com.clearchain.app.ui.theme.DetailIconSize
+import com.clearchain.app.ui.theme.IconGap
+import com.clearchain.app.ui.theme.LabelGap
+import com.clearchain.app.ui.theme.ListGap
+import com.clearchain.app.ui.theme.MapMinHeight
+import com.clearchain.app.ui.theme.MapPinSize
+import com.clearchain.app.ui.theme.MinTouchTarget
+import com.clearchain.app.ui.theme.OverlayElevation
 import com.clearchain.app.ui.theme.ScreenHPadding
 import com.clearchain.app.ui.theme.ScreenPadding
 import com.clearchain.app.util.UiEvent
@@ -257,7 +277,7 @@ class LocationPickerViewModel @Inject constructor(
                 it.copy(
                     latitude = s.profileLat,
                     longitude = s.profileLng,
-                    displayName = s.profileCity ?: "Profile Location",
+                    displayName = s.profileCity ?: "",
                     cameraMoveId = it.cameraMoveId + 1
                 )
             }
@@ -311,26 +331,51 @@ class LocationPickerViewModel @Inject constructor(
             @Suppress("DEPRECATION")
             geocoder.getFromLocation(lat, lng, 1)
         }
-            ?.firstOrNull()?.let { it.locality ?: it.subAdminArea ?: it.adminArea ?: "Unknown" } ?: "Unknown"
+            ?.firstOrNull()?.let { it.locality ?: it.subAdminArea ?: it.adminArea ?: "" } ?: ""
     } catch (_: Exception) {
-        "Unknown"
+        ""
     }
 }
 
 // ── Screen ───────────────────────────────────────────────────────────────────
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalPermissionsApi::class)
+private const val MIN_RADIUS_KM = 1
+private const val MAX_RADIUS_KM = 50
+
+/** How long the camera takes to move to a spot chosen off the map. */
+private const val CAMERA_MOVE_MS = 600
+
+/** Where the camera starts when there's no spot to show: the whole US, where the organizations are. */
+private val NoSpotCamera = CameraPosition.fromLatLngZoom(LatLng(39.8, -98.6), 3f)
+
+/** Whether a spot has been chosen; until then the view model's is 0, 0. */
+private val LocationPickerState.hasSpot: Boolean
+    get() = latitude != 0.0 || longitude != 0.0
+
+/**
+ * Chooses the area Browse searches: a spot, found by searching, moving the map, GPS or the organization's address,
+ * and a radius around it. [onLocationSelected] runs once the choice is saved.
+ */
+@OptIn(ExperimentalPermissionsApi::class)
 @Composable
 fun LocationPickerScreen(
     onLocationSelected: () -> Unit,
-    onDismiss: (() -> Unit)? = null,
-    showTopBar: Boolean = true,
+    onNavigateBack: () -> Unit,
     viewModel: LocationPickerViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsState()
     val context = LocalContext.current
+    val focusManager = LocalFocusManager.current
     val geocoder = remember { Geocoder(context, Locale.getDefault()) }
-    val locationPermission = rememberPermissionState(Manifest.permission.ACCESS_FINE_LOCATION)
+    // "Use my location" is waiting for the permission.
+    var pendingGps by remember { mutableStateOf(false) }
+    val locationPermission = rememberPermissionState(Manifest.permission.ACCESS_FINE_LOCATION) { granted ->
+        if (!granted) {
+            pendingGps = false
+            // If the first detection was waiting for this, it can't work, and calling it ends the wait.
+            viewModel.autoDetectLocation(context, geocoder)
+        }
+    }
 
     // Auto-detect GPS for first-time users
     LaunchedEffect(state.needsGpsAutoDetect, locationPermission.status.isGranted) {
@@ -346,12 +391,11 @@ fun LocationPickerScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     LaunchedEffect(Unit) {
         viewModel.uiEvent.collect { event ->
-            if (event is UiEvent.ShowSnackbar) snackbarHostState.showSnackbar(event.message)
+            if (event is UiEvent.ShowSnackbar) launchSnackbar(snackbarHostState, event.message)
         }
     }
 
     // After permission granted → retry auto-detect
-    var pendingGps by remember { mutableStateOf(false) }
     LaunchedEffect(locationPermission.status.isGranted) {
         if (locationPermission.status.isGranted && pendingGps) {
             pendingGps = false
@@ -360,153 +404,51 @@ fun LocationPickerScreen(
     }
 
     Scaffold(
+        contentWindowInsets = KeyboardOrNavigationBar,
         snackbarHost = { ClearChainSnackbarHost(snackbarHostState) },
-        containerColor = MaterialTheme.colorScheme.background
-    ) { padding ->
-        if (state.isInitializing) {
-            LoadingState(
-                modifier = Modifier.fillMaxSize().padding(padding),
-                message = stringResource(R.string.location_detecting)
-            )
-            return@Scaffold
-        }
-
-        val cameraPositionState = rememberCameraPositionState {
-            position = CameraPosition.fromLatLngZoom(
-                LatLng(state.latitude, state.longitude), getZoomForRadius(state.radiusKm)
-            )
-        }
-
-        // Camera animation trigger
-        LaunchedEffect(state.cameraMoveId) {
-            if (state.cameraMoveId > 0) {
-                cameraPositionState.animate(
-                    CameraUpdateFactory.newLatLngZoom(LatLng(state.latitude, state.longitude), getZoomForRadius(state.radiusKm)),
-                    600
-                )
-            }
-        }
-
-        // Map stopped → get center
-        LaunchedEffect(cameraPositionState.isMoving) {
-            if (!cameraPositionState.isMoving) viewModel.onMapCenterChanged(cameraPositionState.position.target, geocoder)
-        }
-
-        // Radius zoom
-        LaunchedEffect(state.radiusKm) {
-            cameraPositionState.animate(CameraUpdateFactory.newLatLngZoom(cameraPositionState.position.target, getZoomForRadius(state.radiusKm)))
-        }
-
-        Column(Modifier.fillMaxSize().padding(padding)) {
-            if (showTopBar) {
-                ScreenTitleRow(
-                    title = stringResource(R.string.location_picker_title),
-                    backEnabled = !state.isSavingLocation,
-                    onBack = onDismiss,
-                    modifier = Modifier.padding(horizontal = ScreenHPadding)
-                )
-            }
-
-            // ── Map ──────────────────────────────────────────────────────────
-            Box(Modifier.fillMaxWidth().weight(0.45f)) {
-                GoogleMap(
-                    modifier = Modifier.fillMaxSize(),
-                    cameraPositionState = cameraPositionState,
-                    uiSettings = MapUiSettings(zoomControlsEnabled = false, myLocationButtonEnabled = false)
-                ) {
-                    Circle(
-                        center = cameraPositionState.position.target,
-                        radius = state.radiusKm * 1000.0,
-                        strokeColor = androidx.compose.ui.graphics.Color(0xFF2E7D32),
-                        strokeWidth = 2.5f,
-                        fillColor = androidx.compose.ui.graphics.Color(0x182E7D32)
+        bottomBar = {
+            if (!state.isInitializing && !state.showSuggestions) {
+                BottomActionBar {
+                    ClearChainButton(
+                        text = stringResource(R.string.location_choose_this),
+                        onClick = { viewModel.saveAndFinish(onLocationSelected) },
+                        enabled = state.hasSpot && !state.isLoadingGps,
+                        loading = state.isSavingLocation,
+                        icon = Icons.Default.Check
                     )
                 }
-                // Center pin
-                Icon(Icons.Default.Place, "Pin", Modifier.size(44.dp).align(Alignment.Center).offset(y = (-22).dp), tint = MaterialTheme.colorScheme.primary)
-                // Location badge
-                Surface(Modifier.align(Alignment.TopCenter).padding(top = 8.dp), shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surface.copy(alpha = 0.95f), shadowElevation = 3.dp) {
-                    Row(Modifier.padding(horizontal = 14.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        if (state.isReverseGeocoding) {
-                            InlineSpinner()
-                        } else {
-                            Icon(Icons.Default.Place, null, Modifier.size(14.dp), tint = MaterialTheme.colorScheme.primary)
-                        }
-                        Text(state.displayName.ifBlank { stringResource(R.string.location_move_to_select) }, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    }
-                }
             }
-
-            // ── Controls ─────────────────────────────────────────────────────
-            Column(
-                Modifier.fillMaxWidth().weight(0.55f).verticalScroll(rememberScrollState()).padding(ScreenPadding),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                // Radius
-                Card(shape = RoundedCornerShape(12.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f))) {
-                    Column(
-                        modifier = Modifier.padding(12.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                            Text(stringResource(R.string.location_search_radius), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
-                            Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.primary) {
-                                Text("${state.radiusKm} km", Modifier.padding(horizontal = 8.dp, vertical = 3.dp), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimary)
-                            }
-                        }
-                        Slider(
-                            value = state.radiusKm.toFloat(),
-                            onValueChange = { viewModel.onRadiusChanged(it.toInt()) },
-                            valueRange = 1f..50f,
-                            steps = 0,
-                            enabled = !state.isSavingLocation,
-                            modifier = Modifier.height(28.dp)
-                        )
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                            Text("1 km", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            Text("50 km", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                    }
-                }
-
-                // Search
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(stringResource(R.string.location_search_title), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+        },
+        containerColor = MaterialTheme.colorScheme.background
+    ) { padding ->
+        Column(Modifier.fillMaxSize().padding(padding)) {
+            ScreenTitleRow(
+                title = stringResource(R.string.location_picker_title),
+                backEnabled = !state.isSavingLocation,
+                onBack = onNavigateBack,
+                modifier = Modifier.padding(horizontal = ScreenHPadding)
+            )
+            if (state.isInitializing) {
+                LoadingState(
+                    modifier = Modifier.fillMaxSize(),
+                    message = stringResource(R.string.location_detecting)
+                )
+            } else {
+                Column(Modifier.padding(horizontal = ScreenHPadding)) {
                     SearchBar(
                         query = state.searchQuery,
                         onQueryChange = { viewModel.onSearchQueryChanged(it, geocoder) },
                         placeholder = stringResource(R.string.location_search_hint),
-                        modifier = Modifier.fillMaxWidth(),
                         enabled = !state.isSavingLocation
                     )
                     UpdatingBar(visible = state.isSearching)
-
-                    if (state.showSuggestions) {
-                        state.searchSuggestions.forEachIndexed { index, suggestion ->
-                            Row(
-                                Modifier.fillMaxWidth().clickable(enabled = !state.isSavingLocation) { viewModel.onSuggestionSelected(suggestion) }.disabledIf(state.isSavingLocation).padding(vertical = 8.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                Surface(shape = RoundedCornerShape(8.dp), color = MaterialTheme.colorScheme.primaryContainer, modifier = Modifier.size(24.dp)) {
-                                    Box(contentAlignment = Alignment.Center) { Icon(Icons.Default.Place, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary) }
-                                }
-                                Column(Modifier.weight(1f)) {
-                                    Text(suggestion.name, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                    Text(suggestion.fullAddress, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                                }
-                                Icon(Icons.Default.NorthEast, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f))
-                            }
-                            if (index < state.searchSuggestions.lastIndex) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-                        }
-                    }
                 }
-
-                // Quick buttons
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    ClearChainOutlinedButton(
-                        text = stringResource(R.string.location_current),
-                        onClick = {
+                Box(Modifier.fillMaxWidth().weight(1f)) {
+                    PickerBody(
+                        state = state,
+                        onCenterChanged = { viewModel.onMapCenterChanged(it, geocoder) },
+                        onRadiusChanged = viewModel::onRadiusChanged,
+                        onUseCurrentLocation = {
                             if (locationPermission.status.isGranted) {
                                 viewModel.useCurrentLocation(context, geocoder)
                             } else {
@@ -514,7 +456,68 @@ fun LocationPickerScreen(
                                 locationPermission.launchPermissionRequest()
                             }
                         },
-                        modifier = Modifier.weight(1f).height(44.dp),
+                        onUseProfileLocation = viewModel::useProfileLocation,
+                        // Under the suggestions it stays composed, so the map isn't built again, but isn't read.
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .then(if (state.showSuggestions) Modifier.clearAndSetSemantics { } else Modifier)
+                    )
+                    if (state.showSuggestions) {
+                        SuggestionList(
+                            suggestions = state.searchSuggestions,
+                            enabled = !state.isSavingLocation,
+                            onSelect = {
+                                focusManager.clearFocus()
+                                viewModel.onSuggestionSelected(it)
+                            },
+                            modifier = Modifier.fillMaxSize()
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** The map, over the controls that choose its spot and radius. */
+@Composable
+private fun PickerBody(
+    state: LocationPickerState,
+    onCenterChanged: (LatLng) -> Unit,
+    onRadiusChanged: (Int) -> Unit,
+    onUseCurrentLocation: () -> Unit,
+    onUseProfileLocation: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    BoxWithConstraints(modifier.padding(ScreenPadding)) {
+        val roomUnderMap = maxHeight - MapMinHeight - ListGap
+        // In landscape and above the keyboard there isn't room for both, so they share what there is.
+        val controlsMaxHeight = if (roomUnderMap >= MinTouchTarget) roomUnderMap else maxHeight / 2
+        Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(ListGap)) {
+            PickerMap(
+                state = state,
+                onCenterChanged = onCenterChanged,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+                    .clip(MaterialTheme.shapes.medium)
+            )
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(max = controlsMaxHeight)
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(ListGap)
+            ) {
+                RadiusCard(
+                    radiusKm = state.radiusKm,
+                    enabled = !state.isSavingLocation,
+                    onRadiusChanged = onRadiusChanged
+                )
+                EqualOrStackedRow(Modifier.fillMaxWidth()) {
+                    ClearChainOutlinedButton(
+                        text = stringResource(R.string.location_current),
+                        onClick = onUseCurrentLocation,
                         enabled = !state.isSavingLocation,
                         loading = state.isLoadingGps,
                         icon = Icons.Default.MyLocation
@@ -522,36 +525,206 @@ fun LocationPickerScreen(
                     if (state.hasProfileLocation) {
                         ClearChainOutlinedButton(
                             text = stringResource(R.string.location_profile),
-                            onClick = { viewModel.useProfileLocation() },
-                            modifier = Modifier.weight(1f).height(44.dp),
+                            onClick = onUseProfileLocation,
                             enabled = !state.isLoadingGps && !state.isSavingLocation,
-                            icon = Icons.Default.Person
+                            icon = Icons.Default.Business
                         )
                     }
                 }
-
-                // Choose
-                ClearChainButton(
-                    text = stringResource(R.string.location_choose_this),
-                    onClick = { viewModel.saveAndFinish(onLocationSelected) },
-                    modifier = Modifier.fillMaxWidth(),
-                    enabled = !state.isLoadingGps,
-                    loading = state.isSavingLocation,
-                    icon = Icons.Default.Check
-                )
-                Spacer(Modifier.height(8.dp))
             }
         }
     }
 }
 
-private fun getZoomForRadius(radiusKm: Int): Float = when {
-    radiusKm <= 1 -> 15f
-    radiusKm <= 3 -> 13.5f
-    radiusKm <= 5 -> 12.5f
-    radiusKm <= 10 -> 11.5f
-    radiusKm <= 20 -> 10.5f
-    radiusKm <= 30 -> 9.5f
-    radiusKm <= 50 -> 9f
-    else -> 8f
+/** The map the spot is chosen on: a pin held at its centre, the search area around it, and the place's name. */
+@Composable
+private fun PickerMap(
+    state: LocationPickerState,
+    onCenterChanged: (LatLng) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    BoxWithConstraints(modifier) {
+        val mapSize = min(maxWidth, maxHeight)
+        val areaZoom by rememberUpdatedState(searchAreaZoom(state.radiusKm, state.latitude, mapSize))
+        val cameraPositionState = rememberCameraPositionState {
+            position = if (state.hasSpot) {
+                CameraPosition.fromLatLngZoom(LatLng(state.latitude, state.longitude), areaZoom)
+            } else {
+                NoSpotCamera
+            }
+        }
+
+        // Camera animation trigger
+        LaunchedEffect(state.cameraMoveId) {
+            if (state.cameraMoveId > 0) {
+                cameraPositionState.animate(
+                    CameraUpdateFactory.newLatLngZoom(LatLng(state.latitude, state.longitude), areaZoom),
+                    CAMERA_MOVE_MS
+                )
+            }
+        }
+
+        // Map stopped → get center. With no spot yet, only a move the user made chooses one.
+        LaunchedEffect(cameraPositionState.isMoving) {
+            val movedByUser = cameraPositionState.cameraMoveStartedReason == CameraMoveStartedReason.GESTURE
+            if (!cameraPositionState.isMoving && (state.hasSpot || movedByUser)) {
+                onCenterChanged(cameraPositionState.position.target)
+            }
+        }
+
+        // Radius zoom
+        LaunchedEffect(state.radiusKm) {
+            if (state.hasSpot) {
+                cameraPositionState.animate(
+                    CameraUpdateFactory.newLatLngZoom(cameraPositionState.position.target, areaZoom)
+                )
+            }
+        }
+
+        ClearChainMap(cameraPositionState = cameraPositionState, modifier = Modifier.fillMaxSize()) {
+            SearchAreaCircle(center = cameraPositionState.position.target, radiusKm = state.radiusKm)
+        }
+        // Its tip marks the centre.
+        Icon(
+            Icons.Default.Place,
+            contentDescription = null,
+            modifier = Modifier
+                .align(Alignment.Center)
+                .offset(y = -MapPinSize / 2)
+                .size(MapPinSize),
+            tint = MaterialTheme.colorScheme.primary
+        )
+        PlaceLabel(
+            place = when {
+                !state.hasSpot -> stringResource(R.string.location_move_to_select)
+                else -> state.displayName.ifBlank { stringResource(R.string.label_selected_location) }
+            },
+            lookingUp = state.isReverseGeocoding,
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .padding(ListGap)
+        )
+    }
+}
+
+/** The chosen place's name on the map, with a spinner while it's [lookingUp] a new one. */
+@Composable
+private fun PlaceLabel(place: String, lookingUp: Boolean, modifier: Modifier = Modifier) {
+    Surface(
+        modifier = modifier.clearAndSetSemantics {
+            contentDescription = place
+            liveRegion = LiveRegionMode.Polite
+        },
+        shape = ButtonShape,
+        color = MaterialTheme.colorScheme.surface,
+        shadowElevation = OverlayElevation
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = CardPadding, vertical = IconGap),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(IconGap)
+        ) {
+            if (lookingUp) {
+                InlineSpinner()
+            } else {
+                Icon(
+                    Icons.Default.Place,
+                    contentDescription = null,
+                    modifier = Modifier.size(DetailIconSize),
+                    tint = MaterialTheme.colorScheme.primary
+                )
+            }
+            Text(place, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
+        }
+    }
+}
+
+/** The search radius and its slider. */
+@Composable
+private fun RadiusCard(radiusKm: Int, enabled: Boolean, onRadiusChanged: (Int) -> Unit) {
+    val label = stringResource(R.string.location_search_radius)
+    val value = stringResource(R.string.location_radius_value, radiusKm)
+    SectionCard(
+        title = label,
+        action = {
+            Text(
+                value,
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.primary
+            )
+        }
+    ) {
+        Slider(
+            value = radiusKm.toFloat(),
+            onValueChange = { onRadiusChanged(it.toInt()) },
+            valueRange = MIN_RADIUS_KM.toFloat()..MAX_RADIUS_KM.toFloat(),
+            enabled = enabled,
+            modifier = Modifier
+                .height(ControlHeight)
+                .semantics {
+                    contentDescription = label
+                    stateDescription = value
+                }
+        )
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            listOf(MIN_RADIUS_KM, MAX_RADIUS_KM).forEach { end ->
+                Text(
+                    stringResource(R.string.location_radius_value, end),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+    }
+}
+
+/** The places a search found, covering everything under the search field. */
+@Composable
+private fun SuggestionList(
+    suggestions: List<PlaceSuggestion>,
+    enabled: Boolean,
+    onSelect: (PlaceSuggestion) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    LazyColumn(
+        modifier = modifier.background(MaterialTheme.colorScheme.background),
+        contentPadding = ScreenPadding
+    ) {
+        itemsIndexed(suggestions) { index, suggestion ->
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = MinTouchTarget)
+                    .clickable(enabled = enabled) { onSelect(suggestion) }
+                    .disabledIf(!enabled)
+                    .padding(vertical = ListGap),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(ListGap)
+            ) {
+                Icon(
+                    Icons.Default.Place,
+                    contentDescription = null,
+                    modifier = Modifier.size(ControlIconSize),
+                    tint = MaterialTheme.colorScheme.primary
+                )
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(LabelGap)) {
+                    Text(
+                        suggestion.name,
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Text(
+                        suggestion.fullAddress,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+            if (index < suggestions.lastIndex) {
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            }
+        }
+    }
 }
