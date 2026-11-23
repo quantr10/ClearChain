@@ -193,7 +193,7 @@
     <string name="cd_wheel_minute">Phút</string>
     <string name="msg_select_time_wheels">Cuộn các vòng quay để chọn giờ và phút.</string>
     <string name="msg_pickup_checklist">Xác nhận từng mục bên dưới trước khi hoàn tất việc nhận hàng.</string>
-    <string name="msg_choose_location">Chọn khu vực bạn muốn tìm các tin đăng.</string>
+    <string name="msg_choose_location">Chọn khu vực bạn muốn tìm niêm yết.</string>
     <string name="label_select_time">Chọn giờ</string>
     <string name="label_select_pickup_time">Chọn giờ lấy hàng</string>
     <string name="no_pickup_times_today">Không còn giờ lấy hàng nào hôm nay — hãy chọn ngày khác</string>
@@ -387,6 +387,9 @@
     <string name="search_listings_placeholder">Tìm kiếm niêm yết…</string>
 
     <!-- Browse Listings -->
+    <string name="browse_area">%1$s · %2$d km</string>
+    <string name="browse_choose_area">Chọn một vị trí</string>
+    <string name="action_choose_location">Chọn vị trí</string>
     <string name="action_clear_all">Xóa tất cả</string>
     <string name="action_apply_filters">Áp dụng bộ lọc</string>
     <string name="filter_category">Danh mục</string>
@@ -584,6 +587,7 @@
     <string name="empty_no_listings_filter">Không có niêm yết phù hợp bộ lọc</string>
 
     <!-- Browse Listings empty states -->
+    <string name="empty_no_location_title">Bạn muốn tìm ở đâu?</string>
     <string name="empty_no_saved_listings">Không có niêm yết đã lưu</string>
     <string name="empty_no_saved_subtitle">Nhấn trái tim trên niêm yết để lưu</string>
     <string name="empty_no_nearby_listings">Không có niêm yết gần đây</string>
@@ -716,7 +720,7 @@
     <string name="snack_pickup_confirmed">Đã xác nhận lấy hàng!</string>
     <string name="snack_new_request_from">Yêu cầu lấy hàng mới từ %1$s</string>
     <string name="snack_request_cancelled_by">Yêu cầu bị hủy bởi %1$s</string>
-    <string name="snack_new_listing">Có danh sách mới: %1$s</string>
+    <string name="snack_new_listing">Có niêm yết mới: %1$s</string>
     <string name="snack_listing_deleted">Đã xóa danh sách</string>
     <string name="snack_listing_archived">Đã lưu trữ danh sách</string>
     <string name="snack_listing_restored">Đã khôi phục danh sách</string>
@@ -937,6 +941,13 @@
     <string name="error_delete_account_failed">Không thể xóa tài khoản</string>
 
     <!-- Browse listings accessibility -->
+    <string name="cd_search_area">Khu vực tìm kiếm: %1$s, trong bán kính %2$d km</string>
+    <string name="cd_show_map">Hiện bản đồ</string>
+    <string name="cd_show_list">Hiện danh sách</string>
+    <string name="cd_open_filters">Mở bộ lọc</string>
+    <plurals name="cd_open_filters_active">
+        <item quantity="other">Mở bộ lọc, đang dùng %d</item>
+    </plurals>
     <string name="cd_save_listing">Lưu niêm yết</string>
     <string name="cd_remove_from_saved">Xóa khỏi đã lưu</string>
     <string name="cd_create_listing">Tạo niêm yết</string>

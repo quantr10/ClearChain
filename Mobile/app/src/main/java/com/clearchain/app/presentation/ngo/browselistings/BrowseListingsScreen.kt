@@ -13,6 +13,7 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ViewList
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -23,10 +24,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
@@ -41,7 +45,17 @@ import com.clearchain.app.domain.model.FoodCategory
 import com.clearchain.app.domain.model.Listing
 import com.clearchain.app.presentation.components.*
 import com.clearchain.app.presentation.navigation.Screen
+import com.clearchain.app.ui.theme.ActionIconButtonSize
+import com.clearchain.app.ui.theme.ButtonShape
+import com.clearchain.app.ui.theme.ControlHeight
+import com.clearchain.app.ui.theme.ControlIconSize
+import com.clearchain.app.ui.theme.ControlPadding
+import com.clearchain.app.ui.theme.IconGap
+import com.clearchain.app.ui.theme.LabelGap
+import com.clearchain.app.ui.theme.ListGap
+import com.clearchain.app.ui.theme.ScreenHPadding
 import com.clearchain.app.ui.theme.ScreenPadding
+import com.clearchain.app.util.HapticUtils
 import com.clearchain.app.util.UiEvent
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.model.CameraPosition
@@ -80,7 +94,7 @@ fun BrowseListingsScreen(
     LaunchedEffect(key1 = true) {
         viewModel.uiEvent.collect { event ->
             when (event) {
-                is UiEvent.ShowSnackbar -> snackbarHostState.showSnackbar(event.message)
+                is UiEvent.ShowSnackbar -> launchSnackbar(snackbarHostState, event.message)
                 is UiEvent.Navigate -> navController.navigate(event.route)
                 else -> Unit
             }
@@ -121,6 +135,14 @@ fun BrowseListingsScreen(
         ) {
             Column(modifier = Modifier.fillMaxSize()) {
                 val listAreaState = when {
+                    state.isCheckingLocation -> ListAreaState.Loading
+                    !state.isLocationSet -> ListAreaState.Empty(
+                        icon = Icons.Default.Place,
+                        title = stringResource(R.string.empty_no_location_title),
+                        subtitle = stringResource(R.string.msg_choose_location),
+                        actionLabel = stringResource(R.string.action_choose_location),
+                        onAction = openLocationPicker
+                    )
                     state.isLoading && state.allListings.isEmpty() -> ListAreaState.Loading
                     state.error != null && state.allListings.isEmpty() -> ListAreaState.Error(
                         title = stringResource(R.string.error_generic),
@@ -165,20 +187,12 @@ fun BrowseListingsScreen(
 
                 // ── Static header ────────────────────────────────────────────
                 ListScreenHeader {
-                    // Row 1: Search + location pin + filter
+                    // Row 1: Search + cart + filter
                     ListHeaderSearchRow(
                         query = state.searchQuery,
                         onQueryChange = { viewModel.onEvent(BrowseListingsEvent.SearchQueryChanged(it)) },
                         placeholder = stringResource(R.string.hint_search_by_name_grocery)
                     ) {
-                        if (state.isLocationSet) {
-                            ClearChainActionIconButton(
-                                icon = Icons.Default.Place,
-                                contentDescription = stringResource(R.string.cd_change_location),
-                                onClick = openLocationPicker,
-                                tint = MaterialTheme.colorScheme.primary
-                            )
-                        }
                         val cartCount = state.cartItemsByListingId.size
                         BadgedBox(
                             badge = {
@@ -200,29 +214,31 @@ fun BrowseListingsScreen(
                                 tint = MaterialTheme.colorScheme.primary
                             )
                         }
+                        val filterCount = state.activeFilterCount
                         BadgedBox(
                             badge = {
-                                if (state.activeFilterCount > 0) Badge { Text(state.activeFilterCount.toString()) }
+                                if (filterCount > 0) {
+                                    Badge(Modifier.clearAndSetSemantics {}) { Text(filterCount.toString()) }
+                                }
                             }
                         ) {
                             ClearChainActionIconButton(
                                 icon = Icons.Default.Tune,
-                                contentDescription = stringResource(R.string.advanced_filters),
+                                contentDescription = if (filterCount > 0) {
+                                    pluralStringResource(R.plurals.cd_open_filters_active, filterCount, filterCount)
+                                } else {
+                                    stringResource(R.string.cd_open_filters)
+                                },
                                 onClick = { viewModel.onEvent(BrowseListingsEvent.ShowFilterSheet) }
                             )
                         }
                     }
 
-                    // Row 2: List | Map tab switcher
-                    FilterChipsRow(
-                        tabs = listOf(
-                            false to stringResource(R.string.tab_list_view),
-                            true to stringResource(R.string.tab_map_view)
-                        ),
-                        selectedTab = state.showMapView,
-                        onTabSelected = { mapView ->
-                            if (mapView != state.showMapView) viewModel.onEvent(BrowseListingsEvent.ToggleMapView)
-                        }
+                    // Row 2: Search area + view switch
+                    SearchAreaRow(
+                        state = state,
+                        onChangeArea = openLocationPicker,
+                        onToggleMapView = { viewModel.onEvent(BrowseListingsEvent.ToggleMapView) }
                     )
 
                     // Row 3: Sort (list mode only)
@@ -240,16 +256,29 @@ fun BrowseListingsScreen(
                 // ── Content ──────────────────────────────────────────────────
                 Box(modifier = Modifier.fillMaxWidth().weight(1f)) {
                     if (state.showMapView) {
-                        when (listAreaState) {
-                            ListAreaState.Loading -> LoadingState(Modifier.fillMaxSize())
-                            is ListAreaState.Error -> EmptyState(
+                        when {
+                            listAreaState is ListAreaState.Loading -> LoadingState(Modifier.fillMaxSize())
+                            listAreaState is ListAreaState.Error -> EmptyState(
                                 icon = Icons.Default.ErrorOutline,
                                 title = listAreaState.title,
                                 subtitle = listAreaState.message,
                                 actionLabel = stringResource(R.string.retry),
                                 onAction = listAreaState.onRetry
                             )
-                            else -> GroceryMapView(state = state, viewModel = viewModel, navController = navController, globalTouch = globalTouch)
+                            // With a location, an empty result still shows the map.
+                            listAreaState is ListAreaState.Empty && !state.isLocationSet -> EmptyState(
+                                icon = listAreaState.icon,
+                                title = listAreaState.title,
+                                subtitle = listAreaState.subtitle,
+                                actionLabel = listAreaState.actionLabel,
+                                onAction = listAreaState.onAction
+                            )
+                            else -> GroceryMapView(
+                                state = state,
+                                viewModel = viewModel,
+                                navController = navController,
+                                globalTouch = globalTouch
+                            )
                         }
                     } else {
                         ListingsListView(
@@ -266,6 +295,94 @@ fun BrowseListingsScreen(
     }
 }
 
+// ── Header ───────────────────────────────────────────────────────────────────
+
+/**
+ * The area being searched, which opens the location picker, and a switch to the other view. When
+ * they don't fit on one line, the switch moves below.
+ */
+@Composable
+private fun SearchAreaRow(
+    state: BrowseListingsState,
+    onChangeArea: () -> Unit,
+    onToggleMapView: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    // Keeps the row at its controls' height, as the search row above it does; Compose widens the
+    // touch areas to 48.dp on its own.
+    CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
+        FlowRow(
+            modifier = modifier
+                .fillMaxWidth()
+                .padding(horizontal = ScreenHPadding),
+            horizontalArrangement = Arrangement.spacedBy(ListGap),
+            verticalArrangement = Arrangement.spacedBy(ListGap),
+            itemVerticalAlignment = Alignment.CenterVertically
+        ) {
+            SearchAreaButton(state = state, onClick = onChangeArea, modifier = Modifier.weight(1f))
+            val switchName = stringResource(if (state.showMapView) R.string.cd_show_list else R.string.cd_show_map)
+            ClearChainOutlinedButton(
+                text = stringResource(if (state.showMapView) R.string.tab_list_view else R.string.tab_map_view),
+                onClick = onToggleMapView,
+                modifier = Modifier.semantics { contentDescription = switchName },
+                icon = if (state.showMapView) Icons.AutoMirrored.Filled.ViewList else Icons.Default.Map
+            )
+        }
+    }
+}
+
+/** The searched place and radius, on a button that opens the location picker. */
+@Composable
+private fun SearchAreaButton(state: BrowseListingsState, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val changeLocation = stringResource(R.string.cd_change_location)
+    val chooseArea = stringResource(R.string.browse_choose_area)
+    val place = state.locationDisplayName.ifBlank { stringResource(R.string.label_selected_location) }
+    val area = when {
+        state.isLocationSet -> stringResource(R.string.browse_area, place, state.radiusKm)
+        state.isCheckingLocation -> ""
+        else -> chooseArea
+    }
+    val name = when {
+        state.isLocationSet -> stringResource(R.string.cd_search_area, place, state.radiusKm)
+        else -> chooseArea
+    }
+    Row(
+        modifier = modifier
+            .heightIn(min = ControlHeight)
+            .clip(ButtonShape)
+            .background(MaterialTheme.colorScheme.surfaceVariant)
+            .clickable(onClickLabel = changeLocation, role = Role.Button) {
+                HapticUtils.tick(context)
+                onClick()
+            }
+            .semantics { contentDescription = name }
+            .padding(horizontal = ControlPadding, vertical = LabelGap),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(IconGap)
+    ) {
+        Icon(
+            Icons.Default.Place,
+            contentDescription = null,
+            modifier = Modifier.size(ControlIconSize),
+            tint = MaterialTheme.colorScheme.primary
+        )
+        Text(
+            area,
+            modifier = Modifier.weight(1f).clearAndSetSemantics { },
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onSurface
+        )
+        Icon(
+            Icons.Default.KeyboardArrowDown,
+            contentDescription = null,
+            modifier = Modifier.size(ControlIconSize),
+            tint = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
 // ── List view ────────────────────────────────────────────────────────────────
 
 @Composable
@@ -279,11 +396,16 @@ private fun ListingsListView(
     ListArea(
         state = areaState,
         isRefreshing = state.isRefreshing,
-        onRefresh = { viewModel.onEvent(BrowseListingsEvent.RefreshListings) }
+        // With no area chosen there's nothing to refresh.
+        onRefresh = if (state.isLocationSet || state.isCheckingLocation) {
+            { viewModel.onEvent(BrowseListingsEvent.RefreshListings) }
+        } else {
+            null
+        }
     ) {
         LazyColumn(
             contentPadding = ScreenPadding,
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+            verticalArrangement = Arrangement.spacedBy(ListGap)
         ) {
             items(items = state.filteredListings, key = { it.id }) { listing ->
                 val isFavorited = listing.id in state.favoritedIds
@@ -291,19 +413,23 @@ private fun ListingsListView(
                 ListingCard(
                     listing = listing,
                     showGroceryInfo = true,
-                    modifier = Modifier.clickable {
-                        navController.navigate(Screen.ListingDetail.createRoute(listing.id))
-                    },
+                    onClick = { navController.navigate(Screen.ListingDetail.createRoute(listing.id)) },
                     topRightAction = {
                         IconButton(
                             onClick = { viewModel.onEvent(BrowseListingsEvent.ToggleFavorite(listing.id)) },
-                            modifier = Modifier.size(24.dp)
+                            modifier = Modifier.size(ActionIconButtonSize)
                         ) {
                             Icon(
                                 imageVector = if (isFavorited) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
-                                contentDescription = if (isFavorited) stringResource(R.string.cd_remove_from_saved) else stringResource(R.string.cd_save_listing),
-                                tint = if (isFavorited) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.size(18.dp)
+                                contentDescription = stringResource(
+                                    if (isFavorited) R.string.cd_remove_from_saved else R.string.cd_save_listing
+                                ),
+                                tint = if (isFavorited) {
+                                    MaterialTheme.colorScheme.error
+                                } else {
+                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                },
+                                modifier = Modifier.size(ControlIconSize)
                             )
                         }
                     },
@@ -325,7 +451,7 @@ private fun ListingsListView(
                     }
                 )
             }
-            item { Spacer(Modifier.height(16.dp)) }
+            item { Spacer(Modifier.height(ScreenHPadding)) }
         }
     }
 }

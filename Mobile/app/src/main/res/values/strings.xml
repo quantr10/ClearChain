@@ -427,6 +427,9 @@
     <string name="search_listings_placeholder">Search listings…</string>
 
     <!-- Browse Listings -->
+    <string name="browse_area">%1$s · %2$d km</string>
+    <string name="browse_choose_area">Choose a location</string>
+    <string name="action_choose_location">Choose location</string>
     <string name="action_clear_all">Clear All</string>
     <string name="action_apply_filters">Apply Filters</string>
     <string name="filter_category">Category</string>
@@ -628,6 +631,7 @@
     <string name="empty_no_listings_filter">No listings match your filters</string>
 
     <!-- Browse Listings empty states -->
+    <string name="empty_no_location_title">Where should we look?</string>
     <string name="empty_no_saved_listings">No saved listings</string>
     <string name="empty_no_saved_subtitle">Tap the heart on any listing to save it</string>
     <string name="empty_no_nearby_listings">No available listings nearby</string>
@@ -1014,6 +1018,14 @@
     <string name="error_delete_account_failed">Failed to delete account</string>
 
     <!-- Browse listings accessibility -->
+    <string name="cd_search_area">Search area: %1$s, within %2$d km</string>
+    <string name="cd_show_map">Show map</string>
+    <string name="cd_show_list">Show list</string>
+    <string name="cd_open_filters">Open filters</string>
+    <plurals name="cd_open_filters_active">
+        <item quantity="one">Open filters, %d active</item>
+        <item quantity="other">Open filters, %d active</item>
+    </plurals>
     <string name="cd_save_listing">Save listing</string>
     <string name="cd_remove_from_saved">Remove from saved</string>
     <string name="cd_create_listing">Create listing</string>
