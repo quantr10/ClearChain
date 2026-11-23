@@ -275,6 +275,13 @@
     <string name="cart_remove">Remove</string>
     <string name="dialog_remove_from_cart_title">Remove from cart</string>
     <string name="dialog_remove_from_cart_message">Remove \"%1$s\" from your cart?</string>
+    <string name="cart_note_only_left">Only %1$s %2$s left</string>
+    <string name="cart_note_none_left">None left</string>
+    <string name="cart_note_unavailable">No longer available</string>
+    <plurals name="cart_fix_marked">
+        <item quantity="one">Fix or remove the marked item to request pickup.</item>
+        <item quantity="other">Fix or remove the marked items to request pickup.</item>
+    </plurals>
     <string name="cart_pickup_request_created">Pickup request created</string>
 
     <!-- ── Splash ── -->

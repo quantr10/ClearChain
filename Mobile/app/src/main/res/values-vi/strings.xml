@@ -1097,6 +1097,12 @@
     <string name="cart_empty_subtitle">Thêm niêm yết từ mục Duyệt để yêu cầu lấy hàng từ cửa hàng.</string>
     <string name="cart_empty_title">Giỏ hàng của bạn đang trống</string>
     <string name="cd_cart_increase">Tăng số lượng %1$s</string>
+    <string name="cart_note_only_left">Chỉ còn %1$s %2$s</string>
+    <string name="cart_note_none_left">Đã hết hàng</string>
+    <string name="cart_note_unavailable">Không còn nữa</string>
+    <plurals name="cart_fix_marked">
+        <item quantity="other">Sửa hoặc xóa mặt hàng được đánh dấu để yêu cầu lấy hàng.</item>
+    </plurals>
     <string name="cart_pickup_request_created">Đã tạo yêu cầu lấy hàng</string>
     <string name="cart_remove">Xóa</string>
     <string name="dialog_remove_from_cart_title">Xóa khỏi giỏ hàng</string>
