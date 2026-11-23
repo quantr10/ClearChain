@@ -28,6 +28,9 @@ val ListGap = 8.dp
 /** Design system `icon-gap`: between an icon and its label in buttons, fields and detail rows. */
 val IconGap = 6.dp
 
+/** Design system `label-gap`: between a field and its label or error, and between the lines of an item. */
+val LabelGap = 4.dp
+
 /** Design system `control-padding`: horizontal padding inside buttons, text fields and search. */
 val ControlPadding = 8.dp
 

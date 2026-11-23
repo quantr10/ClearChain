@@ -206,3 +206,13 @@ internal fun clearButtonLabel(clearLabel: String?, label: String, @StringRes fal
         else -> stringResource(fallback)
     }
 }
+
+/**
+ * The spoken name of a field that opens a picker: its own [label], or else the label of the [FieldCard] around it,
+ * followed by what it has [shown]. Whichever is blank is left out.
+ */
+@Composable
+internal fun pickerFieldName(label: String, shown: String): String {
+    val cardLabel = LocalFieldLabel.current.orEmpty()
+    return listOf(label.ifBlank { cardLabel }, shown).filter { it.isNotBlank() }.joinToString(", ")
+}

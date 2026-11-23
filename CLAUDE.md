@@ -162,6 +162,8 @@ The package is `com.clearchain.app`, split into `data` / `domain` / `presentatio
     readers hear one field.
   - **Dates** are shown through `DateTimeUtils.formatDate`, which writes them in the app language's own
     order ("Nov 17, 2026", "17 thg 11, 2026").
+  - **Picker fields.** A date or time field is one button, named by its label and then its value or
+    placeholder (`pickerFieldName`).
   - **The status picture** (the icon in a disc inside two rings) is `StatusDisc`. `EmptyState` uses it.
   - **Address entry.** `AddressSuggestionField` shows its suggestions in the layout under the field,
     only while the field has focus, and only US addresses.

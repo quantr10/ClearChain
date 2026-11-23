@@ -11,16 +11,22 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import com.clearchain.app.R
 import com.clearchain.app.ui.theme.Alpha
 import com.clearchain.app.ui.theme.BorderWidth
 import com.clearchain.app.ui.theme.ControlHeight
 import com.clearchain.app.ui.theme.ControlPadding
+import com.clearchain.app.ui.theme.DetailIconSize
 import com.clearchain.app.ui.theme.FieldEndButtonSize
 import com.clearchain.app.ui.theme.IconGap
+import com.clearchain.app.ui.theme.LabelGap
 import com.clearchain.app.ui.theme.ShapeMedium
+import com.clearchain.app.util.DateTimeUtils
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -32,6 +38,10 @@ object TodayOrLaterDates : SelectableDates {
         !Instant.ofEpochMilli(utcTimeMillis).atZone(ZoneId.of("UTC")).toLocalDate().isBefore(LocalDate.now())
 }
 
+/**
+ * A field that opens the calendar. [value] and what [onDateSelected] gets are ISO `yyyy-MM-dd` dates; the field
+ * shows the date in the app language's own form, and is named by its label and then that date.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DatePickerField(
@@ -48,6 +58,8 @@ fun DatePickerField(
     clearLabel: String? = null
 ) {
     var showPicker by remember { mutableStateOf(false) }
+    val shown = if (value.isBlank()) placeholder else DateTimeUtils.formatDate(value)
+    val fieldName = pickerFieldName(label, shown)
 
     val borderColor = if (isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.outlineVariant
     val borderWidth = BorderWidth
@@ -62,7 +74,7 @@ fun DatePickerField(
         MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = Alpha.Disabled)
     }
 
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(LabelGap)) {
         if (label.isNotEmpty()) {
             Text(
                 text = label,
@@ -76,7 +88,8 @@ fun DatePickerField(
                 .fillMaxWidth()
                 .heightIn(min = ControlHeight)
                 .border(borderWidth, borderColor, ShapeMedium)
-                .clickable(enabled = enabled) { showPicker = true }
+                .clickable(enabled = enabled, role = Role.Button) { showPicker = true }
+                .semantics { contentDescription = fieldName }
                 .padding(horizontal = ControlPadding)
         ) {
             Row(
@@ -84,10 +97,10 @@ fun DatePickerField(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(IconGap)
             ) {
-                Icon(Icons.Default.CalendarToday, null, Modifier.size(14.dp), tint = iconTint)
+                Icon(Icons.Default.CalendarToday, null, Modifier.size(DetailIconSize), tint = iconTint)
                 Text(
-                    text = value.ifBlank { placeholder },
-                    modifier = Modifier.weight(1f),
+                    text = shown,
+                    modifier = Modifier.weight(1f).clearAndSetSemantics { },
                     style = MaterialTheme.typography.labelSmall,
                     color = if (value.isNotBlank()) {
                         contentColor
@@ -103,7 +116,7 @@ fun DatePickerField(
                         Icon(
                             Icons.Default.Clear,
                             clearButtonLabel(clearLabel, label, R.string.cd_clear_date),
-                            Modifier.size(14.dp),
+                            Modifier.size(DetailIconSize),
                             tint = iconTint
                         )
                     }
@@ -115,7 +128,7 @@ fun DatePickerField(
                 text = errorMessage,
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.error,
-                modifier = Modifier.padding(start = 4.dp)
+                modifier = Modifier.padding(start = LabelGap)
             )
         }
     }
