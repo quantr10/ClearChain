@@ -264,14 +264,13 @@ private fun CartItemRow(
             ClearChainQuantityStepper(
                 quantity = item.requestedQuantity,
                 unit = item.unit,
+                itemName = item.title,
                 canIncrement = item.requestedQuantity.toDouble() < item.maxQuantity,
                 // One cart call at a time: the item being changed spins, the rest wait.
                 enabled = item.isValid && updatingItemId == null && removingItemId == null,
                 loading = updatingItemId == item.id,
                 onDecrement = { onEvent(CartEvent.DecrementItem(item.id, item.requestedQuantity)) },
-                onIncrement = { onEvent(CartEvent.IncrementItem(item.id, item.requestedQuantity)) },
-                expanded = false,
-                buttonSize = 24.dp
+                onIncrement = { onEvent(CartEvent.IncrementItem(item.id, item.requestedQuantity)) }
             )
             ClearChainActionIconButton(
                 icon = Icons.Default.Delete,

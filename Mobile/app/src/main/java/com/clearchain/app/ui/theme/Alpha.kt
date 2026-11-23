@@ -32,6 +32,9 @@ object Alpha {
     /** `ring-inner`: the status picture's inner ring, as primary at this alpha. */
     val RingInner = 0.12f
 
+    /** `stepper-border`: the border of the quantity stepper's buttons, as primary at this alpha. */
+    val StepperBorder = 0.45f
+
     /** `wheel-highlight`: the selected row of a time wheel, as primary-container at this alpha. */
     val WheelHighlight = 0.35f
 

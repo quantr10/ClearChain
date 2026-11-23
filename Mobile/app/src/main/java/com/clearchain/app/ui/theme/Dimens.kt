@@ -55,6 +55,12 @@ val IconTileSize = 48.dp
 /** Design system `field-end-button`: the clear and visibility buttons at the end of a field. */
 val FieldEndButtonSize = 24.dp
 
+/**
+ * Design system `quantity-min-width`: the smallest width of the Add button, the quantity chip and
+ * the stepper's quantity.
+ */
+val QuantityMinWidth = 72.dp
+
 /** Design system `border-width`: the outline of fields, code cells, role cards and document rows. */
 val BorderWidth = 1.dp
 

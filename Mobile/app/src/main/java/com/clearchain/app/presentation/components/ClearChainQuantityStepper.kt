@@ -13,106 +13,122 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.style.TextAlign
 import com.clearchain.app.R
+import com.clearchain.app.ui.theme.Alpha
+import com.clearchain.app.ui.theme.BorderWidth
 import com.clearchain.app.ui.theme.ButtonShape
+import com.clearchain.app.ui.theme.ControlHeight
+import com.clearchain.app.ui.theme.ControlIconSize
+import com.clearchain.app.ui.theme.ControlPadding
+import com.clearchain.app.ui.theme.IconGap
+import com.clearchain.app.ui.theme.LabelGap
+import com.clearchain.app.ui.theme.QuantityMinWidth
 import com.clearchain.app.util.HapticUtils
 
+/**
+ * "−", the quantity of [itemName] in the cart, and "+". By default "−" stops at one, because removing an item is a
+ * control of its own that asks first. While [loading], the quantity is a spinner and both buttons wait.
+ */
 @Composable
 fun ClearChainQuantityStepper(
     quantity: Int,
     unit: String,
+    itemName: String,
     canIncrement: Boolean,
     enabled: Boolean,
     onDecrement: () -> Unit,
     onIncrement: () -> Unit,
     modifier: Modifier = Modifier,
-    expanded: Boolean = true,
-    buttonSize: Dp = ClearChainButtonDefaults.Height,
-    /** A quantity change is in flight: the count becomes a spinner and both buttons wait. */
+    canDecrement: Boolean = quantity > 1,
     loading: Boolean = false
 ) {
+    val quantityText = "$quantity $unit"
     Row(
-        modifier = if (expanded) modifier.fillMaxWidth() else modifier,
-        horizontalArrangement = Arrangement.spacedBy(ClearChainButtonDefaults.Spacing),
+        modifier = modifier,
+        horizontalArrangement = Arrangement.spacedBy(IconGap),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        QuantityStepperIconButton(
+        StepperButton(
             icon = Icons.Default.Remove,
-            contentDescription = stringResource(R.string.cart_decrease),
+            contentDescription = stringResource(R.string.cd_cart_decrease, itemName),
             onClick = onDecrement,
-            tint = MaterialTheme.colorScheme.error,
-            enabled = enabled && !loading,
-            size = buttonSize
+            enabled = enabled && canDecrement && !loading
         )
         Surface(
-            modifier = (if (expanded) Modifier.weight(1f) else Modifier)
-                .height(ClearChainButtonDefaults.Height)
-                .widthIn(min = 72.dp),
+            modifier = Modifier
+                .weight(1f, fill = false)
+                .heightIn(min = ControlHeight)
+                .widthIn(min = QuantityMinWidth)
+                // Set here rather than on the text, so it's still there while the spinner is.
+                .clearAndSetSemantics {
+                    contentDescription = quantityText
+                    liveRegion = LiveRegionMode.Polite
+                },
             shape = ButtonShape,
             color = MaterialTheme.colorScheme.surface,
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+            border = BorderStroke(BorderWidth, MaterialTheme.colorScheme.outlineVariant)
         ) {
             Box(contentAlignment = Alignment.Center) {
                 if (loading) {
                     InlineSpinner()
                 } else {
                     Text(
-                        text = "$quantity $unit",
+                        text = quantityText,
+                        modifier = Modifier.padding(horizontal = ControlPadding, vertical = LabelGap),
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.SemiBold,
+                        textAlign = TextAlign.Center,
                         color = if (enabled) {
                             MaterialTheme.colorScheme.onSurface
                         } else {
-                            MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
+                            MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = Alpha.Disabled)
                         }
                     )
                 }
             }
         }
-        QuantityStepperIconButton(
+        StepperButton(
             icon = Icons.Default.Add,
-            contentDescription = stringResource(R.string.cart_increase),
+            contentDescription = stringResource(R.string.cd_cart_increase, itemName),
             onClick = onIncrement,
-            tint = MaterialTheme.colorScheme.primary,
-            enabled = enabled && canIncrement && !loading,
-            size = buttonSize
+            enabled = enabled && canIncrement && !loading
         )
     }
 }
 
 @Composable
-private fun QuantityStepperIconButton(
+private fun StepperButton(
     icon: ImageVector,
     contentDescription: String,
     onClick: () -> Unit,
-    tint: Color,
-    enabled: Boolean,
-    size: Dp
+    enabled: Boolean
 ) {
     val context = LocalContext.current
+    val primary = MaterialTheme.colorScheme.primary
     Surface(
         onClick = {
-            if (enabled) {
-                HapticUtils.tick(context)
-                onClick()
-            }
+            HapticUtils.tick(context)
+            onClick()
         },
-        modifier = Modifier.size(size),
+        modifier = Modifier.size(ControlHeight),
+        enabled = enabled,
         shape = CircleShape,
         color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(
-            width = 1.dp,
+            width = BorderWidth,
             color = if (enabled) {
-                tint.copy(alpha = 0.45f)
+                primary.copy(alpha = Alpha.StepperBorder)
             } else {
-                MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)
+                MaterialTheme.colorScheme.outlineVariant
             }
         )
     ) {
@@ -120,8 +136,12 @@ private fun QuantityStepperIconButton(
             Icon(
                 imageVector = icon,
                 contentDescription = contentDescription,
-                modifier = Modifier.size(ClearChainButtonDefaults.IconSize),
-                tint = if (enabled) tint else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f)
+                modifier = Modifier.size(ControlIconSize),
+                tint = if (enabled) {
+                    primary
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = Alpha.Disabled)
+                }
             )
         }
     }

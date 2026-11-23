@@ -1088,10 +1088,10 @@
 
     <string name="account_detail">Chi tiết tài khoản</string>
     <string name="cart_add_to_cart">Thêm vào giỏ hàng</string>
-    <string name="cart_decrease">Giảm</string>
+    <string name="cd_cart_decrease">Giảm số lượng %1$s</string>
     <string name="cart_empty_subtitle">Thêm niêm yết từ mục Duyệt để yêu cầu lấy hàng từ cửa hàng.</string>
     <string name="cart_empty_title">Giỏ hàng của bạn đang trống</string>
-    <string name="cart_increase">Tăng</string>
+    <string name="cd_cart_increase">Tăng số lượng %1$s</string>
     <string name="cart_pickup_request_created">Đã tạo yêu cầu lấy hàng</string>
     <string name="cart_remove">Xóa</string>
     <string name="cart_requested_items">Mặt hàng đã yêu cầu</string>

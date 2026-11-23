@@ -123,12 +123,11 @@ fun ListingCartAction(
                 ClearChainQuantityStepper(
                     quantity = cartItem.requestedQuantity,
                     unit = listing.unit,
+                    itemName = listing.title,
                     canIncrement = cartItem.requestedQuantity < availableQuantity,
                     enabled = enabled,
                     onDecrement = { onDecrementCartItem(listing.id) },
                     onIncrement = { onIncrementCartItem(listing.id) },
-                    expanded = false,
-                    buttonSize = 24.dp,
                     loading = loading,
                     modifier = Modifier.onGloballyPositioned { coordinates ->
                         stepperBounds = globalTouch.rootCoordinates?.localBoundingBoxOf(coordinates)

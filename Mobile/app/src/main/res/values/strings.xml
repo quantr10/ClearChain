@@ -266,8 +266,8 @@
     <string name="hint_search_cart">Search cart…</string>
     <string name="cart_add_to_cart">Add to cart</string>
     <string name="cart_requested_items">Requested items</string>
-    <string name="cart_decrease">Decrease</string>
-    <string name="cart_increase">Increase</string>
+    <string name="cd_cart_decrease">Decrease quantity of %1$s</string>
+    <string name="cd_cart_increase">Increase quantity of %1$s</string>
     <string name="cart_remove">Remove</string>
     <string name="cart_pickup_request_created">Pickup request created</string>
 
