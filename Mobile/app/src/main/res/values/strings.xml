@@ -432,6 +432,10 @@
     <string name="action_choose_location">Choose location</string>
     <string name="action_clear_all">Clear All</string>
     <string name="action_apply_filters">Apply Filters</string>
+    <plurals name="filters_show_listings">
+        <item quantity="one">Show %d listing</item>
+        <item quantity="other">Show %d listings</item>
+    </plurals>
     <string name="filter_category">Category</string>
     <string name="filter_dispute">Dispute</string>
     <string name="filter_dispute_unresolved">Unresolved</string>
@@ -574,7 +578,7 @@
     <string name="action_file_dispute">File a Dispute</string>
     <string name="msg_dispute_report">Tell us what went wrong with this pickup. An admin will review your report.</string>
     <string name="hint_dispute_report">Something wrong with this pickup?</string>
-    <string name="advanced_filters">Advanced Filters</string>
+    <string name="advanced_filters">Filters</string>
     <string name="label_ai_food_analysis">AI Food Analysis</string>
     <string name="label_analyzing_food">Analyzing your food…</string>
 

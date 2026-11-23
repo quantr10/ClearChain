@@ -59,7 +59,7 @@
     <string name="bulk_delete">Xóa đã chọn</string>
     <string name="tab_archived">Đã lưu trữ</string>
     <string name="listing_expiring_soon">Sắp hết hạn</string>
-    <string name="saved_listings">Danh mục đã lưu</string>
+    <string name="saved_listings">Niêm yết đã lưu</string>
 
     <!-- ── Pickup requests ── -->
     <string name="request_pickup">Yêu cầu lấy hàng</string>
@@ -392,6 +392,9 @@
     <string name="action_choose_location">Chọn vị trí</string>
     <string name="action_clear_all">Xóa tất cả</string>
     <string name="action_apply_filters">Áp dụng bộ lọc</string>
+    <plurals name="filters_show_listings">
+        <item quantity="other">Hiện %d niêm yết</item>
+    </plurals>
     <string name="filter_category">Danh mục</string>
     <string name="filter_dispute">Tranh chấp</string>
     <string name="filter_dispute_unresolved">Chưa giải quyết</string>
@@ -530,7 +533,7 @@
     <string name="action_file_dispute">Gửi khiếu nại</string>
     <string name="msg_dispute_report">Hãy cho chúng tôi biết đã xảy ra vấn đề gì với lần nhận hàng này. Quản trị viên sẽ xem xét báo cáo của bạn.</string>
     <string name="hint_dispute_report">Có vấn đề với lần nhận hàng này?</string>
-    <string name="advanced_filters">Bộ lọc nâng cao</string>
+    <string name="advanced_filters">Bộ lọc</string>
     <string name="label_ai_food_analysis">Phân tích thực phẩm AI</string>
     <string name="label_analyzing_food">Đang phân tích thực phẩm…</string>
 

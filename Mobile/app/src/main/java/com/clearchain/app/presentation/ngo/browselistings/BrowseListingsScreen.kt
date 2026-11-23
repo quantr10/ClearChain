@@ -811,10 +811,11 @@ private fun AdvancedFilterSheet(
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
         FilterSheetContent {
             // Header
-            Row(
+            FlowRow(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+                verticalArrangement = Arrangement.spacedBy(ListGap),
+                itemVerticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
                     stringResource(R.string.advanced_filters),
@@ -838,7 +839,7 @@ private fun AdvancedFilterSheet(
                         Icon(
                             imageVector = if (state.showFavoritesOnly) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
                             contentDescription = null,
-                            modifier = Modifier.size(16.dp)
+                            modifier = Modifier.size(ControlIconSize)
                         )
                     }
                 )
@@ -846,8 +847,8 @@ private fun AdvancedFilterSheet(
 
             FilterSection(title = stringResource(R.string.filter_category)) {
                 FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(ListGap),
+                    verticalArrangement = Arrangement.spacedBy(ListGap)
                 ) {
                     FilterChip(
                         selected = state.selectedCategory == null,
@@ -875,8 +876,13 @@ private fun AdvancedFilterSheet(
                 onExpiresByChanged = { onEvent(BrowseListingsEvent.FilterExpiresByChanged(it)) }
             )
 
+            val shownCount = if (state.showMapView) {
+                state.mapFilteredListings.count { it.groceryLatitude != null && it.groceryLongitude != null }
+            } else {
+                state.filteredListings.size
+            }
             ClearChainButton(
-                text = stringResource(R.string.action_apply_filters),
+                text = pluralStringResource(R.plurals.filters_show_listings, shownCount, shownCount),
                 onClick = onDismiss,
                 modifier = Modifier.fillMaxWidth()
             )
