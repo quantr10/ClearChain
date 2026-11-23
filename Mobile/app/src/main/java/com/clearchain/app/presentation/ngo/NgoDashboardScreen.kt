@@ -392,18 +392,10 @@ private fun NearbyListingsMiniMap(
                 .height(220.dp)
                 .clip(RoundedCornerShape(16.dp))
         ) {
-            GoogleMap(
-                modifier = Modifier.fillMaxSize(),
+            ClearChainMap(
                 cameraPositionState = cameraPositionState,
-                uiSettings = MapUiSettings(
-                    zoomControlsEnabled = false,
-                    myLocationButtonEnabled = false,
-                    scrollGesturesEnabled = false,
-                    zoomGesturesEnabled = false,
-                    rotationGesturesEnabled = false,
-                    tiltGesturesEnabled = false
-                ),
-                properties = MapProperties()
+                modifier = Modifier.fillMaxSize(),
+                gesturesEnabled = false
             ) {
                 // User location marker (azure)
                 Marker(
