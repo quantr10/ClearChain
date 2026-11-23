@@ -28,6 +28,9 @@ import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.clearchain.app.R
 import com.clearchain.app.ui.theme.AvatarRingWidth
+import com.clearchain.app.ui.theme.OnBrandGradient
+import com.clearchain.app.ui.theme.OverlayAvatarSize
+import com.clearchain.app.ui.theme.OverlayElevation
 
 /** [AvatarImage] with its size in whole dp, for the callers that pass a number. */
 @Composable
@@ -122,23 +125,35 @@ fun AvatarImage(
  * Small circular org avatar overlaid on a listing or inventory photo. Shows the
  * uploaded profile picture when the org has one, and falls back to the initial
  * otherwise, so every overlay stays consistent across browse, detail and inventory.
+ * With [onClick] it's a button named by the profile it opens; without, it isn't read.
  */
 @Composable
 fun OverlayAvatar(
     imageUrl: String?,
     name: String,
     modifier: Modifier = Modifier,
-    size: Dp = 38.dp,
+    size: Dp = OverlayAvatarSize,
     onClick: (() -> Unit)? = null
 ) {
+    val openProfile = stringResource(R.string.cd_open_profile_of, name)
     Surface(
         modifier = modifier
             .size(size)
+            .clearAndSetSemantics {
+                if (onClick != null) {
+                    contentDescription = openProfile
+                    role = Role.Button
+                    onClick {
+                        onClick()
+                        true
+                    }
+                }
+            }
             .let { if (onClick != null) it.clickable(onClick = onClick) else it },
         shape = CircleShape,
         color = MaterialTheme.colorScheme.primaryContainer,
-        border = BorderStroke(2.dp, Color.White),
-        shadowElevation = 3.dp
+        border = BorderStroke(AvatarRingWidth, OnBrandGradient),
+        shadowElevation = OverlayElevation
     ) {
         if (!imageUrl.isNullOrBlank()) {
             AsyncImage(
@@ -146,7 +161,7 @@ fun OverlayAvatar(
                     .data(imageUrl)
                     .crossfade(true)
                     .build(),
-                contentDescription = stringResource(R.string.cd_profile_picture_of, name),
+                contentDescription = null,
                 modifier = Modifier.fillMaxSize(),
                 contentScale = ContentScale.Crop
             )

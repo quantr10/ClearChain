@@ -793,6 +793,7 @@
     <string name="snack_request_rejected_by_grocery">Yêu cầu của bạn bị từ chối bởi cửa hàng</string>
     <string name="snack_status_updated_to">Trạng thái cập nhật thành %1$s</string>
     <string name="hint_pinch_to_zoom">Chụm để thu phóng</string>
+    <string name="cd_open_profile_of">Mở hồ sơ của %1$s</string>
     <string name="cd_profile_picture_of">Ảnh đại diện của %1$s</string>
 
     <!-- Admin / misc UI labels -->

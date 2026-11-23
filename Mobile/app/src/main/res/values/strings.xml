@@ -853,6 +853,7 @@
     <string name="snack_request_rejected_by_grocery">Your request was rejected by the grocery</string>
     <string name="snack_status_updated_to">Status updated to %1$s</string>
     <string name="hint_pinch_to_zoom">Pinch to zoom</string>
+    <string name="cd_open_profile_of">Open %1$s\'s profile</string>
     <string name="cd_profile_picture_of">Profile picture of %1$s</string>
 
     <!-- Admin / misc UI labels -->

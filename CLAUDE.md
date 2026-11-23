@@ -121,7 +121,8 @@ The package is `com.clearchain.app`, split into `data` / `domain` / `presentatio
     system's). A search area is drawn with `SearchAreaCircle` and framed with `searchAreaZoom`, which
     fits the whole circle.
   - **Avatars.** A clickable `AvatarImage` takes `clickLabel`, so it's announced by what it opens
-    ("Open account details") rather than as a picture.
+    ("Open account details") rather than as a picture. A clickable `OverlayAvatar` names itself ("Open
+    Walmart's profile"), and one that isn't clickable isn't read.
 - **Realtime.** `data/remote/signalr/SignalRService.kt` is a singleton that holds connections to all five
   hubs and exposes one `SharedFlow` per server event. ViewModels collect those flows.
   `RealtimeLifecycleObserver` connects when the app comes to the foreground and disconnects when it goes

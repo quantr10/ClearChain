@@ -108,6 +108,9 @@ val DetailIconSize = 14.dp
 
 // ── Photos ───────────────────────────────────────────────────────────────────
 
+/** Design system `overlay-avatar`: the organization's avatar on a photo, and on its row on details screens. */
+val OverlayAvatarSize = 38.dp
+
 /** Design system `thumbnail`: a product's picture in a list row. */
 val ThumbnailSize = 48.dp
 
