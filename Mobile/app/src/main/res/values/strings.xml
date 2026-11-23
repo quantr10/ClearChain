@@ -203,6 +203,8 @@
     <string name="label_cancelled_on">Cancelled on %1$s</string>
     <string name="label_rejected_on">Rejected on %1$s</string>
     <string name="label_category">Category</string>
+    <string name="cd_wheel_hour">Hour</string>
+    <string name="cd_wheel_minute">Minute</string>
     <string name="msg_select_time_wheels">Scroll the wheels to choose the hour and minute.</string>
     <string name="msg_pickup_checklist">Confirm each item below before completing the pickup.</string>
     <string name="msg_choose_location">Set the area where you want to find listings.</string>

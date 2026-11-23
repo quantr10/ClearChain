@@ -32,6 +32,9 @@ object Alpha {
     /** `ring-inner`: the status picture's inner ring, as primary at this alpha. */
     val RingInner = 0.12f
 
+    /** `wheel-highlight`: the selected row of a time wheel, as primary-container at this alpha. */
+    val WheelHighlight = 0.35f
+
     /** `scrim`: the dark wash over a picture while it uploads, as the theme's scrim at this alpha. */
     val Scrim = 0.35f
 }
