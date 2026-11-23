@@ -3,6 +3,10 @@ package com.clearchain.app.util
 import android.content.Context
 import com.clearchain.app.R
 import java.text.SimpleDateFormat
+import java.time.DateTimeException
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 import java.util.Date
 import java.util.Locale
 import java.util.concurrent.TimeUnit
@@ -10,19 +14,22 @@ import java.util.concurrent.TimeUnit
 object DateTimeUtils {
 
     private const val ISO_8601_FORMAT = "yyyy-MM-dd'T'HH:mm:ss"
-    private const val DISPLAY_DATE_FORMAT = "MMM dd, yyyy"
+    private const val ISO_DATE_LENGTH = 10
     private const val DISPLAY_TIME_FORMAT = "hh:mm a"
     private const val DISPLAY_DATETIME_FORMAT = "MMM dd, yyyy 'at' hh:mm a"
 
+    /**
+     * Writes an ISO date, or the date of an ISO date-time, in the app language's medium form: "Nov 17, 2026"
+     * or "17 thg 11, 2026". Anything else comes back as it is.
+     */
     fun formatDate(isoDate: String): String {
-        val formats = listOf(ISO_8601_FORMAT, "yyyy-MM-dd")
-        for (fmt in formats) {
-            try {
-                val date = SimpleDateFormat(fmt, Locale.getDefault()).parse(isoDate) ?: continue
-                return SimpleDateFormat(DISPLAY_DATE_FORMAT, Locale.getDefault()).format(date)
-            } catch (_: Exception) {}
+        return try {
+            // Built on each call, because the default locale moves with the app's language.
+            val formatter = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(Locale.getDefault())
+            LocalDate.parse(isoDate.take(ISO_DATE_LENGTH)).format(formatter)
+        } catch (_: DateTimeException) {
+            isoDate
         }
-        return isoDate
     }
 
     fun formatTime(isoDate: String): String {

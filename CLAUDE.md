@@ -160,6 +160,8 @@ The package is `com.clearchain.app`, split into `data` / `domain` / `presentatio
     with large text. Don't put a fixed height back on them.
   - **One-time codes** use `CodeInputField`. It's a single text field drawn as cells, so screen
     readers hear one field.
+  - **Dates** are shown through `DateTimeUtils.formatDate`, which writes them in the app language's own
+    order ("Nov 17, 2026", "17 thg 11, 2026").
   - **The status picture** (the icon in a disc inside two rings) is `StatusDisc`. `EmptyState` uses it.
   - **Address entry.** `AddressSuggestionField` shows its suggestions in the layout under the field,
     only while the field has focus, and only US addresses.
