@@ -1,5 +1,6 @@
 package com.clearchain.app.presentation.components
 
+import androidx.annotation.PluralsRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -19,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
@@ -427,32 +429,36 @@ fun ExpiresByFilterSection(
 
 // ── Results count and sort row ───────────────────────────────────────────────
 
+/**
+ * A list's count and its sort, on one line when both fit and the sort below the count otherwise. [countLabel] is
+ * the plural the count is written with, unless [countText] replaces it. [leadingContent] comes before the count.
+ */
 @Composable
 fun ResultsCountAndSort(
     count: Int,
-    modifier: Modifier = Modifier,
-    itemName: String = "item",
+    @PluralsRes countLabel: Int,
     selectedSort: SortOption,
     onSortSelected: (SortOption) -> Unit,
     sortOptions: List<SortOption>,
+    modifier: Modifier = Modifier,
     countText: String? = null,
     leadingContent: (@Composable RowScope.() -> Unit)? = null
 ) {
-    Row(
+    FlowRow(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = ScreenHPadding),
         horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
+        verticalArrangement = Arrangement.spacedBy(ListGap),
+        itemVerticalAlignment = Alignment.CenterVertically
     ) {
         Row(
-            modifier = Modifier.weight(1f),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+            horizontalArrangement = Arrangement.spacedBy(ListGap)
         ) {
             leadingContent?.invoke(this)
             Text(
-                text = countText ?: "$count ${itemName}${if (count != 1) "s" else ""}",
+                text = countText ?: pluralStringResource(countLabel, count, count),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontWeight = FontWeight.Medium

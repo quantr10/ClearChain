@@ -15,6 +15,21 @@
     <string name="close">Đóng</string>
     <string name="back">Quay lại</string>
     <string name="next">Tiếp theo</string>
+    <plurals name="n_listings">
+        <item quantity="other">%d niêm yết</item>
+    </plurals>
+    <plurals name="n_items">
+        <item quantity="other">%d mặt hàng</item>
+    </plurals>
+    <plurals name="n_requests">
+        <item quantity="other">%d yêu cầu</item>
+    </plurals>
+    <plurals name="n_organizations">
+        <item quantity="other">%d tổ chức</item>
+    </plurals>
+    <plurals name="n_transactions">
+        <item quantity="other">%d giao dịch</item>
+    </plurals>
 
     <!-- ── Auth ── -->
     <string name="logout">Đăng xuất</string>

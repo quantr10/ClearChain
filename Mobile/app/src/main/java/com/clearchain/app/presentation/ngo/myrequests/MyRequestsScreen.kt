@@ -166,7 +166,7 @@ fun MyRequestsScreen(
                     if (listAreaState is ListAreaState.Content) {
                         ResultsCountAndSort(
                             count = state.filteredRequests.size,
-                            itemName = "request",
+                            countLabel = R.plurals.n_requests,
                             selectedSort = state.selectedSort,
                             onSortSelected = { viewModel.onEvent(MyRequestsEvent.SortOptionChanged(it)) },
                             sortOptions = state.availableSortOptions

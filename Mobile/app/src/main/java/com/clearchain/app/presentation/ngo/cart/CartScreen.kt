@@ -94,7 +94,7 @@ fun CartScreen(
                     if (listAreaState is ListAreaState.Content) {
                         ResultsCountAndSort(
                             count = visibleItemCount,
-                            itemName = "listing",
+                            countLabel = R.plurals.n_items,
                             selectedSort = state.selectedSort,
                             onSortSelected = { viewModel.onEvent(CartEvent.SortOptionChanged(it)) },
                             sortOptions = state.availableSortOptions

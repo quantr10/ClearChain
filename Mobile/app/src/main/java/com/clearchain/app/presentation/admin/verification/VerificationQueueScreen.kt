@@ -182,7 +182,7 @@ fun VerificationQueueScreen(
                     if (listAreaState is ListAreaState.Content) {
                         ResultsCountAndSort(
                             count = state.filteredOrgs.size,
-                            itemName = "organization",
+                            countLabel = R.plurals.n_organizations,
                             selectedSort = state.selectedSort,
                             onSortSelected = { viewModel.onEvent(VerificationQueueEvent.SortOptionChanged(it)) },
                             sortOptions = state.availableSortOptions,

@@ -224,7 +224,7 @@ fun MyListingsScreen(
                     if (listAreaState is ListAreaState.Content) {
                         ResultsCountAndSort(
                             count = state.filteredListings.size,
-                            itemName = "listing",
+                            countLabel = R.plurals.n_listings,
                             selectedSort = state.selectedSort,
                             onSortSelected = { viewModel.onEvent(MyListingsEvent.SortOptionChanged(it)) },
                             sortOptions = state.availableSortOptions,

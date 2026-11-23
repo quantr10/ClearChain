@@ -251,7 +251,7 @@ fun BrowseListingsScreen(
                     if (!state.showMapView && listAreaState is ListAreaState.Content) {
                         ResultsCountAndSort(
                             count = state.filteredListings.size,
-                            itemName = "listing",
+                            countLabel = R.plurals.n_listings,
                             selectedSort = state.selectedSort,
                             onSortSelected = { viewModel.onEvent(BrowseListingsEvent.SortOptionChanged(it)) },
                             sortOptions = state.availableSortOptions

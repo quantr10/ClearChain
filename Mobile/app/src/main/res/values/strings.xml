@@ -14,6 +14,26 @@
     <string name="close">Close</string>
     <string name="back">Back</string>
     <string name="next">Next</string>
+    <plurals name="n_listings">
+        <item quantity="one">%d listing</item>
+        <item quantity="other">%d listings</item>
+    </plurals>
+    <plurals name="n_items">
+        <item quantity="one">%d item</item>
+        <item quantity="other">%d items</item>
+    </plurals>
+    <plurals name="n_requests">
+        <item quantity="one">%d request</item>
+        <item quantity="other">%d requests</item>
+    </plurals>
+    <plurals name="n_organizations">
+        <item quantity="one">%d organization</item>
+        <item quantity="other">%d organizations</item>
+    </plurals>
+    <plurals name="n_transactions">
+        <item quantity="one">%d transaction</item>
+        <item quantity="other">%d transactions</item>
+    </plurals>
 
     <!-- ── Auth ── -->
     <string name="logout">Log out</string>

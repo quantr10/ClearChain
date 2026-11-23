@@ -158,7 +158,7 @@ fun InventoryScreen(
                     if (listAreaState is ListAreaState.Content) {
                         ResultsCountAndSort(
                             count = state.filteredItems.size,
-                            itemName = "item",
+                            countLabel = R.plurals.n_items,
                             selectedSort = state.selectedSort,
                             onSortSelected = { viewModel.onEvent(InventoryEvent.SortOptionChanged(it)) },
                             sortOptions = state.availableSortOptions,

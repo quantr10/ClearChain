@@ -112,7 +112,7 @@ fun TransactionsScreen(
                 if (listAreaState is ListAreaState.Content) {
                     ResultsCountAndSort(
                         count = state.filteredTransactions.size,
-                        itemName = "transaction",
+                        countLabel = R.plurals.n_transactions,
                         selectedSort = state.selectedSort,
                         onSortSelected = { viewModel.onEvent(TransactionsEvent.SortOptionChanged(it)) },
                         sortOptions = state.availableSortOptions
