@@ -106,7 +106,16 @@ val TileIconSize = 24.dp
 /** Design system `detail-icon`: the icon in a card detail row. */
 val DetailIconSize = 14.dp
 
+/** Design system `badge-icon`: the icon in a listing card's distance badge. */
+val BadgeIconSize = 12.dp
+
 // ── Photos ───────────────────────────────────────────────────────────────────
+
+/** Design system `listing-photo`: the height of a listing card's photo. */
+val ListingPhotoHeight = 140.dp
+
+/** Design system `photo-placeholder-icon`: the camera standing in for a missing food photo. */
+val PhotoPlaceholderIconSize = 40.dp
 
 /** Design system `overlay-avatar`: the organization's avatar on a photo, and on its row on details screens. */
 val OverlayAvatarSize = 38.dp

@@ -75,6 +75,9 @@ object ExpiryColors {
 
     /** `expiry-banner-soon`: the photo strip two or three days before expiry. */
     val BannerSoon = Color(0xCCF57F17)
+
+    /** `white`: the photo strip's text. */
+    val OnBanner = Color.White
 }
 
 // ── Category colors ──────────────────────────────────────────────────────────

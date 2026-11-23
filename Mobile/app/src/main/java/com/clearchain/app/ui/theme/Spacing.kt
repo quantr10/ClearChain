@@ -31,6 +31,9 @@ val IconGap = 6.dp
 /** Design system `label-gap`: between a field and its label or error, and between the lines of an item. */
 val LabelGap = 4.dp
 
+/** Design system `badge-v-padding`: above and below a badge's text, and between its icon and text. */
+val BadgeVPadding = 3.dp
+
 /** Design system `control-padding`: horizontal padding inside buttons, text fields and search. */
 val ControlPadding = 8.dp
 

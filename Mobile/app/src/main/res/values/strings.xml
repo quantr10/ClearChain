@@ -195,7 +195,7 @@
     <string name="listing_expires_tomorrow">Expires tomorrow</string>
     <string name="listing_expires_in_days">Expires in %1$dd</string>
     <string name="listing_expires_on">Expires on %1$s</string>
-    <string name="listing_pickup_from">Pick up from %1$s – %2$s</string>
+    <string name="listing_by_grocery">%1$s, %2$s</string>
 
     <!-- ── Request card ── -->
     <string name="label_approved_on">Approved on %1$s at %2$s</string>

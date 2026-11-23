@@ -15,6 +15,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.clearchain.app.ui.theme.ActionCardShape
 import com.clearchain.app.ui.theme.CardPadding
+import com.clearchain.app.ui.theme.DetailIconSize
 import com.clearchain.app.ui.theme.IconGap
 
 @Composable
@@ -116,7 +117,7 @@ fun CompactDetailRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(IconGap)
     ) {
-        Icon(icon, null, Modifier.size(14.dp), tint = iconTint)
+        Icon(icon, null, Modifier.size(DetailIconSize), tint = iconTint)
         Text(
             text,
             style = MaterialTheme.typography.labelSmall,

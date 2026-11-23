@@ -32,6 +32,9 @@ object Alpha {
     /** `ring-inner`: the status picture's inner ring, as primary at this alpha. */
     val RingInner = 0.12f
 
+    /** `photo-placeholder-alpha`: the missing photo's camera, as on-surface-variant at this alpha. */
+    val PhotoPlaceholder = 0.3f
+
     /** `stepper-border`: the border of the quantity stepper's buttons, as primary at this alpha. */
     val StepperBorder = 0.45f
 

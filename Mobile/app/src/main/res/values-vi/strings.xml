@@ -181,7 +181,7 @@
     <string name="listing_expires_tomorrow">Hết hạn ngày mai</string>
     <string name="listing_expires_in_days">Hết hạn trong %1$d ngày</string>
     <string name="listing_expires_on">Hết hạn vào %1$s</string>
-    <string name="listing_pickup_from">Lấy hàng từ %1$s – %2$s</string>
+    <string name="listing_by_grocery">%1$s, %2$s</string>
 
     <!-- ── Request card ── -->
     <string name="label_approved_on">Đã duyệt vào %1$s lúc %2$s</string>
@@ -406,7 +406,7 @@
 
     <!-- Listing Detail -->
     <string name="section_details">Chi tiết</string>
-    <string name="distance_km_away">%1$.1f km</string>
+    <string name="distance_km_away">Cách %1$.1f km</string>
     <string name="label_distance_km">%1$.1fkm</string>
     <string name="section_similar_listings">Niêm yết tương tự</string>
     <string name="section_about_us">Về chúng tôi</string>

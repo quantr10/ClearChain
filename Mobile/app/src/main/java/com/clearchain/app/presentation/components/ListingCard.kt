@@ -9,21 +9,27 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import coil.compose.SubcomposeAsyncImage
 import coil.request.ImageRequest
 import com.clearchain.app.R
 import com.clearchain.app.domain.model.*
+import com.clearchain.app.ui.theme.Alpha
+import com.clearchain.app.ui.theme.BadgeIconSize
+import com.clearchain.app.ui.theme.BadgeVPadding
 import com.clearchain.app.ui.theme.CardPadding
+import com.clearchain.app.ui.theme.ControlPadding
 import com.clearchain.app.ui.theme.ExpiryColors
 import com.clearchain.app.ui.theme.IconGap
+import com.clearchain.app.ui.theme.LabelGap
+import com.clearchain.app.ui.theme.ListGap
+import com.clearchain.app.ui.theme.ListingPhotoHeight
+import com.clearchain.app.ui.theme.PhotoPlaceholderIconSize
 import com.clearchain.app.util.DateTimeUtils
 import java.text.SimpleDateFormat
 import java.util.*
@@ -52,14 +58,13 @@ fun ListingCard(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(140.dp)
-                    .clip(RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp))
+                    .height(ListingPhotoHeight)
             ) {
                 if (imageUrl != null) {
                     SubcomposeAsyncImage(
                         model = ImageRequest.Builder(LocalContext.current)
                             .data(imageUrl).crossfade(true).build(),
-                        contentDescription = listing.title,
+                        contentDescription = null,
                         modifier = Modifier.fillMaxSize(),
                         contentScale = ContentScale.Crop,
                         loading = { FoodImagePlaceholder(Modifier.fillMaxSize()) },
@@ -72,7 +77,7 @@ fun ListingCard(
                 ExpiryUrgencyBanner(daysUntilExpiry, Modifier.align(Alignment.BottomCenter))
 
                 // Status badge overlay (top-right)
-                Box(modifier = Modifier.align(Alignment.TopEnd).padding(8.dp)) {
+                Box(modifier = Modifier.align(Alignment.TopEnd).padding(ListGap)) {
                     ListingStatusBadge(listing.status)
                 }
 
@@ -83,7 +88,7 @@ fun ListingCard(
                         name = listing.groceryName,
                         modifier = Modifier
                             .align(Alignment.BottomStart)
-                            .padding(8.dp),
+                            .padding(ListGap),
                         onClick = onGroceryAvatarClick
                     )
                 }
@@ -93,7 +98,7 @@ fun ListingCard(
                     Box(
                         modifier = Modifier
                             .align(Alignment.BottomEnd)
-                            .padding(8.dp)
+                            .padding(ListGap)
                     ) {
                         cartAction()
                     }
@@ -103,29 +108,26 @@ fun ListingCard(
             // ── Content ──────────────────────────────────────────────────────
             Column(
                 modifier = Modifier.padding(CardPadding),
-                verticalArrangement = Arrangement.spacedBy(6.dp)
+                verticalArrangement = Arrangement.spacedBy(IconGap)
             ) {
-                // Name + category inline, topRightAction on the right
+                // Name + category, the category below when they don't fit; topRightAction on the right
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.Top
                 ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
-                        ) {
-                            Text(
-                                text = listing.title,
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.SemiBold,
-                                maxLines = 2,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.weight(1f, fill = false)
-                            )
-                            CategoryBadge(listing.category)
-                        }
+                    FlowRow(
+                        modifier = Modifier.weight(1f),
+                        horizontalArrangement = Arrangement.spacedBy(IconGap),
+                        verticalArrangement = Arrangement.spacedBy(LabelGap),
+                        itemVerticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = listing.title,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        CategoryBadge(listing.category)
                     }
                     topRightAction?.invoke()
                 }
@@ -142,107 +144,40 @@ fun ListingCard(
 
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
-                // Quantity
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(IconGap)
-                ) {
-                    Icon(
-                        Icons.Default.ShoppingCart,
-                        null,
-                        Modifier.size(14.dp),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Text(
-                        "${listing.quantity} ${listing.unit}",
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onSurface
+                CompactDetailRow(
+                    icon = Icons.Default.Scale,
+                    text = "${listing.quantity} ${listing.unit}",
+                    iconTint = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+
+                CompactDetailRow(
+                    icon = Icons.Default.CalendarToday,
+                    text = expiryText,
+                    textColor = expiryColor
+                )
+
+                val hours = listingHours(listing)
+                if (showPickupTime && hours != null) {
+                    CompactDetailRow(
+                        icon = Icons.Default.Schedule,
+                        text = hours,
+                        textColor = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
 
-                // Expiry date
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(IconGap)
-                ) {
-                    Icon(Icons.Default.CalendarToday, null, Modifier.size(14.dp), tint = expiryColor)
-                    Text(
-                        expiryText,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = expiryColor,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                }
-
-                if (showPickupTime) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(IconGap)
-                    ) {
-                        Icon(
-                            Icons.Default.Schedule,
-                            null,
-                            Modifier.size(14.dp),
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        Text(
-                            listing.groceryHours
-                                ?: stringResource(
-                                    R.string.listing_pickup_from,
-                                    listing.pickupTimeStart,
-                                    listing.pickupTimeEnd
-                                ),
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+                if (showGroceryInfo) {
+                    val grocery = if (listing.location.isBlank()) {
+                        listing.groceryName
+                    } else {
+                        stringResource(R.string.listing_by_grocery, listing.groceryName, listing.location)
                     }
-                }
-
-                // Location + distance (browse mode, merged into one row)
-                if (showGroceryInfo && listing.location.isNotBlank()) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(IconGap)
-                    ) {
-                        Icon(
-                            Icons.Default.Place,
-                            null,
-                            Modifier.size(14.dp),
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        Text(
-                            listing.location,
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.weight(1f, fill = false)
-                        )
-                        listing.distanceKm?.let { km ->
-                            Text(
-                                "·",
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                            Icon(
-                                Icons.Default.NearMe,
-                                null,
-                                Modifier.size(12.dp),
-                                tint = MaterialTheme.colorScheme.primary
-                            )
-                            Text(
-                                "${km}km",
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.primary
-                            )
-                        }
-                    }
-                } else if (!showGroceryInfo) {
+                    val distance = listing.distanceKm?.let { stringResource(R.string.distance_km_away, it) }
+                    CompactDetailRow(
+                        icon = Icons.Default.Storefront,
+                        text = listOfNotNull(grocery, distance).joinToString(" · "),
+                        textColor = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                } else {
                     listing.distanceKm?.let { DistanceBadge(it) }
                 }
 
@@ -257,6 +192,16 @@ fun ListingCard(
             }
         }
     }
+}
+
+/**
+ * When [listing] can be picked up: the grocery's hours, or else the listing's own window, or null
+ * when it has neither.
+ */
+internal fun listingHours(listing: Listing): String? {
+    val window = listOf(listing.pickupTimeStart, listing.pickupTimeEnd)
+    return listing.groceryHours?.takeIf { it.isNotBlank() }
+        ?: window.joinToString(" - ").takeIf { window.none { time -> time.isBlank() } }
 }
 
 // ── Expiry, shared with InventoryItemCard ────────────────────────────────────
@@ -314,14 +259,14 @@ internal fun ExpiryUrgencyBanner(daysUntilExpiry: Long, modifier: Modifier = Mod
         modifier = modifier
             .fillMaxWidth()
             .background(color)
-            .padding(vertical = 4.dp),
+            .padding(vertical = LabelGap),
         contentAlignment = Alignment.Center
     ) {
         Text(
             text.uppercase(),
             style = MaterialTheme.typography.labelSmall,
             fontWeight = FontWeight.Bold,
-            color = Color.White
+            color = ExpiryColors.OnBanner
         )
     }
 }
@@ -335,8 +280,8 @@ internal fun FoodImagePlaceholder(modifier: Modifier = Modifier) {
         Icon(
             Icons.Default.PhotoCamera,
             contentDescription = null,
-            modifier = Modifier.size(40.dp),
-            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f)
+            modifier = Modifier.size(PhotoPlaceholderIconSize),
+            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = Alpha.PhotoPlaceholder)
         )
     }
 }
@@ -348,13 +293,18 @@ private fun DistanceBadge(km: Double) {
         shape = RoundedCornerShape(50)
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+            modifier = Modifier.padding(horizontal = ControlPadding, vertical = BadgeVPadding),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(3.dp)
+            horizontalArrangement = Arrangement.spacedBy(BadgeVPadding)
         ) {
-            Icon(Icons.Default.NearMe, null, Modifier.size(11.dp), tint = MaterialTheme.colorScheme.onPrimaryContainer)
+            Icon(
+                Icons.Default.NearMe,
+                contentDescription = null,
+                modifier = Modifier.size(BadgeIconSize),
+                tint = MaterialTheme.colorScheme.onPrimaryContainer
+            )
             Text(
-                "${km}km",
+                stringResource(R.string.distance_km_away, km),
                 style = MaterialTheme.typography.labelSmall,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onPrimaryContainer
