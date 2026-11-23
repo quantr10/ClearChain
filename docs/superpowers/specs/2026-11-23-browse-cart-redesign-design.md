@@ -1,6 +1,6 @@
 # Browse and cart redesign
 
-**Date:** 2026-11-23 · **Branch:** `ui/browse-cart` · **Status:** draft for approval
+**Date:** 2026-11-23 · **Branch:** `ui/browse-cart` · **Status:** approved 2026-11-23
 
 Covers the path an NGO takes from seeing food to requesting it, in the Android app (`Mobile/`):
 
@@ -580,8 +580,8 @@ Changed text:
 | `label_comments_optional`, renamed `label_comments` | Comments | Nhận xét |
 
 Remove, after a search confirms nothing else uses each one: `label_notes_optional`, `cart_decrease`,
-`cart_increase`, `cd_return_to_location`, `label_n_listings_nearby`, `listing_pickup_from`,
-`label_distance_km`. `cart_remove` stays as the dialog's button.
+`cart_increase`, `cd_return_to_location`, `label_n_listings_nearby`, `listing_pickup_from`.
+`cart_remove` stays as the dialog's button, and `label_distance_km` stays for request cards.
 
 ### Findings map
 
