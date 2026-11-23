@@ -114,6 +114,9 @@ The package is `com.clearchain.app`, split into `data` / `domain` / `presentatio
     the pull indicator already shows it's done. Failures and the results of user actions do. Event
     collectors show them with `launchSnackbar`, which doesn't wait: the event channels have no buffer,
     so a collector that waits for a snackbar holds up the next event.
+  - **Bottom action bars.** A screen that keeps its main action at the bottom (listing details, the
+    location picker, the pickup form) puts it in a `BottomActionBar`, whose KDoc gives the `Scaffold` to
+    use. The bar rides above the keyboard and wraps.
   - **Cart controls.** A listing's cart control is `ListingCartAction`: a labelled Add, then a quantity
     chip that opens into `ClearChainQuantityStepper` and a bin. "−" stops at 1, and every bin opens
     `RemoveFromCartDialog`, so nothing leaves the cart without asking.
@@ -146,8 +149,9 @@ The package is `com.clearchain.app`, split into `data` / `domain` / `presentatio
   every route through `destination(…)` with a `SystemBarInsets`: `None` for the seven sign-in and
   first-run routes (Splash, Login, Register, ForgotPassword, EmailVerification, Onboarding,
   PendingReview), which draw behind both bars; `NavigationBar` for the three dashboards and Profile,
-  whose gradient runs behind the status bar; `Both` for everything else. It also provides each
-  destination's transition as `LocalDestinationTransition`.
+  whose gradient runs behind the status bar; `StatusBar` for listing details, the location picker and
+  the pickup form, whose `BottomActionBar` runs behind the navigation bar; `Both` for everything else.
+  It also provides each destination's transition as `LocalDestinationTransition`.
 - **Brand screens** (sign-in, first run, the three dashboards and Profile) are built on `BrandScaffold`
   (`presentation/components`). It takes either `BrandHeader.Hero(content)` or `BrandHeader.Compact`: a
   title, an optional back circle and onboarding's step bars. The hero holds Login's `LogoHero`, a

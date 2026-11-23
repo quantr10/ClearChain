@@ -84,6 +84,9 @@ private enum class SystemBarInsets {
     /** Pads for the navigation bar and runs its gradient behind the status bar: the dashboards and Profile. */
     NavigationBar,
 
+    /** Pads for the status bar; the screen's bottom action bar runs behind the navigation bar. */
+    StatusBar,
+
     /** Sits between the status bar and the navigation bar: every other screen. */
     Both
 }
@@ -105,6 +108,7 @@ private fun NavGraphBuilder.destination(
         val barPadding = when (insets) {
             SystemBarInsets.None -> Modifier
             SystemBarInsets.NavigationBar -> Modifier.navigationBarsPadding()
+            SystemBarInsets.StatusBar -> Modifier.statusBarsPadding()
             SystemBarInsets.Both -> Modifier.statusBarsPadding().navigationBarsPadding()
         }
         CompositionLocalProvider(LocalDestinationTransition provides transition) {

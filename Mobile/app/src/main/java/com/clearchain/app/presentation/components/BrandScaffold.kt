@@ -399,8 +399,8 @@ private fun HeroLayout(
 
 // ── Sheet ────────────────────────────────────────────────────────────────────
 
-/** The sheet's bottom inset: the keyboard when it's open, otherwise the navigation bar. */
-private val KeyboardOrNavigationBar: WindowInsets
+/** A sheet's or bottom bar's bottom inset: the keyboard when it's open, otherwise the navigation bar. */
+internal val KeyboardOrNavigationBar: WindowInsets
     @Composable get() = WindowInsets.ime.union(WindowInsets.navigationBars)
 
 /** How far the sheet rises over the gradient, so the gradient shows in its rounded corners. */
