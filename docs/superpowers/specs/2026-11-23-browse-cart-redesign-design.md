@@ -481,15 +481,17 @@ listing titles are headings.
 | `ThumbnailShape` | 8dp corners | `thumbnail-shape` | Product thumbnails |
 | `QuantityMinWidth` | 72dp | `quantity-min-width` | Add button, quantity chip, stepper |
 | `SimilarCardWidth` | 220dp | `similar-card` | Similar listings |
-| `BadgeIconSize` | 12dp | `badge-icon` | Status badges |
+| `BadgeIconSize` | 12dp | `badge-icon` | The listing card's distance badge |
 | `MapPinSize`, `MapPinBadgeSize` | 44, 18dp | `map-pin`, `map-pin-badge` | Grocery pins, the picker's pin |
 | `MapDotSize` | 16dp | `map-dot` | Search-area centre |
 | `MapCircleStroke` | 2dp | `map-circle-stroke` | Search-area circle |
 | `MapMinHeight` | 200dp | `map-min-height` | Location picker |
 | `LabelGap` | 4dp | `label-gap` | A field's label, the lines of an item |
-| `CardElevation`, `SectionElevation`, `OverlayElevation` | 1, 2, 3dp | `elevation-1`, `elevation-2`, `elevation-3` | Cards, detail sections, controls over photos and maps |
+| `SectionElevation`, `OverlayElevation` | 2, 3dp | `elevation-2`, `elevation-3` | The detail photo, controls over photos and maps |
+| `WheelRowHeight`, `WheelMinWidth` | 40, 72dp | `wheel-row`, `wheel-min-width` | Time wheels |
 | `Alpha.PhotoPlaceholder` | 0.3 | `photo-placeholder-alpha` | Photo placeholder |
 | `Alpha.StepperBorder` | 0.45 | `stepper-border` | "−" and "+" borders |
+| `Alpha.WheelHighlight` | 0.35 | `wheel-highlight` | The selected row of a time wheel |
 | `ExpiryColors.OnBanner` | white | `white` | Expiry strip text |
 
 Existing literals map to existing tokens where one fits: 6dp `IconGap`, 8dp `ListGap`, 10dp `TileGap`,
