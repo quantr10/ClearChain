@@ -269,6 +269,8 @@
     <string name="cd_cart_decrease">Decrease quantity of %1$s</string>
     <string name="cd_cart_increase">Increase quantity of %1$s</string>
     <string name="cart_remove">Remove</string>
+    <string name="dialog_remove_from_cart_title">Remove from cart</string>
+    <string name="dialog_remove_from_cart_message">Remove \"%1$s\" from your cart?</string>
     <string name="cart_pickup_request_created">Pickup request created</string>
 
     <!-- ── Splash ── -->

@@ -1094,6 +1094,8 @@
     <string name="cd_cart_increase">Tăng số lượng %1$s</string>
     <string name="cart_pickup_request_created">Đã tạo yêu cầu lấy hàng</string>
     <string name="cart_remove">Xóa</string>
+    <string name="dialog_remove_from_cart_title">Xóa khỏi giỏ hàng</string>
+    <string name="dialog_remove_from_cart_message">Xóa \"%1$s\" khỏi giỏ hàng của bạn?</string>
     <string name="cart_requested_items">Mặt hàng đã yêu cầu</string>
     <string name="edit_listing">Chỉnh sửa niêm yết</string>
     <string name="error_account_not_found">Không tìm thấy tài khoản với email này</string>
