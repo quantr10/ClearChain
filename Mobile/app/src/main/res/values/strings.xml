@@ -266,6 +266,10 @@
     <string name="hint_search_cart">Search cart…</string>
     <string name="cart_add_to_cart">Add to cart</string>
     <string name="cart_requested_items">Requested items</string>
+    <string name="cart_add_short">Add</string>
+    <string name="cd_add_to_cart">Add %1$s to cart</string>
+    <string name="cd_cart_quantity">%1$s in cart: %2$d %3$s. Change quantity</string>
+    <string name="cd_cart_remove">Remove %1$s from cart</string>
     <string name="cd_cart_decrease">Decrease quantity of %1$s</string>
     <string name="cd_cart_increase">Increase quantity of %1$s</string>
     <string name="cart_remove">Remove</string>
@@ -822,7 +826,7 @@
     <string name="snack_bulk_partial">%1$s · %2$s</string>
     <string name="error_bulk_all_failed">Couldn\'t complete the action. Please try again.</string>
     <string name="snack_item_distributed">Item marked as distributed</string>
-    <string name="snack_item_added">Item added to inventory</string>
+    <string name="snack_item_added">Added to cart</string>
     <string name="snack_new_admin_notification">New %1$s: %2$s</string>
     <string name="snack_new_transaction">Transaction: %1$s</string>
     <string name="snack_new_dispute">New dispute: %1$s from %2$s</string>

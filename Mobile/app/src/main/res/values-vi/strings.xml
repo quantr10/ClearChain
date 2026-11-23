@@ -766,7 +766,7 @@
     <string name="snack_bulk_partial">%1$s · %2$s</string>
     <string name="error_bulk_all_failed">Không thực hiện được. Vui lòng thử lại.</string>
     <string name="snack_item_distributed">Đã đánh dấu mặt hàng là đã phân phối</string>
-    <string name="snack_item_added">Đã thêm mặt hàng vào kho</string>
+    <string name="snack_item_added">Đã thêm vào giỏ hàng</string>
     <string name="snack_new_admin_notification">%1$s mới: %2$s</string>
     <string name="snack_new_transaction">Giao dịch: %1$s</string>
     <string name="snack_new_dispute">Khiếu nại mới: %1$s từ %2$s</string>
@@ -1088,6 +1088,10 @@
 
     <string name="account_detail">Chi tiết tài khoản</string>
     <string name="cart_add_to_cart">Thêm vào giỏ hàng</string>
+    <string name="cart_add_short">Thêm</string>
+    <string name="cd_add_to_cart">Thêm %1$s vào giỏ hàng</string>
+    <string name="cd_cart_quantity">%1$s trong giỏ hàng: %2$d %3$s. Thay đổi số lượng</string>
+    <string name="cd_cart_remove">Xóa %1$s khỏi giỏ hàng</string>
     <string name="cd_cart_decrease">Giảm số lượng %1$s</string>
     <string name="cart_empty_subtitle">Thêm niêm yết từ mục Duyệt để yêu cầu lấy hàng từ cửa hàng.</string>
     <string name="cart_empty_title">Giỏ hàng của bạn đang trống</string>

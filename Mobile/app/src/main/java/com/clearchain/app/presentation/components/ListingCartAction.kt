@@ -5,26 +5,51 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.ShoppingCart
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.changedToDown
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import com.clearchain.app.R
 import com.clearchain.app.data.remote.dto.CartItemData
 import com.clearchain.app.domain.model.Listing
+import com.clearchain.app.ui.theme.Alpha
+import com.clearchain.app.ui.theme.BorderWidth
 import com.clearchain.app.ui.theme.ButtonShape
+import com.clearchain.app.ui.theme.ControlHeight
+import com.clearchain.app.ui.theme.ControlIconSize
+import com.clearchain.app.ui.theme.ControlPadding
+import com.clearchain.app.ui.theme.IconGap
+import com.clearchain.app.ui.theme.LabelGap
+import com.clearchain.app.ui.theme.MinTouchTarget
+import com.clearchain.app.ui.theme.OverlayElevation
+import com.clearchain.app.ui.theme.QuantityMinWidth
+import com.clearchain.app.util.HapticUtils
 
 /**
  * Screen-wide touch signal used to collapse an expanded cart stepper: every touch-down
@@ -65,9 +90,22 @@ fun Modifier.trackGlobalTouch(tracker: GlobalTouchTracker): Modifier = this
         }
     }
 
+/** Whether a cart control shows its stepper. Hoist it when the layout around it depends on that. */
+@Stable
+class CartActionState {
+    var expanded: Boolean by mutableStateOf(false)
+        internal set
+}
+
+/** The [CartActionState] of one listing's cart control, starting collapsed. */
+@Composable
+fun rememberCartActionState(listingId: String): CartActionState = remember(listingId) { CartActionState() }
+
 /**
- * Add-to-cart button that turns into a quantity stepper once the listing is in the cart,
- * and collapses back to a quantity chip on the next touch outside the stepper.
+ * A listing's cart control: a labelled Add button, then a chip with the quantity in the cart. The chip opens into a
+ * stepper and a bin, as adding does, and closes on the next touch outside them. The bin asks before it removes.
+ * [enabled] covers the other listings waiting on a cart call, and [loading] this listing's own. [overPhoto] lifts
+ * the button and the chip off what's behind them.
  */
 @Composable
 fun ListingCartAction(
@@ -79,89 +117,163 @@ fun ListingCartAction(
     onIncrementCartItem: (String) -> Unit,
     onDecrementCartItem: (String) -> Unit,
     onRemoveFromCart: (String) -> Unit,
+    modifier: Modifier = Modifier,
     availableQuantity: Int = listing.quantity,
-    /** This listing's cart call is in flight; [enabled] covers the other listings waiting on it. */
-    loading: Boolean = false
+    loading: Boolean = false,
+    state: CartActionState = rememberCartActionState(listing.id),
+    overPhoto: Boolean = true
 ) {
-    var isExpanded by remember(listing.id) { mutableStateOf(false) }
     var expandTick by remember(listing.id) { mutableIntStateOf(0) }
-    var stepperBounds by remember(listing.id) { mutableStateOf<Rect?>(null) }
+    var expandedBounds by remember(listing.id) { mutableStateOf<Rect?>(null) }
+    // Outside the three forms below, so it outlives the item leaving the cart.
+    var confirmingRemoval by remember(listing.id) { mutableStateOf(false) }
+    // The buttons answer touches this far outside their edges.
+    val touchMargin = with(LocalDensity.current) { ((MinTouchTarget - ControlHeight) / 2).toPx() }
+
+    fun expand() {
+        expandTick = globalTouch.tick
+        state.expanded = true
+    }
 
     LaunchedEffect(globalTouch.tick) {
-        if (isExpanded && globalTouch.tick != expandTick) {
+        if (state.expanded && globalTouch.tick != expandTick) {
             expandTick = globalTouch.tick
             val position = globalTouch.position
-            val bounds = stepperBounds
-            val touchedStepper = position != null && bounds != null && bounds.contains(position)
-            if (!touchedStepper) {
-                isExpanded = false
+            val bounds = expandedBounds?.inflate(touchMargin)
+            val touchedControl = position != null && bounds != null && bounds.contains(position)
+            if (!touchedControl) {
+                state.expanded = false
             }
         }
     }
 
     when {
-        cartItem == null || cartItem.requestedQuantity <= 0 -> {
-            ClearChainActionIconButton(
-                icon = Icons.Default.Add,
-                contentDescription = stringResource(R.string.cart_add_to_cart),
-                onClick = {
-                    onAddToCart(listing.id)
-                    expandTick = globalTouch.tick
-                    isExpanded = true
-                },
-                tint = MaterialTheme.colorScheme.primary,
-                containerColor = MaterialTheme.colorScheme.primaryContainer,
-                enabled = enabled && availableQuantity > 0,
+        cartItem == null || cartItem.requestedQuantity <= 0 -> CartActionButton(
+            icon = Icons.Default.Add,
+            label = stringResource(R.string.cart_add_short),
+            name = stringResource(R.string.cd_add_to_cart, listing.title),
+            contentColor = MaterialTheme.colorScheme.primary,
+            onClick = {
+                onAddToCart(listing.id)
+                expand()
+            },
+            enabled = enabled && availableQuantity > 0,
+            loading = loading,
+            overPhoto = overPhoto,
+            modifier = modifier
+        )
+        state.expanded -> Row(
+            modifier = modifier.onGloballyPositioned { coordinates ->
+                expandedBounds = globalTouch.rootCoordinates?.localBoundingBoxOf(coordinates)
+            },
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(IconGap)
+        ) {
+            ClearChainQuantityStepper(
+                quantity = cartItem.requestedQuantity,
+                unit = listing.unit,
+                itemName = listing.title,
+                canIncrement = cartItem.requestedQuantity < availableQuantity,
+                enabled = enabled,
+                onDecrement = { onDecrementCartItem(listing.id) },
+                onIncrement = { onIncrementCartItem(listing.id) },
+                modifier = Modifier.weight(1f, fill = false),
                 loading = loading
             )
+            ClearChainActionIconButton(
+                icon = Icons.Default.Delete,
+                contentDescription = stringResource(R.string.cd_cart_remove, listing.title),
+                onClick = { confirmingRemoval = true },
+                tint = MaterialTheme.colorScheme.error,
+                containerColor = MaterialTheme.colorScheme.errorContainer,
+                enabled = enabled && !loading
+            )
         }
-        isExpanded -> {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                ClearChainQuantityStepper(
-                    quantity = cartItem.requestedQuantity,
-                    unit = listing.unit,
-                    itemName = listing.title,
-                    canIncrement = cartItem.requestedQuantity < availableQuantity,
-                    enabled = enabled,
-                    onDecrement = { onDecrementCartItem(listing.id) },
-                    onIncrement = { onIncrementCartItem(listing.id) },
-                    loading = loading,
-                    modifier = Modifier.onGloballyPositioned { coordinates ->
-                        stepperBounds = globalTouch.rootCoordinates?.localBoundingBoxOf(coordinates)
-                    }
-                )
-                ClearChainActionIconButton(
-                    icon = Icons.Default.Delete,
-                    contentDescription = stringResource(R.string.cart_remove),
-                    onClick = { onRemoveFromCart(listing.id) },
-                    tint = MaterialTheme.colorScheme.error,
-                    containerColor = MaterialTheme.colorScheme.errorContainer,
-                    enabled = enabled
-                )
-            }
-        }
-        else -> {
-            Surface(
-                onClick = {
-                    expandTick = globalTouch.tick
-                    isExpanded = true
+        else -> CartActionButton(
+            icon = Icons.Default.ShoppingCart,
+            label = "${cartItem.requestedQuantity} ${listing.unit}",
+            name = stringResource(
+                R.string.cd_cart_quantity,
+                listing.title,
+                cartItem.requestedQuantity,
+                listing.unit
+            ),
+            contentColor = MaterialTheme.colorScheme.onSurface,
+            onClick = { expand() },
+            enabled = enabled,
+            loading = loading,
+            overPhoto = overPhoto,
+            modifier = modifier
+        )
+    }
+
+    if (confirmingRemoval) {
+        RemoveFromCartDialog(
+            itemName = listing.title,
+            loading = loading,
+            onConfirm = {
+                state.expanded = false
+                onRemoveFromCart(listing.id)
+            },
+            onDismiss = { confirmingRemoval = false }
+        )
+    }
+}
+
+/** The collapsed cart control, named [name]: an icon and [label] on a bordered surface. */
+@Composable
+private fun CartActionButton(
+    icon: ImageVector,
+    label: String,
+    name: String,
+    contentColor: Color,
+    onClick: () -> Unit,
+    enabled: Boolean,
+    loading: Boolean,
+    overPhoto: Boolean,
+    modifier: Modifier = Modifier
+) {
+    val context = LocalContext.current
+    val shownColor = if (enabled || loading) contentColor else contentColor.copy(alpha = Alpha.Disabled)
+    // Keeps the layout at the control's own size; Compose widens the touch area to 48.dp on its own.
+    CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
+        Surface(
+            onClick = {
+                if (!loading) {
+                    HapticUtils.tick(context)
+                    onClick()
+                }
+            },
+            modifier = modifier
+                .heightIn(min = ControlHeight)
+                .widthIn(min = QuantityMinWidth)
+                .then(if (overPhoto) Modifier.shadow(OverlayElevation, ButtonShape) else Modifier)
+                .semantics {
+                    contentDescription = name
+                    role = Role.Button
                 },
-                modifier = Modifier.height(ClearChainButtonDefaults.Height).widthIn(min = 72.dp),
-                enabled = enabled,
-                shape = ButtonShape,
-                color = MaterialTheme.colorScheme.surface,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                shadowElevation = 3.dp
+            enabled = enabled || loading,
+            shape = ButtonShape,
+            color = MaterialTheme.colorScheme.surface,
+            border = BorderStroke(BorderWidth, MaterialTheme.colorScheme.outlineVariant)
+        ) {
+            Row(
+                modifier = Modifier
+                    .padding(horizontal = ControlPadding, vertical = LabelGap)
+                    .clearAndSetSemantics { },
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(IconGap, Alignment.CenterHorizontally)
             ) {
-                Box(contentAlignment = Alignment.Center) {
+                if (loading) {
+                    InlineSpinner(color = contentColor)
+                } else {
+                    Icon(icon, contentDescription = null, Modifier.size(ControlIconSize), tint = shownColor)
                     Text(
-                        "${cartItem.requestedQuantity} ${listing.unit}",
+                        text = label,
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onSurface
+                        textAlign = TextAlign.Center,
+                        color = shownColor
                     )
                 }
             }

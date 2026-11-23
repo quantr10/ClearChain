@@ -114,6 +114,9 @@ The package is `com.clearchain.app`, split into `data` / `domain` / `presentatio
     the pull indicator already shows it's done. Failures and the results of user actions do. Event
     collectors show them with `launchSnackbar`, which doesn't wait: the event channels have no buffer,
     so a collector that waits for a snackbar holds up the next event.
+  - **Cart controls.** A listing's cart control is `ListingCartAction`: a labelled Add, then a quantity
+    chip that opens into `ClearChainQuantityStepper` and a bin. "−" stops at 1, and every bin opens
+    `RemoveFromCartDialog`, so nothing leaves the cart without asking.
   - **Maps.** Every map is a `ClearChainMap`, which follows the app's theme (Settings can override the
     system's). A search area is drawn with `SearchAreaCircle` and framed with `searchAreaZoom`, which
     fits the whole circle.
