@@ -2,14 +2,23 @@ package com.clearchain.app.ui.theme
 
 import android.app.Activity
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
+
+/** Below this background luminance the theme is treated as dark. */
+private const val DARK_LUMINANCE = 0.5f
+
+/** Whether this is the dark scheme. Settings can override the system's theme, so ask the scheme instead. */
+val ColorScheme.isDark: Boolean
+    get() = background.luminance() < DARK_LUMINANCE
 
 private val LightColorScheme = lightColorScheme(
     primary = LightPrimary,

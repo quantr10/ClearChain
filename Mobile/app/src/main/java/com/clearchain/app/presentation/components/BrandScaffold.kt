@@ -21,7 +21,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
@@ -50,9 +49,6 @@ private var lightStatusBarRequests = 0
 /** How long a step bar takes to fill. */
 private const val STEP_FILL_MS = 500
 
-/** Below this background luminance the theme is treated as dark. */
-private const val DARK_LUMINANCE = 0.5f
-
 /** The point of a crossfade where the incoming screen becomes the more visible of the two. */
 private const val CROSSFADE_MIDPOINT = 0.5f
 
@@ -71,7 +67,7 @@ private const val CROSSFADE_MIDPOINT = 0.5f
 fun LightStatusBarIcons() {
     val view = LocalView.current
     if (view.isInEditMode) return
-    val isDark by rememberUpdatedState(MaterialTheme.colorScheme.background.luminance() < DARK_LUMINANCE)
+    val isDark by rememberUpdatedState(MaterialTheme.colorScheme.isDark)
     val window = (view.context as Activity).window
     val transition = LocalDestinationTransition.current
     // Derived, so a running crossfade recomposes this only when the claim actually flips.

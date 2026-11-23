@@ -114,6 +114,9 @@ The package is `com.clearchain.app`, split into `data` / `domain` / `presentatio
     the pull indicator already shows it's done. Failures and the results of user actions do. Event
     collectors show them with `launchSnackbar`, which doesn't wait: the event channels have no buffer,
     so a collector that waits for a snackbar holds up the next event.
+  - **Maps.** Every map is a `ClearChainMap`, which follows the app's theme (Settings can override the
+    system's). A search area is drawn with `SearchAreaCircle` and framed with `searchAreaZoom`, which
+    fits the whole circle.
   - **Avatars.** A clickable `AvatarImage` takes `clickLabel`, so it's announced by what it opens
     ("Open account details") rather than as a picture.
 - **Realtime.** `data/remote/signalr/SignalRService.kt` is a singleton that holds connections to all five

@@ -100,6 +100,11 @@ val TileIconSize = 24.dp
 /** Design system `detail-icon`: the icon in a card detail row. */
 val DetailIconSize = 14.dp
 
+// ── Maps ─────────────────────────────────────────────────────────────────────
+
+/** Design system `map-circle-stroke`: the edge of the search area on a map. */
+val MapCircleStroke = 2.dp
+
 // ── Loading indicators ───────────────────────────────────────────────────────
 
 /** Design system `spinner-inline`: the spinner inside a control whose action is running. */
