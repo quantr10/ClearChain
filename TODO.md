@@ -195,6 +195,29 @@ fetching inside the lock.
   dashboards.
 - **Why deferred:** an API change in `util/FeedPager.kt`, outside the reviewed package.
 
+### Snackbars hold up the next event on other screens
+
+Each screen collects its ViewModel's `uiEvent` channel and calls `showSnackbar(…)` inside the
+collector, which suspends until the snackbar goes. The channels have no buffer, so the ViewModel's
+next `send` waits too: a navigation, a share or the code after the `send` runs about four seconds
+late. Browse, the location picker, listing details, Cart and the pickup form use
+[`launchSnackbar`](Mobile/app/src/main/java/com/clearchain/app/presentation/components/ClearChainSnackbarHost.kt)
+instead. These collectors still wait:
+
+- **Admin:** `AdminAnalyticsScreen`, `AdminDashboardScreen`, `TransactionsScreen`,
+  `VerificationQueueScreen`
+- **Sign-in and first run:** `ForgotPasswordScreen`, `LoginScreen`, `RegisterScreen`,
+  `EmailVerificationScreen`, `OnboardingScreen`, `PendingReviewScreen`
+- **Grocery:** `GroceryDashboardScreen`, `CreateListingScreen`, `EditListingScreen`,
+  `ManageRequestsScreen`, `MyListingsScreen`
+- **NGO:** `NgoDashboardScreen`, `InventoryScreen`, `InventoryDetailScreen`, `MyRequestsScreen`
+- **Shared:** `AnalyticsScreen`, `NotificationInboxScreen`, `AccountDetailScreen`, `ProfileScreen`,
+  `PublicProfileScreen`, `RequestDetailScreen`
+- **Fix:** call `launchSnackbar(snackbarHostState, event.message)` in each collector. A screen that
+  navigates away after its snackbar then shows it only briefly, so check those: login, register,
+  create and edit listing, password reset.
+- **Why deferred:** outside the browse and cart screens this was found on.
+
 ## Deferred cleanups
 
 ### Merge the activity feed in SQL

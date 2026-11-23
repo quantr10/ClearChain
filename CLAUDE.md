@@ -111,7 +111,9 @@ The package is `com.clearchain.app`, split into `data` / `domain` / `presentatio
     stays invisible for its first 300ms, so a load from the cache doesn't flash it. `EmptyState`
     scrolls in an area of bounded height and keeps its natural height inside a parent that scrolls.
   - **Snackbars** go through `ClearChainSnackbarHost`. A successful refresh doesn't get one, because
-    the pull indicator already shows it's done. Failures and the results of user actions do.
+    the pull indicator already shows it's done. Failures and the results of user actions do. Event
+    collectors show them with `launchSnackbar`, which doesn't wait: the event channels have no buffer,
+    so a collector that waits for a snackbar holds up the next event.
   - **Avatars.** A clickable `AvatarImage` takes `clickLabel`, so it's announced by what it opens
     ("Open account details") rather than as a picture.
 - **Realtime.** `data/remote/signalr/SignalRService.kt` is a singleton that holds connections to all five
