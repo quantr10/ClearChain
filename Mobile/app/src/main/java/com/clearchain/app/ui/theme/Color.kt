@@ -10,8 +10,8 @@ val BrandTealLight = Color(0xFFF0FDFA)
 val BrandTealDark = Color(0xFF0F766E)
 
 /**
- * Design system `white`: text, icons and rings on the brand gradient. Fixed in both themes,
- * because the gradient is.
+ * Design system `white`: text, icons and rings on the brand gradient, and rings on photos and
+ * maps. Fixed in both themes, because what it sits on is.
  */
 val OnBrandGradient = Color.White
 

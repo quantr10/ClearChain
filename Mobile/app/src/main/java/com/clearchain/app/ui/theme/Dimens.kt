@@ -102,8 +102,19 @@ val DetailIconSize = 14.dp
 
 // ── Maps ─────────────────────────────────────────────────────────────────────
 
+/** Design system `map-pin`: a grocery's pin, and the location picker's. */
+val MapPinSize = 44.dp
+
+/** Design system `map-pin-badge`: the smallest size of the listing count on a grocery's pin. */
+val MapPinBadgeSize = 18.dp
+
 /** Design system `map-circle-stroke`: the edge of the search area on a map. */
 val MapCircleStroke = 2.dp
+
+// ── Elevations ───────────────────────────────────────────────────────────────
+
+/** Design system `elevation-3`: controls, labels and pins over a photo or a map. */
+val OverlayElevation = 3.dp
 
 // ── Loading indicators ───────────────────────────────────────────────────────
 
