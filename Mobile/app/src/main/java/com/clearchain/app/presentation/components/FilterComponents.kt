@@ -27,10 +27,12 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.clearchain.app.R
 import com.clearchain.app.ui.theme.Alpha
+import com.clearchain.app.ui.theme.BorderWidth
 import com.clearchain.app.ui.theme.ButtonShape
 import com.clearchain.app.ui.theme.ControlHeight
 import com.clearchain.app.ui.theme.ControlIconSize
 import com.clearchain.app.ui.theme.ControlPadding
+import com.clearchain.app.ui.theme.FieldEndButtonSize
 import com.clearchain.app.ui.theme.IconGap
 import com.clearchain.app.ui.theme.ListGap
 import com.clearchain.app.ui.theme.ScreenHPadding
@@ -61,9 +63,9 @@ fun SearchBar(
         onValueChange = onQueryChange,
         modifier = modifier
             .fillMaxWidth()
-            .height(ControlHeight)
+            .heightIn(min = ControlHeight)
             .disabledIf(!enabled)
-            .border(1.dp, borderColor, ShapeMedium)
+            .border(BorderWidth, borderColor, ShapeMedium)
             .padding(horizontal = ControlPadding),
         enabled = enabled,
         textStyle = MaterialTheme.typography.labelSmall.copy(
@@ -73,7 +75,9 @@ fun SearchBar(
         interactionSource = interactionSource,
         decorationBox = { innerTextField ->
             Row(
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = ControlHeight),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(IconGap)
             ) {
@@ -98,7 +102,7 @@ fun SearchBar(
                 } else if (query.isNotEmpty()) {
                     IconButton(
                         onClick = { onQueryChange("") },
-                        modifier = Modifier.size(24.dp),
+                        modifier = Modifier.size(FieldEndButtonSize),
                         enabled = enabled
                     ) {
                         Icon(
