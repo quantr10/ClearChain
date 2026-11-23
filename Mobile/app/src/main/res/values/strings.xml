@@ -518,7 +518,7 @@
     <!-- My Requests review dialog -->
     <string name="label_rate_experience">Rate your experience</string>
     <string name="msg_rate_experience">Tap a star to rate this pickup. Your feedback helps other organizations.</string>
-    <string name="label_comments_optional">Comments (optional)</string>
+    <string name="label_comments">Comments</string>
     <string name="hint_pickup_experience">How was your pickup experience?</string>
     <string name="label_ngo_rating">Rating from NGO</string>
     <string name="hint_not_yet_rated">Not yet rated for this pickup</string>
@@ -639,7 +639,6 @@
     <string name="label_special_handling">Special Handling</string>
     <string name="label_needs_refrigeration">Needs refrigeration</string>
     <string name="label_heavy_load">Heavy load (&gt;20 kg)</string>
-    <string name="label_notes_optional">Notes (Optional)</string>
     <string name="hint_additional_instructions">Any additional instructions…</string>
     <string name="action_submit_request">Submit Request</string>
 
@@ -934,6 +933,7 @@
     <string name="cd_show_password">Show password</string>
     <string name="btn_confirm">Confirm</string>
     <string name="btn_cancel">Cancel</string>
+    <string name="label_optional">(optional)</string>
     <string name="cd_clear_search">Clear search</string>
     <string name="cd_clear_field">Clear %1$s</string>
     <string name="cd_clear_text">Clear text</string>

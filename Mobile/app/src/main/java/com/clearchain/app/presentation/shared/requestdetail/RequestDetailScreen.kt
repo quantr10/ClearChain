@@ -1793,7 +1793,7 @@ private fun RatingDialog(
         ClearChainTextField(
             value = comment,
             onValueChange = { comment = it },
-            label = stringResource(R.string.label_comments_optional),
+            label = stringResource(R.string.label_comments),
             isOptional = true,
             placeholder = stringResource(R.string.hint_pickup_experience),
             singleLine = false,

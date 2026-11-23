@@ -342,7 +342,7 @@ private fun CartPickupContent(
         }
 
         item {
-            FieldCard(label = stringResource(R.string.label_notes_optional), isOptional = true) {
+            FieldCard(label = stringResource(R.string.label_notes), isOptional = true) {
                 ClearChainTextField(
                     value = state.notes,
                     onValueChange = { onEvent(CartEvent.NotesChanged(it)) },

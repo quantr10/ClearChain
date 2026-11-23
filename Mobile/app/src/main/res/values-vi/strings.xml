@@ -489,7 +489,7 @@
     <!-- My Requests review dialog -->
     <string name="label_rate_experience">Đánh giá trải nghiệm của bạn</string>
     <string name="msg_rate_experience">Chạm vào ngôi sao để đánh giá lần lấy hàng này. Phản hồi của bạn giúp ích cho các tổ chức khác.</string>
-    <string name="label_comments_optional">Nhận xét (tùy chọn)</string>
+    <string name="label_comments">Nhận xét</string>
     <string name="hint_pickup_experience">Trải nghiệm lấy hàng của bạn như thế nào?</string>
 
     <!-- Profile -->
@@ -607,7 +607,6 @@
     <string name="label_special_handling">Yêu cầu đặc biệt</string>
     <string name="label_needs_refrigeration">Cần bảo quản lạnh</string>
     <string name="label_heavy_load">Hàng nặng (&gt;20 kg)</string>
-    <string name="label_notes_optional">Ghi chú (tuỳ chọn)</string>
     <string name="hint_additional_instructions">Hướng dẫn bổ sung…</string>
     <string name="action_submit_request">Gửi yêu cầu</string>
 
@@ -872,6 +871,7 @@
     <string name="cd_show_password">Hiện mật khẩu</string>
     <string name="btn_confirm">Xác nhận</string>
     <string name="btn_cancel">Hủy</string>
+    <string name="label_optional">(tùy chọn)</string>
     <string name="cd_clear_search">Xóa tìm kiếm</string>
     <string name="cd_clear_field">Xóa %1$s</string>
     <string name="cd_clear_text">Xóa nội dung</string>
