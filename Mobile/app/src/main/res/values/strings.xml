@@ -263,6 +263,8 @@
     <!-- Cart -->
     <string name="cart_empty_title">Your cart is empty</string>
     <string name="cart_empty_subtitle">Add listings from Browse to request pickup by grocery.</string>
+    <string name="empty_cart_no_match_title">No items match your search</string>
+    <string name="empty_cart_no_match_subtitle">Try a different name</string>
     <string name="hint_search_cart">Search cart…</string>
     <string name="cart_add_to_cart">Add to cart</string>
     <string name="cart_requested_items">Requested items</string>
