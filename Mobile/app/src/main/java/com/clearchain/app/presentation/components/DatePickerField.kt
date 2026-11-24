@@ -111,7 +111,8 @@ fun DatePickerField(
                 if (value.isNotBlank() && onClearDate != null) {
                     IconButton(
                         onClick = { onClearDate() },
-                        modifier = Modifier.size(FieldEndButtonSize)
+                        modifier = Modifier.size(FieldEndButtonSize),
+                        enabled = enabled
                     ) {
                         Icon(
                             Icons.Default.Clear,

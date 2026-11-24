@@ -167,7 +167,8 @@ fun ClearChainTextField(
                         trailingIcon != null -> trailingIcon()
                         value.isNotEmpty() -> IconButton(
                             onClick = { onValueChange("") },
-                            modifier = Modifier.size(FieldEndButtonSize)
+                            modifier = Modifier.size(FieldEndButtonSize),
+                            enabled = enabled
                         ) {
                             Icon(
                                 Icons.Default.Clear,

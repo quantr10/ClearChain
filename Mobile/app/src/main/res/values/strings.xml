@@ -660,14 +660,14 @@
     <string name="label_n_available" tools:ignore="PluralsCandidate">%1$d available</string>
 
     <!-- Request Pickup form -->
-    <string name="label_pickup_date_section">Pickup Date</string>
-    <string name="label_pickup_time_field">Pickup Time</string>
-    <string name="label_pickup_time_window">Pickup Time — %1$s to %2$s</string>
-    <string name="label_special_handling">Special Handling</string>
+    <string name="label_pickup_date_section">Pickup date</string>
+    <string name="label_pickup_time_field">Pickup time</string>
+    <string name="label_pickup_time_window">Between %1$s and %2$s</string>
+    <string name="label_special_handling">Special handling</string>
     <string name="label_needs_refrigeration">Needs refrigeration</string>
-    <string name="label_heavy_load">Heavy load (&gt;20 kg)</string>
+    <string name="label_heavy_load">Heavy load (over 20 kg)</string>
     <string name="hint_additional_instructions">Any additional instructions…</string>
-    <string name="action_submit_request">Submit Request</string>
+    <string name="action_submit_request">Submit request</string>
 
     <!-- Public Profile stats -->
     <string name="profile_detail_no_reviews">No pickup reviews yet</string>
@@ -1057,6 +1057,8 @@
     <string name="error_pickup_time_outside_window">Pickup time must be during the store opening time</string>
     <string name="error_pickup_time_too_soon">Pickup time must be at least 2 hours from now</string>
     <string name="error_invalid_date_format">Invalid date format</string>
+    <string name="label_select_pickup_date">Select pickup date</string>
+    <string name="pickup_group_gone_title">These items are no longer in your cart</string>
     <string name="label_select_pickup_time">Select pickup time</string>
     <string name="no_pickup_times_today">No pickup times left for today — pick another date</string>
 

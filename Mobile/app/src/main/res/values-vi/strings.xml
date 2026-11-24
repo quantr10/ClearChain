@@ -195,6 +195,8 @@
     <string name="msg_pickup_checklist">Xác nhận từng mục bên dưới trước khi hoàn tất việc nhận hàng.</string>
     <string name="msg_choose_location">Chọn khu vực bạn muốn tìm niêm yết.</string>
     <string name="label_select_time">Chọn giờ</string>
+    <string name="label_select_pickup_date">Chọn ngày lấy hàng</string>
+    <string name="pickup_group_gone_title">Các mặt hàng này không còn trong giỏ hàng của bạn</string>
     <string name="label_select_pickup_time">Chọn giờ lấy hàng</string>
     <string name="no_pickup_times_today">Không còn giờ lấy hàng nào hôm nay — hãy chọn ngày khác</string>
     <string name="proof_photo">Ảnh bằng chứng</string>
@@ -614,10 +616,10 @@
     <!-- Request Pickup form -->
     <string name="label_pickup_date_section">Ngày lấy hàng</string>
     <string name="label_pickup_time_field">Giờ lấy hàng</string>
-    <string name="label_pickup_time_window">Giờ lấy hàng — %1$s đến %2$s</string>
+    <string name="label_pickup_time_window">Từ %1$s đến %2$s</string>
     <string name="label_special_handling">Yêu cầu đặc biệt</string>
     <string name="label_needs_refrigeration">Cần bảo quản lạnh</string>
-    <string name="label_heavy_load">Hàng nặng (&gt;20 kg)</string>
+    <string name="label_heavy_load">Hàng nặng (trên 20 kg)</string>
     <string name="hint_additional_instructions">Hướng dẫn bổ sung…</string>
     <string name="action_submit_request">Gửi yêu cầu</string>
 

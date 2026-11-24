@@ -258,14 +258,19 @@ fun NavGraph(
 
         destination(
             route = Screen.CartPickup.route,
-            insets = SystemBarInsets.Both,
+            insets = SystemBarInsets.StatusBar,
             arguments = listOf(navArgument("groceryId") { type = NavType.StringType })
         ) { backStackEntry ->
             LaunchedEffect(Unit) { onShowBottomBar(false, OrganizationType.NGO) }
             val groceryId = backStackEntry.arguments?.getString("groceryId") ?: ""
             CartPickupScreen(
                 groceryId = groceryId,
-                onNavigate = { route -> navController.navigate(route) },
+                // The form is done once its request opens, so Back goes to the cart.
+                onNavigate = { route ->
+                    navController.navigate(route) {
+                        popUpTo(Screen.CartPickup.route) { inclusive = true }
+                    }
+                },
                 onNavigateBack = { navController.navigateUp() }
             )
         }

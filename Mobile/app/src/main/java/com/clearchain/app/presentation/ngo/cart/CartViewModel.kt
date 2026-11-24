@@ -8,6 +8,7 @@ import com.clearchain.app.data.remote.api.CartApi
 import com.clearchain.app.data.remote.dto.CheckoutCartGroupRequest
 import com.clearchain.app.data.remote.dto.UpdateCartItemRequest
 import com.clearchain.app.presentation.navigation.Screen
+import com.clearchain.app.util.DateTimeUtils
 import com.clearchain.app.util.UiEvent
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -121,7 +122,10 @@ class CartViewModel @Inject constructor(
         val dateError = when {
             s.pickupDate.isBlank() -> context.getString(R.string.error_pickup_date_required)
             !isPickupDateAllowed(s.pickupDate, group?.earliestExpiryDate) ->
-                context.getString(R.string.error_pickup_date_after_expiry, group?.earliestExpiryDate.orEmpty())
+                context.getString(
+                    R.string.error_pickup_date_after_expiry,
+                    group?.earliestExpiryDate?.let { DateTimeUtils.formatDate(it) }.orEmpty()
+                )
             else -> null
         }
         val timeError = when {
