@@ -411,7 +411,12 @@
     <string name="search_inventory_placeholder">Tìm kiếm kho…</string>
 
     <!-- Listing Detail -->
-    <string name="section_details">Chi tiết</string>
+    <string name="listing_quantity_available">Còn %1$d %2$s</string>
+    <string name="listing_pickup_hours">Lấy hàng %1$s</string>
+    <string name="section_pick_up_from">Lấy hàng tại</string>
+    <string name="cd_view_photo">Xem ảnh %1$s</string>
+    <string name="share_listing_hours">Giờ mở cửa: %1$s</string>
+    <string name="share_listing_at">Tại: %1$s, %2$s</string>
     <string name="distance_km_away">Cách %1$.1f km</string>
     <string name="label_distance_km">%1$.1fkm</string>
     <string name="section_similar_listings">Niêm yết tương tự</string>
@@ -679,7 +684,7 @@
     <string name="label_stat_quality">Chất lượng</string>
     <string name="label_stat_freshness">Độ tươi</string>
     <string name="hint_quantity_number">10</string>
-    <string name="cd_share">Chia sẻ</string>
+    <string name="cd_share">Chia sẻ niêm yết</string>
     <string name="error_failed_load_request">Không thể tải yêu cầu</string>
     <string name="label_request_information">Thông tin yêu cầu</string>
     <string name="label_more_from_store">Thêm từ cửa hàng này</string>
@@ -1119,6 +1124,7 @@
         <item quantity="other">Sửa hoặc xóa mặt hàng được đánh dấu để yêu cầu lấy hàng.</item>
     </plurals>
     <string name="cart_pickup_request_created">Đã tạo yêu cầu lấy hàng</string>
+    <string name="action_view_cart">Xem giỏ hàng</string>
     <string name="cart_remove">Xóa</string>
     <string name="dialog_remove_from_cart_title">Xóa khỏi giỏ hàng</string>
     <string name="dialog_remove_from_cart_message">Xóa \"%1$s\" khỏi giỏ hàng của bạn?</string>

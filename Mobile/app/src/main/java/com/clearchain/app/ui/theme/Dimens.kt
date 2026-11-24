@@ -114,6 +114,12 @@ val BadgeIconSize = 12.dp
 /** Design system `listing-photo`: the height of a listing card's photo. */
 val ListingPhotoHeight = 140.dp
 
+/** Design system `detail-photo`: the height of the photo on listing details. */
+val DetailPhotoHeight = 180.dp
+
+/** Design system `similar-card`: the width of a card in the similar listings row. */
+val SimilarCardWidth = 220.dp
+
 /** Design system `photo-placeholder-icon`: the camera standing in for a missing food photo. */
 val PhotoPlaceholderIconSize = 40.dp
 
@@ -141,6 +147,9 @@ val MapDotSize = 16.dp
 val MapCircleStroke = 2.dp
 
 // ── Elevations ───────────────────────────────────────────────────────────────
+
+/** Design system `elevation-2`: the photo on listing details, like the section cards under it. */
+val SectionElevation = 2.dp
 
 /** Design system `elevation-3`: controls, labels and pins over a photo or a map. */
 val OverlayElevation = 3.dp

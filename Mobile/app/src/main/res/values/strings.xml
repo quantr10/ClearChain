@@ -272,6 +272,7 @@
     <string name="cd_cart_remove">Remove %1$s from cart</string>
     <string name="cd_cart_decrease">Decrease quantity of %1$s</string>
     <string name="cd_cart_increase">Increase quantity of %1$s</string>
+    <string name="action_view_cart">View cart</string>
     <string name="cart_remove">Remove</string>
     <string name="dialog_remove_from_cart_title">Remove from cart</string>
     <string name="dialog_remove_from_cart_message">Remove \"%1$s\" from your cart?</string>
@@ -452,7 +453,12 @@
     <string name="search_inventory_placeholder">Search inventory…</string>
 
     <!-- Listing Detail -->
-    <string name="section_details">Details</string>
+    <string name="listing_quantity_available">%1$d %2$s available</string>
+    <string name="listing_pickup_hours">Pickup %1$s</string>
+    <string name="section_pick_up_from">Pick up from</string>
+    <string name="cd_view_photo">View photo of %1$s</string>
+    <string name="share_listing_hours">Hours: %1$s</string>
+    <string name="share_listing_at">At: %1$s, %2$s</string>
     <string name="distance_km_away">%1$.1f km away</string>
     <string name="label_distance_km">%1$.1fkm</string>
     <string name="section_similar_listings">Similar Listings</string>
@@ -737,7 +743,7 @@
     <string name="label_stat_quality">Quality</string>
     <string name="label_stat_freshness">Freshness</string>
     <string name="hint_quantity_number">10</string>
-    <string name="cd_share">Share</string>
+    <string name="cd_share">Share listing</string>
     <string name="error_failed_load_request">Failed to load request</string>
     <string name="label_request_information">Request Information</string>
     <string name="label_more_from_store">More from this store</string>

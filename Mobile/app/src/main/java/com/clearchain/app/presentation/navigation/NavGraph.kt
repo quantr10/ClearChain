@@ -310,7 +310,7 @@ fun NavGraph(
         // ── Detail screens ───────────────────────────────────────────────────
         destination(
             route = Screen.ListingDetail.route,
-            insets = SystemBarInsets.Both,
+            insets = SystemBarInsets.StatusBar,
             arguments = listOf(navArgument("listingId") { type = NavType.StringType }),
             deepLinks = listOf(navDeepLink { uriPattern = "clearchain://listing/{listingId}" })
         ) { backStackEntry ->
@@ -327,6 +327,12 @@ fun NavGraph(
                 },
                 onNavigateToEdit = { id ->
                     navController.navigate(Screen.EditListing.createRoute(id))
+                },
+                onOpenCart = {
+                    // Goes back to a cart already below, so carts don't stack up.
+                    if (!navController.popBackStack(Screen.Cart.route, inclusive = false)) {
+                        navController.navigate(Screen.Cart.route)
+                    }
                 }
             )
         }

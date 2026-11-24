@@ -1,15 +1,11 @@
 package com.clearchain.app.presentation.ngo.listingdetail
 
 import android.content.Intent
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
@@ -17,34 +13,55 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import coil.compose.AsyncImage
+import coil.compose.SubcomposeAsyncImage
 import com.clearchain.app.R
+import com.clearchain.app.data.remote.api.PublicProfileData
+import com.clearchain.app.data.remote.dto.CartItemData
+import com.clearchain.app.domain.model.Listing
 import com.clearchain.app.domain.model.ListingStatus
 import com.clearchain.app.domain.model.OrganizationType
 import com.clearchain.app.presentation.components.*
+import com.clearchain.app.ui.theme.CardPadding
+import com.clearchain.app.ui.theme.ControlHeight
+import com.clearchain.app.ui.theme.ControlIconSize
+import com.clearchain.app.ui.theme.DetailIconSize
+import com.clearchain.app.ui.theme.DetailPhotoHeight
+import com.clearchain.app.ui.theme.IconGap
+import com.clearchain.app.ui.theme.LabelGap
+import com.clearchain.app.ui.theme.ListGap
+import com.clearchain.app.ui.theme.OverlayAvatarSize
 import com.clearchain.app.ui.theme.ScreenHPadding
 import com.clearchain.app.ui.theme.ScreenPadding
+import com.clearchain.app.ui.theme.SectionElevation
+import com.clearchain.app.ui.theme.SimilarCardWidth
 import com.clearchain.app.util.DateTimeUtils
 import com.clearchain.app.util.UiEvent
 import com.clearchain.app.util.dialPhone
 import com.clearchain.app.util.mapsQuery
 import com.clearchain.app.util.openInGoogleMaps
 import com.clearchain.app.util.sendEmail
-import java.text.SimpleDateFormat
-import java.util.*
-import java.util.concurrent.TimeUnit
 
-@OptIn(ExperimentalMaterial3Api::class, androidx.compose.foundation.ExperimentalFoundationApi::class)
+/** The statuses a grocery can edit a listing in. */
+private val EditableStatuses = setOf(ListingStatus.AVAILABLE, ListingStatus.ARCHIVED)
+
+/** The statuses a grocery can delete a listing in. */
+private val DeletableStatuses = EditableStatuses + ListingStatus.EXPIRED
+
+/**
+ * One listing, for the NGOs that can request it and for the grocery that posted it. An NGO adds it to the cart from
+ * the bar at the bottom.
+ */
 @Composable
 fun ListingDetailScreen(
     listingId: String,
@@ -52,22 +69,22 @@ fun ListingDetailScreen(
     onNavigateToListingDetail: (String) -> Unit = {},
     onNavigateToStoreProfile: (String) -> Unit = {},
     onNavigateToEdit: (String) -> Unit = {},
+    onOpenCart: () -> Unit = {},
     viewModel: ListingDetailViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsState()
     val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }
     var fullscreenImageUrl by remember { mutableStateOf<String?>(null) }
-    var showEditQty by remember { mutableStateOf(false) }
-    val touchTracker = rememberGlobalTouchTracker()
-    val globalTouch = touchTracker.current
+    // Held here rather than in the bar, so it outlives the item leaving the cart.
+    var confirmingRemoval by remember { mutableStateOf(false) }
 
     LaunchedEffect(listingId) { viewModel.onEvent(ListingDetailEvent.LoadListing(listingId)) }
 
     LaunchedEffect(Unit) {
         viewModel.uiEvent.collect { event ->
             when (event) {
-                is UiEvent.ShowSnackbar -> snackbarHostState.showSnackbar(event.message)
+                is UiEvent.ShowSnackbar -> launchSnackbar(snackbarHostState, event.message)
                 is UiEvent.NavigateUp -> onNavigateBack()
                 else -> Unit
             }
@@ -112,47 +129,13 @@ fun ListingDetailScreen(
         )
     }
 
-    if (showEditQty && state.listing != null) {
-        val listing = state.listing!!
-        var qty by remember { mutableStateOf(listing.quantity.toString()) }
-        var qtyError by remember { mutableStateOf<String?>(null) }
-        val errInvalid = stringResource(R.string.error_invalid_number)
-        val errPositive = stringResource(R.string.error_must_be_positive)
-        val errSame = stringResource(R.string.error_same_as_current)
-        ConfirmDialog(
-            onDismiss = { showEditQty = false },
-            icon = Icons.Default.Edit,
-            title = stringResource(R.string.label_edit_quantity),
-            message = stringResource(R.string.label_current_qty, listing.quantity, listing.unit),
-            confirmLabel = stringResource(R.string.action_update),
-            dismissLabel = stringResource(R.string.cancel),
-            onConfirm = {
-                val n = qty.toIntOrNull()
-                when {
-                    n == null -> qtyError = errInvalid
-                    n <= 0 -> qtyError = errPositive
-                    n == listing.quantity -> qtyError = errSame
-                    else -> {
-                        showEditQty = false
-                        viewModel.onEvent(ListingDetailEvent.UpdateQuantity(n))
-                    }
-                }
-            }
-        ) {
-            ClearChainTextField(
-                value = qty,
-                onValueChange = {
-                    qty = it
-                    qtyError = null
-                },
-                label = stringResource(R.string.label_new_quantity),
-                trailingIcon = { Text(listing.unit, style = MaterialTheme.typography.labelSmall) },
-                keyboardType = KeyboardType.Number,
-                isError = qtyError != null,
-                errorMessage = qtyError,
-                modifier = Modifier.fillMaxWidth()
-            )
-        }
+    if (confirmingRemoval) {
+        RemoveFromCartDialog(
+            itemName = state.listing?.title.orEmpty(),
+            loading = state.updatingCartListingId == listingId,
+            onConfirm = { viewModel.onEvent(ListingDetailEvent.RemoveCartItem(listingId)) },
+            onDismiss = { confirmingRemoval = false }
+        )
     }
 
     fullscreenImageUrl?.let { url ->
@@ -162,9 +145,33 @@ fun ListingDetailScreen(
         )
     }
 
+    val shownListing = state.listing?.takeIf { state.error == null }
+    val isNgo = state.currentUserType == OrganizationType.NGO
+    val isGrocery = state.currentUserType == OrganizationType.GROCERY
+    val profile = state.groceryProfile
+    val displayQty = state.availabilityOverride ?: shownListing?.quantity ?: 0
+    val hours = profile?.hours?.takeIf { it.isNotBlank() } ?: shownListing?.let { listingHours(it) }
+
     Scaffold(
+        contentWindowInsets = KeyboardOrNavigationBar,
         snackbarHost = { ClearChainSnackbarHost(snackbarHostState) },
-        containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
+        bottomBar = {
+            if (shownListing != null && isNgo && shownListing.status == ListingStatus.AVAILABLE) {
+                CartBar(
+                    listing = shownListing,
+                    cartItem = state.cartItemsByListingId[shownListing.id],
+                    availableQuantity = displayQty,
+                    isUpdatingCart = state.isUpdatingCart,
+                    loading = state.updatingCartListingId == shownListing.id,
+                    onAdd = { viewModel.onEvent(ListingDetailEvent.AddToCart(shownListing.id)) },
+                    onIncrement = { viewModel.onEvent(ListingDetailEvent.IncrementCartItem(shownListing.id)) },
+                    onDecrement = { viewModel.onEvent(ListingDetailEvent.DecrementCartItem(shownListing.id)) },
+                    onRemove = { confirmingRemoval = true },
+                    onOpenCart = onOpenCart
+                )
+            }
+        },
+        containerColor = MaterialTheme.colorScheme.background
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
             ScreenTitleRow(
@@ -172,16 +179,57 @@ fun ListingDetailScreen(
                 backEnabled = !(state.isDeleting || state.isArchiving || state.isRestoring || state.isUpdatingCart),
                 onBack = onNavigateBack,
                 modifier = Modifier.padding(horizontal = ScreenHPadding)
-            )
+            ) {
+                if (shownListing != null) {
+                    if (isGrocery && shownListing.status in EditableStatuses) {
+                        ClearChainActionIconButton(
+                            icon = Icons.Default.Edit,
+                            contentDescription = stringResource(R.string.edit_listing),
+                            onClick = { onNavigateToEdit(shownListing.id) }
+                        )
+                    } else if (isNgo) {
+                        val shareText = listingShareText(shownListing, displayQty, hours)
+                        val shareTitle = stringResource(R.string.cd_share)
+                        Row(horizontalArrangement = Arrangement.spacedBy(ListGap)) {
+                            ClearChainActionIconButton(
+                                icon = if (state.isSaved) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+                                contentDescription = stringResource(
+                                    if (state.isSaved) R.string.cd_remove_from_saved else R.string.cd_save_listing
+                                ),
+                                onClick = { viewModel.onEvent(ListingDetailEvent.ToggleSave) },
+                                tint = if (state.isSaved) {
+                                    MaterialTheme.colorScheme.error
+                                } else {
+                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                },
+                                loading = state.isTogglingFave
+                            )
+                            ClearChainActionIconButton(
+                                icon = Icons.Default.Share,
+                                contentDescription = shareTitle,
+                                onClick = {
+                                    context.startActivity(
+                                        Intent.createChooser(
+                                            Intent(Intent.ACTION_SEND).apply {
+                                                type = "text/plain"
+                                                putExtra(Intent.EXTRA_TEXT, shareText)
+                                                putExtra(Intent.EXTRA_SUBJECT, shownListing.title)
+                                            },
+                                            shareTitle
+                                        )
+                                    )
+                                }
+                            )
+                        }
+                    }
+                }
+            }
             Box(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth()
-                    .trackGlobalTouch(touchTracker)
             ) {
                 when {
-                    state.isLoading -> LoadingState(Modifier.fillMaxSize())
-
                     state.error != null -> EmptyState(
                         icon = Icons.Default.ErrorOutline,
                         title = stringResource(R.string.error_generic),
@@ -190,475 +238,369 @@ fun ListingDetailScreen(
                         onAction = { viewModel.onEvent(ListingDetailEvent.LoadListing(listingId)) }
                     )
 
-                    state.listing != null -> {
-                        val listing = state.listing!!
-                        val isGrocery = state.currentUserType == OrganizationType.GROCERY
-                        val images = listOfNotNull(listing.imageUrl?.takeIf { it.isNotBlank() })
-                        val displayQty = state.availabilityOverride ?: listing.quantity
+                    // A reload keeps the listing on screen.
+                    shownListing != null -> Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .verticalScroll(rememberScrollState())
+                            .padding(ScreenPadding),
+                        verticalArrangement = Arrangement.spacedBy(ListGap)
+                    ) {
+                        ListingPhoto(listing = shownListing, onViewPhoto = { fullscreenImageUrl = it })
 
-                        // ── Expiry logic ─────────────────────────────────────
-                        val daysUntilExpiry: Long = remember(listing.expiryDate) {
-                            try {
-                                val date = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).parse(listing.expiryDate)!!
-                                val today = Calendar.getInstance().apply {
-                                    set(Calendar.HOUR_OF_DAY, 0)
-                                    set(Calendar.MINUTE, 0)
-                                    set(Calendar.SECOND, 0)
-                                    set(Calendar.MILLISECOND, 0)
-                                }.time
-                                TimeUnit.MILLISECONDS.toDays(date.time - today.time)
-                            } catch (_: Exception) {
-                                Long.MAX_VALUE
-                            }
-                        }
-                        val expiryColor = when {
-                            daysUntilExpiry <= 0L -> MaterialTheme.colorScheme.error
-                            daysUntilExpiry <= 3L -> Color(0xFFE65100)
-                            else -> MaterialTheme.colorScheme.onSurfaceVariant
-                        }
-                        val expiryText = when {
-                            daysUntilExpiry < 0 -> stringResource(R.string.listing_expired_label)
-                            daysUntilExpiry == 0L -> stringResource(R.string.listing_expires_today)
-                            daysUntilExpiry == 1L -> stringResource(R.string.listing_expires_tomorrow)
-                            daysUntilExpiry in 2..3 -> stringResource(R.string.listing_expires_in_days, daysUntilExpiry.toInt())
-                            else -> stringResource(R.string.listing_expires_on, DateTimeUtils.formatDate(listing.expiryDate))
-                        }
-                        val urgencyText: String? = when {
-                            daysUntilExpiry < 0L -> stringResource(R.string.listing_expired_label)
-                            daysUntilExpiry == 0L -> stringResource(R.string.listing_expires_today)
-                            daysUntilExpiry == 1L -> stringResource(R.string.listing_expires_tomorrow)
-                            daysUntilExpiry <= 3L -> stringResource(R.string.listing_expiring_soon)
-                            else -> null
-                        }
-                        val urgencyColor: Color = when {
-                            daysUntilExpiry <= 0L -> Color(0xCCB71C1C)
-                            daysUntilExpiry == 1L -> Color(0xCCE65100)
-                            else -> Color(0xCCF57F17)
+                        Column(verticalArrangement = Arrangement.spacedBy(LabelGap)) {
+                            Text(
+                                shownListing.title,
+                                style = MaterialTheme.typography.headlineSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onBackground,
+                                modifier = Modifier.semantics { heading() }
+                            )
+                            CategoryBadge(shownListing.category)
                         }
 
-                        Column(
-                            modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())
-                        ) {
-                            // ── Image area ───────────────────────────────────
-                            Card(
-                                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 12.dp),
-                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                        FactsCard(listing = shownListing, quantity = displayQty, hours = hours)
+
+                        if (!isGrocery) {
+                            PickUpFromCard(
+                                listing = shownListing,
+                                profile = profile,
+                                onOpenProfile = { onNavigateToStoreProfile(shownListing.groceryId) }
+                            )
+                        }
+
+                        if (shownListing.description.isNotBlank()) {
+                            TextCard(stringResource(R.string.label_description), shownListing.description)
+                        }
+
+                        if (shownListing.notes.isNotBlank()) {
+                            TextCard(stringResource(R.string.label_notes), shownListing.notes)
+                        }
+
+                        // ── Grocery actions: archive/restore + delete ────────
+                        if (isGrocery && shownListing.status in DeletableStatuses) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(CardPadding)
                             ) {
-                                Box(modifier = Modifier.fillMaxWidth().height(200.dp)) {
-                                    // Base image / placeholder
-                                    if (images.isNotEmpty()) {
-                                        DetailImageCarousel(
-                                            images = images,
-                                            title = listing.title,
-                                            onTap = { url -> fullscreenImageUrl = url }
-                                        )
-                                    } else {
-                                        Box(
-                                            Modifier.fillMaxSize()
-                                                .background(MaterialTheme.colorScheme.surfaceVariant),
-                                            contentAlignment = Alignment.Center
-                                        ) {
-                                            Icon(
-                                                Icons.Default.PhotoCamera,
-                                                null,
-                                                Modifier.size(40.dp),
-                                                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f)
-                                            )
-                                        }
-                                    }
-
-                                    // ── Status badge — top-left ──────────────
-                                    Box(modifier = Modifier.align(Alignment.TopStart).padding(8.dp)) {
-                                        ListingStatusBadge(listing.status)
-                                    }
-
-                                    // ── Action buttons — top-right, horizontal row ───
-                                    Row(
-                                        modifier = Modifier.align(Alignment.TopEnd).padding(8.dp),
-                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                    ) {
-                                        if (isGrocery) {
-                                            if (listing.status in setOf(ListingStatus.AVAILABLE, ListingStatus.ARCHIVED)) {
-                                                ImageActionButton(
-                                                    icon = Icons.Default.Edit,
-                                                    label = stringResource(R.string.action_edit_qty)
-                                                ) { onNavigateToEdit(listing.id) }
-                                            }
-                                        } else {
-                                            ImageActionButton(
-                                                icon = if (state.isSaved) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
-                                                tint = if (state.isSaved) Color(0xFFFF6B6B) else MaterialTheme.colorScheme.onSurfaceVariant,
-                                                label = if (state.isSaved) {
-                                                    stringResource(R.string.cd_remove_from_saved)
-                                                } else {
-                                                    stringResource(R.string.cd_save_listing)
-                                                },
-                                                loading = state.isTogglingFave
-                                            ) { viewModel.onEvent(ListingDetailEvent.ToggleSave) }
-                                            ImageActionButton(
-                                                icon = Icons.Default.Share,
-                                                label = stringResource(R.string.cd_share)
-                                            ) {
-                                                val shareText = buildString {
-                                                    append("${listing.title}\n${listing.quantity} ${listing.unit} available\n")
-                                                    append("Expires: ${listing.expiryDate.take(10)}\n")
-                                                    if (!listing.groceryHours.isNullOrBlank()) append("Hours: ${listing.groceryHours}\n")
-                                                    append("At: ${listing.groceryName}, ${listing.location}")
-                                                }
-                                                context.startActivity(
-                                                    Intent.createChooser(
-                                                        Intent(Intent.ACTION_SEND).apply {
-                                                            type = "text/plain"
-                                                            putExtra(Intent.EXTRA_TEXT, shareText)
-                                                            putExtra(Intent.EXTRA_SUBJECT, listing.title)
-                                                        },
-                                                        "Share listing"
-                                                    )
-                                                )
-                                            }
-                                        }
-                                    }
-
-                                    // ── Urgency banner — bottom-center (same as ListingCard) ───
-                                    if (urgencyText != null) {
-                                        Box(
-                                            modifier = Modifier
-                                                .align(Alignment.BottomCenter)
-                                                .fillMaxWidth()
-                                                .background(urgencyColor)
-                                                .padding(vertical = 4.dp),
-                                            contentAlignment = Alignment.Center
-                                        ) {
-                                            Text(
-                                                urgencyText.uppercase(),
-                                                style = MaterialTheme.typography.labelSmall,
-                                                fontWeight = FontWeight.Bold,
-                                                color = Color.White
-                                            )
-                                        }
-                                    }
-
-                                    // ── Grocery avatar — bottom-left, inside image (NGO only) ───
-                                    if (!isGrocery) {
-                                        OverlayAvatar(
-                                            imageUrl = listing.groceryProfilePictureUrl,
-                                            name = listing.groceryName,
-                                            modifier = Modifier
-                                                .align(Alignment.BottomStart)
-                                                .padding(8.dp),
-                                            onClick = { onNavigateToStoreProfile(listing.groceryId) }
-                                        )
-                                    }
-
-                                    // ── Cart action — bottom-right, inside image (NGO only) ───
-                                    if (!isGrocery && listing.status == ListingStatus.AVAILABLE) {
-                                        Box(
-                                            modifier = Modifier
-                                                .align(Alignment.BottomEnd)
-                                                .padding(8.dp)
-                                        ) {
-                                            ListingCartAction(
-                                                listing = listing,
-                                                cartItem = state.cartItemsByListingId[listing.id],
-                                                availableQuantity = displayQty,
-                                                enabled = !state.isUpdatingCart,
-                                                loading = state.updatingCartListingId == listing.id,
-                                                globalTouch = globalTouch,
-                                                onAddToCart = { viewModel.onEvent(ListingDetailEvent.AddToCart(it)) },
-                                                onIncrementCartItem = { viewModel.onEvent(ListingDetailEvent.IncrementCartItem(it)) },
-                                                onDecrementCartItem = { viewModel.onEvent(ListingDetailEvent.DecrementCartItem(it)) },
-                                                onRemoveFromCart = { viewModel.onEvent(ListingDetailEvent.RemoveCartItem(it)) }
-                                            )
-                                        }
-                                    }
-                                }
-                            }
-
-                            // ── Content below the image ──────────────────────
-                            Column(
-                                modifier = Modifier.padding(ScreenPadding),
-                                verticalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                // ── Title ────────────────────────────────────
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                ) {
-                                    Text(
-                                        listing.title,
-                                        style = MaterialTheme.typography.headlineSmall,
-                                        fontWeight = FontWeight.Bold,
+                                if (shownListing.status == ListingStatus.AVAILABLE) {
+                                    ClearChainOutlinedButton(
+                                        text = stringResource(R.string.action_archive),
+                                        onClick = { viewModel.onEvent(ListingDetailEvent.ShowArchiveConfirm) },
                                         modifier = Modifier.weight(1f),
-                                        maxLines = 2,
-                                        overflow = TextOverflow.Ellipsis
+                                        enabled = !state.isArchiving,
+                                        icon = Icons.Default.Archive
                                     )
-                                    CategoryBadge(listing.category)
-                                }
-
-                                // ── Description card ─────────────────────────
-                                if (listing.description.isNotBlank()) {
-                                    SectionCard(stringResource(R.string.label_description)) {
-                                        Text(
-                                            listing.description,
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            maxLines = 4,
-                                            overflow = TextOverflow.Ellipsis
-                                        )
-                                    }
-                                }
-
-                                // ── Notes card ───────────────────────────────
-                                if (listing.notes.isNotBlank()) {
-                                    SectionCard(stringResource(R.string.label_notes)) {
-                                        Text(
-                                            listing.notes,
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            maxLines = 4,
-                                            overflow = TextOverflow.Ellipsis
-                                        )
-                                    }
-                                }
-
-                                // ── Details card ─────────────────────────────
-                                SectionCard(stringResource(R.string.section_details)) {
-                                    CompactDetailRow(Icons.Default.ShoppingCart, "$displayQty ${listing.unit}")
-                                    CompactDetailRow(
-                                        icon = Icons.Default.CalendarToday,
-                                        text = expiryText,
-                                        textColor = expiryColor
+                                } else if (shownListing.status == ListingStatus.ARCHIVED) {
+                                    ClearChainOutlinedButton(
+                                        text = stringResource(R.string.action_restore),
+                                        onClick = { viewModel.onEvent(ListingDetailEvent.ShowRestoreConfirm) },
+                                        modifier = Modifier.weight(1f),
+                                        enabled = !state.isRestoring,
+                                        icon = Icons.Default.Unarchive
                                     )
-                                    listing.distanceKm?.let { km ->
-                                        CompactDetailRow(
-                                            icon = Icons.Default.NearMe,
-                                            text = stringResource(R.string.distance_km_away, km),
-                                            textColor = MaterialTheme.colorScheme.primary
+                                }
+                                ClearChainButton(
+                                    text = stringResource(R.string.delete),
+                                    onClick = { viewModel.onEvent(ListingDetailEvent.ShowDeleteConfirm) },
+                                    modifier = Modifier.weight(1f),
+                                    enabled = !state.isDeleting,
+                                    containerColor = MaterialTheme.colorScheme.error,
+                                    contentColor = MaterialTheme.colorScheme.onError,
+                                    icon = Icons.Default.Delete
+                                )
+                            }
+                        }
+
+                        // ── Similar listings card (NGO only) ─────────────────
+                        if (!isGrocery && state.similarListings.isNotEmpty()) {
+                            SectionCard(stringResource(R.string.section_similar_listings)) {
+                                LazyRow(horizontalArrangement = Arrangement.spacedBy(CardPadding)) {
+                                    items(state.similarListings, key = { it.id }) { similar ->
+                                        ListingCard(
+                                            listing = similar,
+                                            onClick = { onNavigateToListingDetail(similar.id) },
+                                            modifier = Modifier.width(SimilarCardWidth)
                                         )
                                     }
                                 }
-
-                                // ── Grocery actions: archive/restore + delete ───
-                                if (isGrocery && listing.status in setOf(ListingStatus.AVAILABLE, ListingStatus.ARCHIVED, ListingStatus.EXPIRED)) {
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                                    ) {
-                                        if (listing.status == ListingStatus.AVAILABLE) {
-                                            ClearChainOutlinedButton(
-                                                text = stringResource(R.string.action_archive),
-                                                onClick = { viewModel.onEvent(ListingDetailEvent.ShowArchiveConfirm) },
-                                                modifier = Modifier.weight(1f),
-                                                enabled = !state.isArchiving,
-                                                icon = Icons.Default.Archive
-                                            )
-                                        } else if (listing.status == ListingStatus.ARCHIVED) {
-                                            ClearChainOutlinedButton(
-                                                text = stringResource(R.string.action_restore),
-                                                onClick = { viewModel.onEvent(ListingDetailEvent.ShowRestoreConfirm) },
-                                                modifier = Modifier.weight(1f),
-                                                enabled = !state.isRestoring,
-                                                icon = Icons.Default.Unarchive
-                                            )
-                                        }
-                                        ClearChainButton(
-                                            text = stringResource(R.string.delete),
-                                            onClick = { viewModel.onEvent(ListingDetailEvent.ShowDeleteConfirm) },
-                                            modifier = Modifier.weight(1f),
-                                            enabled = !state.isDeleting,
-                                            containerColor = MaterialTheme.colorScheme.error,
-                                            contentColor = MaterialTheme.colorScheme.onError,
-                                            icon = Icons.Default.Delete
-                                        )
-                                    }
-                                }
-
-                                // ── Contact + Location & Hours cards (NGO only) ───
-                                if (!isGrocery) {
-                                    val profile = state.groceryProfile
-                                    val email = profile?.email?.takeIf { it.isNotBlank() }
-                                    val phone = profile?.phone?.takeIf { it.isNotBlank() }
-                                    val hours = profile?.hours?.takeIf { it.isNotBlank() }
-                                    // Street, city, state and zip are stored separately, so the
-                                    // street alone reads as a partial address. Same assembly the
-                                    // account detail screen uses.
-                                    val address = listOfNotNull(
-                                        profile?.address?.substringBefore(',')?.trim()?.takeIf { it.isNotBlank() },
-                                        profile?.location?.trim()?.takeIf { it.isNotBlank() },
-                                        profile?.state?.trim()?.takeIf { it.isNotBlank() },
-                                        profile?.zipCode?.trim()?.takeIf { it.isNotBlank() }
-                                    ).joinToString(", ").takeIf { it.isNotBlank() } ?: listing.location
-
-                                    if (email != null || phone != null) {
-                                        SectionCard(stringResource(R.string.section_contact)) {
-                                            email?.let {
-                                                Row(
-                                                    modifier = Modifier
-                                                        .fillMaxWidth()
-                                                        .clickable { sendEmail(context, it) },
-                                                    verticalAlignment = Alignment.CenterVertically,
-                                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                                                ) {
-                                                    Icon(
-                                                        Icons.Default.Email,
-                                                        null,
-                                                        Modifier.size(14.dp),
-                                                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                                                    )
-                                                    Text(
-                                                        it,
-                                                        style = MaterialTheme.typography.labelSmall,
-                                                        fontWeight = FontWeight.SemiBold,
-                                                        color = MaterialTheme.colorScheme.primary,
-                                                        modifier = Modifier.weight(1f),
-                                                        maxLines = 1,
-                                                        overflow = TextOverflow.Ellipsis
-                                                    )
-                                                }
-                                            }
-                                            phone?.let {
-                                                Row(
-                                                    modifier = Modifier
-                                                        .fillMaxWidth()
-                                                        .clickable { dialPhone(context, it) },
-                                                    verticalAlignment = Alignment.CenterVertically,
-                                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                                                ) {
-                                                    Icon(
-                                                        Icons.Default.Phone,
-                                                        null,
-                                                        Modifier.size(14.dp),
-                                                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                                                    )
-                                                    Text(
-                                                        it,
-                                                        style = MaterialTheme.typography.labelSmall,
-                                                        fontWeight = FontWeight.SemiBold,
-                                                        color = MaterialTheme.colorScheme.primary,
-                                                        modifier = Modifier.weight(1f)
-                                                    )
-                                                }
-                                            }
-                                        }
-                                    }
-
-                                    if (address.isNotBlank() || hours != null) {
-                                        SectionCard(stringResource(R.string.section_location_hours)) {
-                                            if (address.isNotBlank()) {
-                                                Row(
-                                                    modifier = Modifier
-                                                        .fillMaxWidth()
-                                                        .clickable(onClickLabel = stringResource(R.string.action_get_directions)) {
-                                                            openInGoogleMaps(
-                                                                context,
-                                                                mapsQuery(profile?.latitude, profile?.longitude, address)
-                                                            )
-                                                        },
-                                                    verticalAlignment = Alignment.CenterVertically,
-                                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                                                ) {
-                                                    Icon(
-                                                        Icons.Default.Place,
-                                                        null,
-                                                        Modifier.size(14.dp),
-                                                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                                                    )
-                                                    Text(
-                                                        address,
-                                                        style = MaterialTheme.typography.labelSmall,
-                                                        fontWeight = FontWeight.SemiBold,
-                                                        color = MaterialTheme.colorScheme.primary,
-                                                        maxLines = 1,
-                                                        overflow = TextOverflow.Ellipsis,
-                                                        modifier = Modifier.weight(1f)
-                                                    )
-                                                }
-                                            }
-                                            hours?.let {
-                                                Row(
-                                                    verticalAlignment = Alignment.CenterVertically,
-                                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                                                ) {
-                                                    Icon(
-                                                        Icons.Default.Schedule,
-                                                        null,
-                                                        Modifier.size(14.dp),
-                                                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                                                    )
-                                                    Text(
-                                                        it,
-                                                        style = MaterialTheme.typography.labelSmall,
-                                                        fontWeight = FontWeight.SemiBold,
-                                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                                    )
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-
-                                // ── Similar listings card (NGO only) ─────────
-                                if (!isGrocery && state.similarListings.isNotEmpty()) {
-                                    SectionCard(stringResource(R.string.section_similar_listings)) {
-                                        LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                            items(state.similarListings, key = { it.id }) { similar ->
-                                                ListingCard(
-                                                    listing = similar,
-                                                    onClick = { onNavigateToListingDetail(similar.id) },
-                                                    modifier = Modifier.width(220.dp)
-                                                )
-                                            }
-                                        }
-                                    }
-                                }
-
-                                Spacer(Modifier.height(12.dp))
                             }
                         }
                     }
+
+                    else -> LoadingState(Modifier.fillMaxSize())
                 }
             }
         }
     }
 }
 
-// ── Image carousel ───────────────────────────────────────────────────────────
+// ── Cards ────────────────────────────────────────────────────────────────────
 
-@androidx.compose.foundation.ExperimentalFoundationApi
+/** The listing's photo, with its status and how near it is to expiry. A tap opens it full screen. */
 @Composable
-private fun DetailImageCarousel(images: List<String>, title: String, onTap: (String) -> Unit = {}) {
-    val pagerState = rememberPagerState(pageCount = { images.size })
-    Box(modifier = Modifier.fillMaxSize()) {
-        HorizontalPager(state = pagerState, modifier = Modifier.fillMaxSize()) { page ->
-            AsyncImage(
-                model = images[page],
-                contentDescription = title,
-                modifier = Modifier.fillMaxSize().clickable { onTap(images[page]) },
-                contentScale = ContentScale.Crop
+private fun ListingPhoto(listing: Listing, onViewPhoto: (String) -> Unit) {
+    val imageUrl = listing.imageUrl?.takeIf { it.isNotBlank() }
+    val daysUntilExpiry = remember(listing.expiryDate) { daysUntil(listing.expiryDate) }
+    val viewPhoto = stringResource(R.string.cd_view_photo, listing.title)
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(DetailPhotoHeight),
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.surface,
+        shadowElevation = SectionElevation
+    ) {
+        Box {
+            if (imageUrl != null) {
+                SubcomposeAsyncImage(
+                    model = imageUrl,
+                    contentDescription = null,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .clickable(role = Role.Button) { onViewPhoto(imageUrl) }
+                        .semantics { contentDescription = viewPhoto },
+                    contentScale = ContentScale.Crop,
+                    loading = { FoodImagePlaceholder(Modifier.fillMaxSize()) },
+                    error = { FoodImagePlaceholder(Modifier.fillMaxSize()) }
+                )
+            } else {
+                FoodImagePlaceholder(Modifier.fillMaxSize())
+            }
+            Box(Modifier.align(Alignment.TopEnd).padding(ListGap)) {
+                ListingStatusBadge(listing.status)
+            }
+            ExpiryUrgencyBanner(daysUntilExpiry, Modifier.align(Alignment.BottomCenter))
+        }
+    }
+}
+
+/** How much is left, until when, when it can be picked up and how far it is. What isn't known is left out. */
+@Composable
+private fun FactsCard(listing: Listing, quantity: Int, hours: String?) {
+    val daysUntilExpiry = remember(listing.expiryDate) { daysUntil(listing.expiryDate) }
+    SectionCard(title = "") {
+        CompactDetailRow(
+            icon = Icons.Default.Scale,
+            text = stringResource(R.string.listing_quantity_available, quantity, listing.unit),
+            iconTint = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        if (listing.expiryDate.isNotBlank()) {
+            CompactDetailRow(
+                icon = Icons.Default.CalendarToday,
+                text = expiryLabel(daysUntilExpiry, listing.expiryDate),
+                textColor = expiryTextColor(daysUntilExpiry)
             )
         }
-        if (images.size > 1) {
-            Row(
-                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 20.dp),
-                horizontalArrangement = Arrangement.spacedBy(5.dp)
-            ) {
-                repeat(images.size) { index ->
-                    Box(
-                        modifier = Modifier
-                            .size(if (index == pagerState.currentPage) 7.dp else 5.dp)
-                            .clip(CircleShape)
-                            .background(
-                                if (index == pagerState.currentPage) {
-                                    MaterialTheme.colorScheme.primary
-                                } else {
-                                    MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f)
-                                }
-                            )
-                    )
-                }
-            }
+        hours?.let {
+            CompactDetailRow(
+                icon = Icons.Default.Schedule,
+                text = stringResource(R.string.listing_pickup_hours, it),
+                iconTint = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        listing.distanceKm?.let {
+            CompactDetailRow(
+                icon = Icons.Default.NearMe,
+                text = stringResource(R.string.distance_km_away, it),
+                iconTint = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
     }
 }
+
+/** Who the food is picked up from, and how to reach them. */
+@Composable
+private fun PickUpFromCard(listing: Listing, profile: PublicProfileData?, onOpenProfile: () -> Unit) {
+    val context = LocalContext.current
+    SectionCard(stringResource(R.string.section_pick_up_from)) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = ControlHeight)
+                .clickable(
+                    onClickLabel = stringResource(R.string.cd_open_profile_of, listing.groceryName),
+                    role = Role.Button,
+                    onClick = onOpenProfile
+                ),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(ListGap)
+        ) {
+            AvatarImage(
+                imageUrl = listing.groceryProfilePictureUrl,
+                name = listing.groceryName,
+                size = OverlayAvatarSize,
+                modifier = Modifier.clearAndSetSemantics { }
+            )
+            Text(
+                listing.groceryName,
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.weight(1f)
+            )
+            Icon(
+                Icons.Default.ChevronRight,
+                contentDescription = null,
+                modifier = Modifier.size(ControlIconSize),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        val address = pickupAddress(listing, profile)
+        if (address.isNotBlank()) {
+            ContactRow(
+                icon = Icons.Default.Place,
+                text = address,
+                actionLabel = stringResource(R.string.action_get_directions),
+                onClick = {
+                    openInGoogleMaps(context, mapsQuery(profile?.latitude, profile?.longitude, address))
+                }
+            )
+        }
+        profile?.email?.takeIf { it.isNotBlank() }?.let { email ->
+            ContactRow(
+                icon = Icons.Default.Email,
+                text = email,
+                actionLabel = stringResource(R.string.action_send_email),
+                onClick = { sendEmail(context, email) }
+            )
+        }
+        profile?.phone?.takeIf { it.isNotBlank() }?.let { phone ->
+            ContactRow(
+                icon = Icons.Default.Phone,
+                text = phone,
+                actionLabel = stringResource(R.string.action_call),
+                onClick = { dialPhone(context, phone) }
+            )
+        }
+    }
+}
+
+/**
+ * The grocery's full address, or the listing's city until its profile loads. Street, city, state and zip are stored
+ * separately, so the street alone reads as a partial address. The account details screen assembles it the same way.
+ */
+private fun pickupAddress(listing: Listing, profile: PublicProfileData?): String =
+    listOfNotNull(
+        profile?.address?.substringBefore(',')?.trim()?.takeIf { it.isNotBlank() },
+        profile?.location?.trim()?.takeIf { it.isNotBlank() },
+        profile?.state?.trim()?.takeIf { it.isNotBlank() },
+        profile?.zipCode?.trim()?.takeIf { it.isNotBlank() }
+    ).joinToString(", ").ifBlank { listing.location }
+
+/** One way to reach the grocery: its [text], and a tap that does what [actionLabel] says. */
+@Composable
+private fun ContactRow(icon: ImageVector, text: String, actionLabel: String, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = ControlHeight)
+            .clickable(onClickLabel = actionLabel, role = Role.Button, onClick = onClick),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(IconGap)
+    ) {
+        Icon(
+            icon,
+            contentDescription = null,
+            modifier = Modifier.size(DetailIconSize),
+            tint = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Text(
+            text,
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.weight(1f)
+        )
+    }
+}
+
+/** A titled card holding [text] in full. */
+@Composable
+private fun TextCard(title: String, text: String) {
+    SectionCard(title) {
+        Text(
+            text,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+// ── Cart bar ─────────────────────────────────────────────────────────────────
+
+/** Add to cart, or once the listing is in the cart, its quantity and the way to the cart. */
+@Composable
+private fun CartBar(
+    listing: Listing,
+    cartItem: CartItemData?,
+    availableQuantity: Int,
+    isUpdatingCart: Boolean,
+    loading: Boolean,
+    onAdd: () -> Unit,
+    onIncrement: () -> Unit,
+    onDecrement: () -> Unit,
+    onRemove: () -> Unit,
+    onOpenCart: () -> Unit
+) {
+    BottomActionBar {
+        if (cartItem == null || cartItem.requestedQuantity <= 0) {
+            ClearChainButton(
+                text = stringResource(R.string.cart_add_to_cart),
+                onClick = onAdd,
+                enabled = availableQuantity > 0 && !isUpdatingCart,
+                loading = loading,
+                icon = Icons.Default.AddShoppingCart
+            )
+        } else {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(IconGap)
+            ) {
+                ClearChainQuantityStepper(
+                    quantity = cartItem.requestedQuantity,
+                    unit = listing.unit,
+                    itemName = listing.title,
+                    canIncrement = cartItem.requestedQuantity < availableQuantity,
+                    enabled = !isUpdatingCart,
+                    onDecrement = onDecrement,
+                    onIncrement = onIncrement,
+                    modifier = Modifier.weight(1f, fill = false),
+                    loading = loading
+                )
+                ClearChainActionIconButton(
+                    icon = Icons.Default.Delete,
+                    contentDescription = stringResource(R.string.cd_cart_remove, listing.title),
+                    onClick = onRemove,
+                    tint = MaterialTheme.colorScheme.error,
+                    containerColor = MaterialTheme.colorScheme.errorContainer,
+                    enabled = !isUpdatingCart
+                )
+            }
+            ClearChainOutlinedButton(
+                text = stringResource(R.string.action_view_cart),
+                onClick = onOpenCart,
+                modifier = Modifier.weight(1f),
+                enabled = !isUpdatingCart,
+                icon = Icons.Default.ShoppingCart
+            )
+        }
+    }
+}
+
+// ── Sharing ──────────────────────────────────────────────────────────────────
+
+/** What sharing [listing] sends, a line for each thing that's known. */
+@Composable
+private fun listingShareText(listing: Listing, quantity: Int, hours: String?): String = listOfNotNull(
+    listing.title,
+    stringResource(R.string.listing_quantity_available, quantity, listing.unit),
+    listing.expiryDate.takeIf { it.isNotBlank() }
+        ?.let { stringResource(R.string.listing_expires_on, DateTimeUtils.formatDate(it)) },
+    hours?.let { stringResource(R.string.share_listing_hours, it) },
+    if (listing.location.isBlank()) {
+        listing.groceryName
+    } else {
+        stringResource(R.string.share_listing_at, listing.groceryName, listing.location)
+    }
+).joinToString("\n")
