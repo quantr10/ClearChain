@@ -605,9 +605,6 @@
     <!-- NGO Dashboard -->
     <string name="label_your_location">Vị trí của bạn</string>
     <string name="label_n_available">%1$d có sẵn</string>
-    <plurals name="label_n_listings_nearby">
-        <item quantity="other">%1$d danh sách gần đây</item>
-    </plurals>
 
     <!-- Request Pickup form -->
     <string name="label_pickup_date_section">Ngày lấy hàng</string>
@@ -955,7 +952,11 @@
     <string name="cd_remove_from_saved">Xóa khỏi đã lưu</string>
     <string name="cd_create_listing">Tạo niêm yết</string>
     <string name="cd_change_location">Thay đổi vị trí</string>
-    <string name="cd_return_to_location">Quay lại vị trí của tôi</string>
+    <string name="cd_center_on_area">Đưa bản đồ về khu vực tìm kiếm của bạn</string>
+    <string name="cd_search_area_center">Tâm khu vực tìm kiếm của bạn</string>
+    <plurals name="cd_grocery_pin">
+        <item quantity="other">%2$s, %1$d niêm yết</item>
+    </plurals>
     <string name="cd_edit_profile">Chỉnh sửa hồ sơ</string>
 
     <!-- Generic inline validation errors (used in composable dialogs) -->

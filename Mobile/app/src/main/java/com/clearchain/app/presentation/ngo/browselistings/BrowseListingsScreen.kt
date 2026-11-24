@@ -8,10 +8,7 @@ import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ViewList
 import androidx.compose.material.icons.filled.*
@@ -21,6 +18,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -31,7 +29,7 @@ import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.min
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -45,16 +43,26 @@ import com.clearchain.app.domain.model.FoodCategory
 import com.clearchain.app.domain.model.Listing
 import com.clearchain.app.presentation.components.*
 import com.clearchain.app.presentation.navigation.Screen
+import com.clearchain.app.ui.theme.ActionCardShape
 import com.clearchain.app.ui.theme.ActionIconButtonSize
+import com.clearchain.app.ui.theme.AvatarRingWidth
+import com.clearchain.app.ui.theme.BackButtonSize
 import com.clearchain.app.ui.theme.ButtonShape
+import com.clearchain.app.ui.theme.CardPadding
 import com.clearchain.app.ui.theme.ControlHeight
 import com.clearchain.app.ui.theme.ControlIconSize
 import com.clearchain.app.ui.theme.ControlPadding
 import com.clearchain.app.ui.theme.IconGap
 import com.clearchain.app.ui.theme.LabelGap
 import com.clearchain.app.ui.theme.ListGap
+import com.clearchain.app.ui.theme.MapDotSize
+import com.clearchain.app.ui.theme.MinTouchTarget
+import com.clearchain.app.ui.theme.OnBrandGradient
+import com.clearchain.app.ui.theme.OverlayAvatarSize
+import com.clearchain.app.ui.theme.OverlayElevation
 import com.clearchain.app.ui.theme.ScreenHPadding
 import com.clearchain.app.ui.theme.ScreenPadding
+import com.clearchain.app.ui.theme.TitleIconSize
 import com.clearchain.app.util.HapticUtils
 import com.clearchain.app.util.UiEvent
 import com.google.android.gms.maps.CameraUpdateFactory
@@ -458,7 +466,15 @@ private fun ListingsListView(
 
 // ── Map view ─────────────────────────────────────────────────────────────────
 
-@OptIn(ExperimentalMaterial3Api::class)
+/** Pixel size of the avatar bitmap drawn into a grocery map pin. */
+private const val AVATAR_PIN_PX = 132
+
+/** Below the grocery pins, which start at 0. */
+private const val SEARCH_AREA_DOT_Z_INDEX = -1f
+
+/** How much of the map's height a pin's pop-up can take. */
+private const val POPUP_MAX_HEIGHT_FRACTION = 0.6f
+
 @Composable
 private fun GroceryMapView(
     state: BrowseListingsState,
@@ -466,23 +482,10 @@ private fun GroceryMapView(
     navController: NavController,
     globalTouch: GlobalTouch
 ) {
-    val prefLat = state.userLat ?: 10.8231
-    val prefLng = state.userLng ?: 106.6297
-    val prefPos = remember(prefLat, prefLng) { LatLng(prefLat, prefLng) }
-
-    val cameraPositionState = rememberCameraPositionState {
-        position = CameraPosition.fromLatLngZoom(prefPos, 12f)
-    }
-    val scope = rememberCoroutineScope()
-
-    // Animate to updated preference location
-    LaunchedEffect(state.userLat, state.userLng) {
-        if (state.userLat != null && state.userLng != null) {
-            cameraPositionState.animate(
-                CameraUpdateFactory.newLatLngZoom(LatLng(state.userLat, state.userLng), 12f)
-            )
-        }
-    }
+    // The map is only shown once an area is chosen.
+    val centerLat = state.userLat ?: return
+    val centerLng = state.userLng ?: return
+    val center = remember(centerLat, centerLng) { LatLng(centerLat, centerLng) }
 
     val grouped = remember(state.mapFilteredListings) {
         state.mapFilteredListings
@@ -490,25 +493,50 @@ private fun GroceryMapView(
             .groupBy { "${it.groceryLatitude}_${it.groceryLongitude}" }
     }
 
-    Box(modifier = Modifier.fillMaxSize()) {
-        GoogleMap(
-            modifier = Modifier.fillMaxSize(),
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        val popupMaxHeight = maxHeight * POPUP_MAX_HEIGHT_FRACTION
+        val areaZoom = searchAreaZoom(state.radiusKm, centerLat, min(maxWidth, maxHeight))
+        val cameraPositionState = rememberCameraPositionState {
+            position = CameraPosition.fromLatLngZoom(center, areaZoom)
+        }
+        val scope = rememberCoroutineScope()
+
+        // Frames a newly chosen area. Saved with the camera, so coming back to the map leaves it where it was.
+        val area = "$centerLat,$centerLng,${state.radiusKm}"
+        var framedArea by rememberSaveable { mutableStateOf(area) }
+        LaunchedEffect(area) {
+            if (framedArea != area) {
+                framedArea = area
+                cameraPositionState.animate(CameraUpdateFactory.newLatLngZoom(center, areaZoom))
+            }
+        }
+
+        ClearChainMap(
             cameraPositionState = cameraPositionState,
-            uiSettings = MapUiSettings(zoomControlsEnabled = false, myLocationButtonEnabled = false),
-            properties = MapProperties(),
+            modifier = Modifier.fillMaxSize(),
             // Tapping empty map closes the pop-up.
             onMapClick = {
                 if (state.selectedGroceryKey != null) viewModel.onEvent(BrowseListingsEvent.DismissGrocerySheet)
             }
         ) {
-            // Preference location pin (distinct blue marker)
-            if (state.userLat != null && state.userLng != null) {
-                Marker(
-                    state = rememberUpdatedMarkerState(position = prefPos),
-                    title = state.locationDisplayName.ifBlank { "My Location" },
-                    snippet = pluralStringResource(R.plurals.label_n_listings_nearby, state.filteredListings.size, state.filteredListings.size),
-                    icon = com.google.android.gms.maps.model.BitmapDescriptorFactory
-                        .defaultMarker(com.google.android.gms.maps.model.BitmapDescriptorFactory.HUE_AZURE)
+            SearchAreaCircle(center = center, radiusKm = state.radiusKm)
+
+            val dotColor = MaterialTheme.colorScheme.primary
+            MarkerComposable(
+                // A marker is rasterised once per key set, so a theme change has to be one of them.
+                keys = arrayOf<Any>(dotColor),
+                state = rememberUpdatedMarkerState(position = center),
+                contentDescription = stringResource(R.string.cd_search_area_center),
+                anchor = Offset(0.5f, 0.5f),
+                zIndex = SEARCH_AREA_DOT_Z_INDEX,
+                onClick = { true }
+            ) {
+                Box(
+                    Modifier
+                        .size(MapDotSize)
+                        .background(OnBrandGradient, CircleShape)
+                        .padding(AvatarRingWidth)
+                        .background(dotColor, CircleShape)
                 )
             }
 
@@ -537,6 +565,7 @@ private fun GroceryMapView(
                 MarkerComposable(
                     keys = arrayOf<Any>(pos.latitude, pos.longitude, count, avatarReady),
                     state = rememberUpdatedMarkerState(position = pos),
+                    contentDescription = pluralStringResource(R.plurals.cd_grocery_pin, count, count, groceryName),
                     onClick = {
                         viewModel.onEvent(BrowseListingsEvent.GroceryPinTapped(key))
                         true
@@ -551,46 +580,47 @@ private fun GroceryMapView(
             }
         }
 
-        // Listing count badge (top-right): 8dp below the chips, and 16dp in from the right edge so
-        // it lines up with the Sort pill that takes its place in List mode.
+        // ── Overlays ─────────────────────────────────────────────────────────
+        val pinnedCount = grouped.values.sumOf { it.size }
         Surface(
-            modifier = Modifier.align(Alignment.TopEnd).padding(top = 8.dp, end = 16.dp),
-            shape = RoundedCornerShape(12.dp),
-            color = MaterialTheme.colorScheme.primaryContainer,
-            shadowElevation = 4.dp
+            modifier = Modifier
+                .align(Alignment.TopStart)
+                .padding(ScreenPadding),
+            shape = ButtonShape,
+            color = MaterialTheme.colorScheme.surface,
+            shadowElevation = OverlayElevation
         ) {
-            Row(
-                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                Icon(
-                    Icons.Default.RestaurantMenu,
-                    null,
-                    Modifier.size(16.dp),
-                    tint = MaterialTheme.colorScheme.onPrimaryContainer
-                )
-                Text(
-                    text = "${grouped.values.sumOf { it.size }} listing${if (grouped.values.sumOf { it.size } != 1) "s" else ""}",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer,
-                    fontWeight = FontWeight.SemiBold
-                )
-            }
+            Text(
+                pluralStringResource(R.plurals.n_listings, pinnedCount, pinnedCount),
+                modifier = Modifier.padding(horizontal = CardPadding, vertical = ListGap),
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface
+            )
         }
 
-        // "Return to preference location" FAB (bottom-left)
-        SmallFloatingActionButton(
+        Surface(
             onClick = {
                 scope.launch {
-                    cameraPositionState.animate(CameraUpdateFactory.newLatLngZoom(prefPos, 12f))
+                    cameraPositionState.animate(CameraUpdateFactory.newLatLngZoom(center, areaZoom))
                 }
             },
-            modifier = Modifier.align(Alignment.BottomStart).padding(16.dp).navigationBarsPadding(),
-            containerColor = MaterialTheme.colorScheme.secondaryContainer,
-            contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .padding(ScreenPadding)
+                .size(BackButtonSize),
+            shape = CircleShape,
+            color = MaterialTheme.colorScheme.surface,
+            shadowElevation = OverlayElevation
         ) {
-            Icon(Icons.Default.MyLocation, stringResource(R.string.cd_return_to_location), Modifier.size(20.dp))
+            Box(contentAlignment = Alignment.Center) {
+                Icon(
+                    Icons.Default.MyLocation,
+                    contentDescription = stringResource(R.string.cd_center_on_area),
+                    modifier = Modifier.size(TitleIconSize),
+                    tint = MaterialTheme.colorScheme.primary
+                )
+            }
         }
 
         // Pop-up card for the tapped grocery pin; it fades in over the map instead of sliding up.
@@ -603,12 +633,14 @@ private fun GroceryMapView(
                     enter = fadeIn() + scaleIn(initialScale = 0.92f),
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
-                        .padding(12.dp)
-                        .navigationBarsPadding()
+                        .padding(CardPadding)
                 ) {
                     GroceryPinPopup(
                         listings = listings,
-                        favoritedIds = state.favoritedIds,
+                        // The pins' listings come without a distance; the searched ones have it.
+                        distanceKm = state.allListings
+                            .firstOrNull { it.groceryId == listings.first().groceryId }
+                            ?.distanceKm,
                         cartItemsByListingId = state.cartItemsByListingId,
                         updatingCartListingId = state.updatingCartListingId,
                         globalTouch = globalTouch,
@@ -618,8 +650,8 @@ private fun GroceryMapView(
                         onIncrementCartItem = { viewModel.onEvent(BrowseListingsEvent.IncrementCartItem(it)) },
                         onDecrementCartItem = { viewModel.onEvent(BrowseListingsEvent.DecrementCartItem(it)) },
                         onRemoveFromCart = { viewModel.onEvent(BrowseListingsEvent.RemoveCartItem(it)) },
-                        onToggleFavorite = { viewModel.onEvent(BrowseListingsEvent.ToggleFavorite(it)) },
-                        onDismiss = { viewModel.onEvent(BrowseListingsEvent.DismissGrocerySheet) }
+                        onDismiss = { viewModel.onEvent(BrowseListingsEvent.DismissGrocerySheet) },
+                        modifier = Modifier.heightIn(max = popupMaxHeight)
                     )
                 }
             }
@@ -630,14 +662,11 @@ private fun GroceryMapView(
     }
 }
 
-/** Pixel size of the avatar bitmap drawn into a grocery map pin. */
-private const val AVATAR_PIN_PX = 132
-
-/** Pop-up card showing the listings of a tapped grocery pin. */
+/** The card for a tapped grocery pin: the grocery, then a row for each of its [listings]. */
 @Composable
 private fun GroceryPinPopup(
     listings: List<Listing>,
-    favoritedIds: Set<String>,
+    distanceKm: Double?,
     cartItemsByListingId: Map<String, CartItemData>,
     updatingCartListingId: String?,
     globalTouch: GlobalTouch,
@@ -647,113 +676,79 @@ private fun GroceryPinPopup(
     onIncrementCartItem: (String) -> Unit,
     onDecrementCartItem: (String) -> Unit,
     onRemoveFromCart: (String) -> Unit,
-    onToggleFavorite: (String) -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
+    val grocery = listings.first()
     Surface(
-        shape = RoundedCornerShape(16.dp),
+        shape = ActionCardShape,
         color = MaterialTheme.colorScheme.surface,
-        shadowElevation = 8.dp,
-        modifier = Modifier.fillMaxWidth()
+        shadowElevation = OverlayElevation,
+        modifier = modifier.fillMaxWidth()
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(bottom = 12.dp)
-        ) {
+        Column {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(start = 16.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    .padding(start = CardPadding),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
-                    listings.first().groceryName,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.weight(1f)
-                )
-                if (listings.size > 1) {
-                    Text(
-                        "${listings.size} listings",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                Row(
+                    modifier = Modifier
+                        .weight(1f)
+                        .heightIn(min = MinTouchTarget)
+                        .clickable(
+                            onClickLabel = stringResource(R.string.cd_open_profile_of, grocery.groceryName),
+                            role = Role.Button
+                        ) { onNavigateToProfile(grocery.groceryId) }
+                        .padding(vertical = ListGap),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(ListGap)
+                ) {
+                    AvatarImage(
+                        imageUrl = grocery.groceryProfilePictureUrl,
+                        name = grocery.groceryName,
+                        size = OverlayAvatarSize,
+                        modifier = Modifier.clearAndSetSemantics { }
                     )
+                    Column {
+                        Text(
+                            grocery.groceryName,
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            listOfNotNull(
+                                pluralStringResource(R.plurals.n_listings, listings.size, listings.size),
+                                distanceKm?.let { stringResource(R.string.distance_km_away, it) }
+                            ).joinToString(" · "),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                 }
                 IconButton(onClick = onDismiss) {
                     Icon(Icons.Default.Close, contentDescription = stringResource(R.string.close))
                 }
             }
 
-            if (listings.size == 1) {
-                val listing = listings.first()
-                val isFavorited = listing.id in favoritedIds
-                val cartItem = cartItemsByListingId[listing.id]
-                ListingCard(
-                    listing = listing,
-                    showGroceryInfo = false,
-                    modifier = Modifier
-                        .padding(horizontal = 16.dp)
-                        .clickable { onNavigateToDetail(listing.id) },
-                    topRightAction = {
-                        IconButton(
-                            onClick = { onToggleFavorite(listing.id) },
-                            modifier = Modifier.size(24.dp)
-                        ) {
-                            Icon(
-                                imageVector = if (isFavorited) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
-                                contentDescription = null,
-                                tint = if (isFavorited) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.size(18.dp)
-                            )
-                        }
-                    },
-                    onGroceryAvatarClick = { onNavigateToProfile(listing.groceryId) },
-                    cartAction = {
-                        ListingCartAction(
+            Column(
+                Modifier
+                    .weight(1f, fill = false)
+                    .verticalScroll(rememberScrollState())
+            ) {
+                listings.forEach { listing ->
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    key(listing.id) {
+                        val cartState = rememberCartActionState(listing.id)
+                        val cartItem = cartItemsByListingId[listing.id]
+                        PopupListingRow(
                             listing = listing,
-                            cartItem = cartItem,
-                            enabled = updatingCartListingId == null,
-                            loading = updatingCartListingId == listing.id,
-                            globalTouch = globalTouch,
-                            onAddToCart = onAddToCart,
-                            onIncrementCartItem = onIncrementCartItem,
-                            onDecrementCartItem = onDecrementCartItem,
-                            onRemoveFromCart = onRemoveFromCart
-                        )
-                    }
-                )
-            } else {
-                val pagerState = rememberPagerState { listings.size }
-                HorizontalPager(
-                    state = pagerState,
-                    contentPadding = PaddingValues(horizontal = 24.dp),
-                    pageSpacing = 16.dp,
-                    modifier = Modifier.fillMaxWidth()
-                ) { page ->
-                    val listing = listings[page]
-                    val isFavorited = listing.id in favoritedIds
-                    val cartItem = cartItemsByListingId[listing.id]
-                    ListingCard(
-                        listing = listing,
-                        showGroceryInfo = false,
-                        modifier = Modifier.clickable { onNavigateToDetail(listing.id) },
-                        topRightAction = {
-                            IconButton(
-                                onClick = { onToggleFavorite(listing.id) },
-                                modifier = Modifier.size(24.dp)
-                            ) {
-                                Icon(
-                                    imageVector = if (isFavorited) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
-                                    contentDescription = null,
-                                    tint = if (isFavorited) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                            }
-                        },
-                        onGroceryAvatarClick = { onNavigateToProfile(listing.groceryId) },
-                        cartAction = {
+                            // While the item is still being added there's no stepper to make room for.
+                            cartActionBelow = cartState.expanded && cartItem != null,
+                            onClick = { onNavigateToDetail(listing.id) }
+                        ) {
                             ListingCartAction(
                                 listing = listing,
                                 cartItem = cartItem,
@@ -763,38 +758,63 @@ private fun GroceryPinPopup(
                                 onAddToCart = onAddToCart,
                                 onIncrementCartItem = onIncrementCartItem,
                                 onDecrementCartItem = onDecrementCartItem,
-                                onRemoveFromCart = onRemoveFromCart
+                                onRemoveFromCart = onRemoveFromCart,
+                                state = cartState,
+                                overPhoto = false
                             )
                         }
-                    )
-                }
-
-                // Page indicator dots
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 8.dp),
-                    horizontalArrangement = Arrangement.Center
-                ) {
-                    repeat(listings.size) { index ->
-                        val selected = pagerState.currentPage == index
-                        Box(
-                            modifier = Modifier
-                                .padding(horizontal = 3.dp)
-                                .size(if (selected) 8.dp else 6.dp)
-                                .clip(CircleShape)
-                                .background(
-                                    if (selected) {
-                                        MaterialTheme.colorScheme.primary
-                                    } else {
-                                        MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
-                                    }
-                                )
-                        )
                     }
                 }
             }
         }
+    }
+}
+
+/**
+ * One listing in a pin's pop-up; a tap opens it. [cartAction] sits at the end, or below the text when
+ * [cartActionBelow] or when it doesn't fit.
+ */
+@Composable
+private fun PopupListingRow(
+    listing: Listing,
+    cartActionBelow: Boolean,
+    onClick: () -> Unit,
+    cartAction: @Composable () -> Unit
+) {
+    val daysUntilExpiry = remember(listing.expiryDate) { daysUntil(listing.expiryDate) }
+    val expiry = listing.expiryDate.takeIf { it.isNotBlank() }?.let { expiryLabel(daysUntilExpiry, it) }
+    // A flow rather than two layouts, so the cart control stays composed when it moves.
+    FlowRow(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(horizontal = CardPadding, vertical = ListGap),
+        horizontalArrangement = Arrangement.spacedBy(ListGap, Alignment.End),
+        verticalArrangement = Arrangement.spacedBy(ListGap),
+        itemVerticalAlignment = Alignment.CenterVertically,
+        maxItemsInEachRow = if (cartActionBelow) 1 else Int.MAX_VALUE
+    ) {
+        Row(
+            modifier = Modifier.weight(1f),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(ListGap)
+        ) {
+            ProductThumbnail(imageUrl = listing.imageUrl, contentDescription = null)
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(LabelGap)) {
+                Text(
+                    listing.title,
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Text(
+                    listOfNotNull("${listing.quantity} ${listing.unit}", expiry).joinToString(" · "),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = expiryTextColor(daysUntilExpiry)
+                )
+            }
+        }
+        cartAction()
     }
 }
 

@@ -650,10 +650,6 @@
     <!-- NGO Dashboard -->
     <string name="label_your_location">Your location</string>
     <string name="label_n_available" tools:ignore="PluralsCandidate">%1$d available</string>
-    <plurals name="label_n_listings_nearby">
-        <item quantity="one">%1$d listing nearby</item>
-        <item quantity="other">%1$d listings nearby</item>
-    </plurals>
 
     <!-- Request Pickup form -->
     <string name="label_pickup_date_section">Pickup Date</string>
@@ -1034,7 +1030,12 @@
     <string name="cd_remove_from_saved">Remove from saved</string>
     <string name="cd_create_listing">Create listing</string>
     <string name="cd_change_location">Change location</string>
-    <string name="cd_return_to_location">Return to my location</string>
+    <string name="cd_center_on_area">Center map on your search area</string>
+    <string name="cd_search_area_center">Center of your search area</string>
+    <plurals name="cd_grocery_pin">
+        <item quantity="one">%2$s, %1$d listing</item>
+        <item quantity="other">%2$s, %1$d listings</item>
+    </plurals>
     <string name="cd_edit_profile">Edit profile</string>
 
     <!-- Generic inline validation errors (used in composable dialogs) -->
