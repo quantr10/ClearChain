@@ -113,13 +113,20 @@ The package is `com.clearchain.app`, split into `data` / `domain` / `presentatio
   - **Snackbars** go through `ClearChainSnackbarHost`. A successful refresh doesn't get one, because
     the pull indicator already shows it's done. Failures and the results of user actions do. Event
     collectors show them with `launchSnackbar`, which doesn't wait: the event channels have no buffer,
-    so a collector that waits for a snackbar holds up the next event.
+    so a collector that waits for a snackbar holds up the next event. `TODO.md` lists the screens whose
+    collectors still wait.
   - **Bottom action bars.** A screen that keeps its main action at the bottom (listing details, the
     location picker, the pickup form) puts it in a `BottomActionBar`, whose KDoc gives the `Scaffold` to
     use. The bar rides above the keyboard and wraps.
-  - **Cart controls.** A listing's cart control is `ListingCartAction`: a labelled Add, then a quantity
-    chip that opens into `ClearChainQuantityStepper` and a bin. "−" stops at 1, and every bin opens
-    `RemoveFromCartDialog`, so nothing leaves the cart without asking.
+  - **Cart controls.** On Browse's cards and map pop-up, the cart control is `ListingCartAction`: a
+    labelled Add, then a quantity chip that opens into `ClearChainQuantityStepper` and a bin. Listing
+    details and Cart show the stepper and the bin themselves. "−" stops at 1, and every bin opens
+    `RemoveFromCartDialog`, so nothing leaves the cart without asking. Why an item can't be requested
+    is `CartItemData.note()` (`ngo/cart/CartItemNotes.kt`), shown in Cart and on the pickup form.
+  - **Rows that wrap.** `ResultsCountAndSort` is a list's count and its sort. It takes the count's
+    plural (`countLabel`), and the sort goes below the count when both don't fit on one line.
+    `EqualOrStackedRow` shares the width between its children, or stacks them when one of them doesn't
+    fit its share on one line.
   - **Maps.** Every map is a `ClearChainMap`, which follows the app's theme (Settings can override the
     system's). A search area is drawn with `SearchAreaCircle` and framed with `searchAreaZoom`, which
     fits the whole circle.
@@ -144,7 +151,8 @@ The package is `com.clearchain.app`, split into `data` / `domain` / `presentatio
   and `OnBrandGradient`), `Type.kt` (plus the wordmark and eyebrow styles), `Shape.kt`, `Spacing.kt`,
   `Dimens.kt` (component sizes) and `Alpha.kt` (opacities). Each declaration's KDoc names its design
   system token. Shared components use these names rather than repeating dp, alpha or colour literals,
-  so a change to a token is one edit.
+  so a change to a token is one edit. Code that needs to know whether the theme is dark asks
+  `MaterialTheme.colorScheme.isDark`, because Settings can override the system's theme.
 - **System bars.** `MainActivity`'s outer `Scaffold` applies no system-bar insets. `NavGraph` registers
   every route through `destination(…)` with a `SystemBarInsets`: `None` for the seven sign-in and
   first-run routes (Splash, Login, Register, ForgotPassword, EmailVerification, Onboarding,
@@ -174,9 +182,13 @@ The package is `com.clearchain.app`, split into `data` / `domain` / `presentatio
   - **One-time codes** use `CodeInputField`. It's a single text field drawn as cells, so screen
     readers hear one field.
   - **Dates** are shown through `DateTimeUtils.formatDate`, which writes them in the app language's own
-    order ("Nov 17, 2026", "17 thg 11, 2026").
+    order ("Nov 17, 2026", "17 thg 11, 2026"). `formatDateTime` and the short dates on the dashboards,
+    the inbox and the Stats chart still have fixed patterns.
   - **Picker fields.** A date or time field is one button, named by its label and then its value or
-    placeholder (`pickerFieldName`).
+    placeholder (`pickerFieldName`). `TimePickerField` can offer part of the day (`hours`,
+    `minutesForHour`), and doesn't open when there are no hours.
+  - **Optional fields** set `isOptional`, which adds the translated "(optional)" after the label
+    (`OptionalFieldLabel`). The label's own string leaves it out.
   - **The status picture** (the icon in a disc inside two rings) is `StatusDisc`. `EmptyState` uses it.
   - **Address entry.** `AddressSuggestionField` shows its suggestions in the layout under the field,
     only while the field has focus, and only US addresses.
@@ -197,6 +209,9 @@ The package is `com.clearchain.app`, split into `data` / `domain` / `presentatio
 - Dispute reason keys in `Backend/.../DTOs/Disputes/DisputeReasons.cs` must match `NgoDisputeReason` in
   `Mobile/.../presentation/dispute/DisputeComponents.kt`. The server stores and returns keys and the app
   translates them. Nothing checks that the two lists match.
+- `CartItemData.note()` in the app repeats the rules of `CartService.ValidateItems`, so that the notes are
+  in the app's language. A new rule on the server needs a note in the app. Until it has one, the app
+  shows the server's English `InvalidReason`.
 - Upload size and type limits in `Common/StorageBucketPolicy.cs` must match the Supabase bucket settings.
 
 ## Code style
