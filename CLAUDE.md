@@ -189,6 +189,8 @@ The package is `com.clearchain.app`, split into `data` / `domain` / `presentatio
   - **Picker fields.** A date or time field is one button, named by its label and then its value or
     placeholder (`pickerFieldName`). `TimePickerField` can offer part of the day (`hours`,
     `minutesForHour`), and doesn't open when there are no hours.
+  - **Dropdowns** use `DropdownField`, named like the picker fields: its label, then its value or
+    placeholder ("Category, Meat").
   - **Optional fields** set `isOptional`, which adds the translated "(optional)" after the label
     (`OptionalFieldLabel`). The label's own string leaves it out.
   - **The status picture** (the icon in a disc inside two rings) is `StatusDisc`. `EmptyState` uses it.
