@@ -11,6 +11,8 @@ import com.clearchain.app.domain.usecase.listing.CreateListingUseCase
 import com.clearchain.app.util.UiEvent
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import java.time.DateTimeException
+import java.time.LocalDate
 import javax.inject.Inject
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.*
@@ -31,13 +33,14 @@ class CreateListingViewModel @Inject constructor(
     val uiEvent = _uiEvent.receiveAsFlow()
 
     init {
-        loadGroceryHours()
+        observeGrocery()
     }
 
-    private fun loadGroceryHours() {
+    /** Watched, not read once: hours changed through the form's profile link show on return. */
+    private fun observeGrocery() {
         viewModelScope.launch {
-            getCurrentUserUseCase().first()?.let { org ->
-                _state.update { it.copy(groceryHours = org.hours) }
+            getCurrentUserUseCase().collect { org ->
+                _state.update { it.copy(grocery = org) }
             }
         }
     }
@@ -60,6 +63,7 @@ class CreateListingViewModel @Inject constructor(
                 _state.update {
                     it.copy(
                         category = event.category,
+                        categoryError = null,
                         showCategoryDropdown = false
                     )
                 }
@@ -206,6 +210,11 @@ class CreateListingViewModel @Inject constructor(
             isValid = false
         }
 
+        if (currentState.category.isBlank()) {
+            _state.update { it.copy(categoryError = context.getString(R.string.error_category_required)) }
+            isValid = false
+        }
+
         if (currentState.description.isBlank()) {
             _state.update { it.copy(descriptionError = context.getString(R.string.error_description_required)) }
             isValid = false
@@ -230,9 +239,19 @@ class CreateListingViewModel @Inject constructor(
         } else if (!isValidDateFormat(currentState.expiryDate)) {
             _state.update { it.copy(expiryDateError = context.getString(R.string.error_date_format_yyyy_mm_dd)) }
             isValid = false
+        } else if (isPast(currentState.expiryDate)) {
+            _state.update { it.copy(expiryDateError = context.getString(R.string.error_expiry_past)) }
+            isValid = false
         }
 
         return isValid
+    }
+
+    /** Whether [date] (yyyy-MM-dd) is before today on this phone. An unreadable date isn't. */
+    private fun isPast(date: String): Boolean = try {
+        LocalDate.parse(date).isBefore(LocalDate.now())
+    } catch (_: DateTimeException) {
+        false
     }
 
     private fun isValidDateFormat(date: String): Boolean {

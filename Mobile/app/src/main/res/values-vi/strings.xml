@@ -150,7 +150,7 @@
     <string name="action_my_requests_subtitle">Xem và theo dõi yêu cầu lấy hàng</string>
     <string name="action_inventory">Kho hàng</string>
     <string name="action_inventory_subtitle">Quản lý các mặt hàng đã nhận</string>
-    <string name="action_create_listing">Tạo danh mục</string>
+    <string name="action_create_listing">Tạo niêm yết</string>
     <string name="action_create_listing_subtitle">Thêm thực phẩm dư thừa mới</string>
     <string name="action_my_listings">Danh mục của tôi</string>
     <string name="action_my_listings_subtitle">Xem và quản lý danh mục của bạn</string>
@@ -373,8 +373,6 @@
     <string name="label_description_placeholder">Mô tả các mặt hàng thực phẩm…</string>
     <string name="label_notes_placeholder">Tình trạng, cách bảo quản hoặc lưu ý khác</string>
     <string name="label_expiry_date">Ngày hết hạn</string>
-    <string name="label_pickup_hours_from_profile">Giờ nhận hàng</string>
-    <string name="label_pickup_hours_not_set">Chưa đặt — thêm giờ hoạt động trong Hồ sơ</string>
     <string name="btn_create_listing">Tạo niêm yết</string>
 
     <!-- My Listings -->
@@ -674,8 +672,7 @@
     <string name="cd_proof_of_pickup">Bằng chứng lấy hàng</string>
     <string name="cd_saved_only">Đã lưu</string>
     <string name="greeting_hi">Xin chào, %1$s</string>
-    <string name="cd_edit">Chỉnh sửa</string>
-    <string name="cd_preview">Xem trước</string>
+    <string name="cd_preview">Xem trước niêm yết</string>
     <string name="label_ai_analyze_hint">AI sẽ phân tích và tự động điền thông tin</string>
     <string name="label_stat_confidence">Độ tin cậy</string>
     <string name="label_stat_quality">Chất lượng</string>
@@ -739,7 +736,7 @@
 
     <string name="snack_quantity_updated">Đã cập nhật số lượng</string>
     <string name="snack_image_upload_failed">Tải ảnh thất bại: %1$s</string>
-    <string name="snack_listing_created">Tạo danh sách thành công!</string>
+    <string name="snack_listing_created">Đã đăng niêm yết</string>
     <string name="snack_analysis_failed">Phân tích thất bại: %1$s</string>
     <string name="snack_ai_applied">Đã áp dụng gợi ý AI! Vui lòng xem lại.</string>
     <string name="snack_ai_detected">AI phát hiện: %1$s (%2$d%% độ tin cậy)</string>
@@ -1202,4 +1199,8 @@
     <string name="dialog_discard_changes_message">Thay đổi của bạn cho \"%1$s\" sẽ không được lưu.</string>
     <string name="action_keep_editing">Tiếp tục sửa</string>
     <string name="action_discard">Bỏ</string>
+    <string name="title_create_listing">Tạo niêm yết</string>
+    <string name="error_category_required">Hãy chọn danh mục</string>
+    <string name="dialog_discard_listing_title">Bỏ niêm yết này?</string>
+    <string name="dialog_discard_listing_message">Những gì bạn đã nhập sẽ không được lưu.</string>
 </resources>

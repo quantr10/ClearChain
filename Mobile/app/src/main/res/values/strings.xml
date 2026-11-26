@@ -163,7 +163,7 @@
     <string name="action_my_requests_subtitle">View and track your pickup requests</string>
     <string name="action_inventory">Inventory</string>
     <string name="action_inventory_subtitle">Manage collected food items</string>
-    <string name="action_create_listing">Create Listing</string>
+    <string name="action_create_listing">Create listing</string>
     <string name="action_create_listing_subtitle">Add new surplus food items</string>
     <string name="action_my_listings">My Listings</string>
     <string name="action_my_listings_subtitle">View and manage your listings</string>
@@ -414,9 +414,7 @@
     <string name="label_description_placeholder">Describe the food items…</string>
     <string name="label_notes_placeholder">Condition, storage tips or anything else</string>
     <string name="label_expiry_date">Expiry date</string>
-    <string name="label_pickup_hours_from_profile">Pickup hours</string>
-    <string name="label_pickup_hours_not_set">Not set — add operating hours in your Profile</string>
-    <string name="btn_create_listing">Create Listing</string>
+    <string name="btn_create_listing">Create listing</string>
 
     <!-- My Listings -->
 
@@ -733,8 +731,7 @@
     <string name="cd_proof_of_pickup">Proof of pickup</string>
     <string name="cd_saved_only">Saved only</string>
     <string name="greeting_hi">Hi, %1$s</string>
-    <string name="cd_edit">Edit</string>
-    <string name="cd_preview">Preview</string>
+    <string name="cd_preview">Preview listing</string>
     <string name="label_ai_analyze_hint">AI will analyze and auto-fill details for you</string>
     <string name="label_stat_confidence">Confidence</string>
     <string name="label_stat_quality">Quality</string>
@@ -802,7 +799,7 @@
 
     <string name="snack_quantity_updated">Quantity updated</string>
     <string name="snack_image_upload_failed">Image upload failed: %1$s</string>
-    <string name="snack_listing_created">Listing created successfully!</string>
+    <string name="snack_listing_created">Listing posted</string>
     <string name="snack_listing_updated">Listing updated</string>
     <string name="snack_analysis_failed">Analysis failed: %1$s</string>
     <string name="snack_ai_applied">AI suggestions applied! Please review and adjust.</string>
@@ -1250,4 +1247,8 @@
     <string name="dialog_discard_changes_message">Your changes to \"%1$s\" won\'t be saved.</string>
     <string name="action_keep_editing">Keep editing</string>
     <string name="action_discard">Discard</string>
+    <string name="title_create_listing">Create listing</string>
+    <string name="error_category_required">Choose a category</string>
+    <string name="dialog_discard_listing_title">Discard this listing?</string>
+    <string name="dialog_discard_listing_message">What you\'ve entered won\'t be saved.</string>
 </resources>

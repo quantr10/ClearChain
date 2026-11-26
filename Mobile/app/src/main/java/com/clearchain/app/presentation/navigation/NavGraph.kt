@@ -37,6 +37,7 @@ import com.clearchain.app.presentation.grocery.createlisting.CreateListingScreen
 import com.clearchain.app.presentation.grocery.editlisting.EditListingScreen
 import com.clearchain.app.presentation.grocery.managerequests.ManageRequestsScreen
 import com.clearchain.app.presentation.grocery.mylistings.MyListingsScreen
+import com.clearchain.app.presentation.grocery.mylistings.SHOW_NEW_LISTING_KEY
 import com.clearchain.app.presentation.help.HelpScreen
 import com.clearchain.app.presentation.ngo.NgoDashboardScreen
 import com.clearchain.app.presentation.ngo.browselistings.BrowseListingsScreen
@@ -204,7 +205,16 @@ fun NavGraph(
 
         destination(Screen.CreateListing.route, SystemBarInsets.Both) {
             LaunchedEffect(Unit) { onShowBottomBar(true, OrganizationType.GROCERY) }
-            CreateListingScreen(navController = navController)
+            CreateListingScreen(
+                navController = navController,
+                // The form leaves the back stack, and My listings shows everything so the new listing is in view.
+                onPosted = {
+                    navController.popBackStack()
+                    navController.navigateToTab(Screen.MyListings.route)
+                    navController.getBackStackEntry(Screen.MyListings.route)
+                        .savedStateHandle[SHOW_NEW_LISTING_KEY] = true
+                }
+            )
         }
 
         destination(

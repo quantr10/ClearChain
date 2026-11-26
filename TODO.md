@@ -208,7 +208,7 @@ instead. These collectors still wait:
   `VerificationQueueScreen`
 - **Sign-in and first run:** `ForgotPasswordScreen`, `LoginScreen`, `RegisterScreen`,
   `EmailVerificationScreen`, `OnboardingScreen`, `PendingReviewScreen`
-- **Grocery:** `GroceryDashboardScreen`, `CreateListingScreen`, `ManageRequestsScreen`
+- **Grocery:** `GroceryDashboardScreen`, `ManageRequestsScreen`
 - **NGO:** `NgoDashboardScreen`, `InventoryScreen`, `InventoryDetailScreen`, `MyRequestsScreen`
 - **Shared:** `AnalyticsScreen`, `NotificationInboxScreen`, `AccountDetailScreen`, `ProfileScreen`,
   `PublicProfileScreen`, `RequestDetailScreen`
@@ -237,6 +237,20 @@ longer shows them; the CSV export still does.
 - **Fix:** count views and cart requests (through `PickupRequestItems.OriginalListingId`), or remove both
   fields end to end: the backend DTO, `ListingDto.kt`, the domain model and the export.
 - **Why deferred:** backend work, and a decision on whether views are wanted at all.
+
+### Tab switches may stack up instead of saving each tab
+
+[`navigateToTab`](Mobile/app/src/main/java/com/clearchain/app/presentation/navigation/BottomNavBar.kt)
+pops up to `graph.startDestinationId`, which is Splash. Splash has already left the back stack by then
+(it navigates on with `popUpTo(Splash) { inclusive = true }`), so the pop may find nothing: no tab's
+state is saved or restored, and each tab switch pushes a new entry. Found by reading the code, not on a
+device.
+
+- **Impact, if so:** Back walks through every tab visited. Leaving the Add tab with a half-filled form
+  and tapping Add again opens an empty form, with the filled one deeper in the stack.
+- **First:** check on a device: switch tabs a few times, then press Back.
+- **Fix, if so:** pop up to the signed-in root (the role's dashboard) instead of the graph's start.
+- **Why deferred:** app-shell navigation, outside the grocery listings screens.
 
 ### Units are shown as stored, in English
 
