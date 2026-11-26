@@ -114,7 +114,8 @@ The package is `com.clearchain.app`, split into `data` / `domain` / `presentatio
     the pull indicator already shows it's done. Failures and the results of user actions do. Event
     collectors show them with `launchSnackbar`, which doesn't wait: the event channels have no buffer,
     so a collector that waits for a snackbar holds up the next event. `TODO.md` lists the screens whose
-    collectors still wait.
+    collectors still wait. A screen that closes after a success posts its message to `LandingMessages`
+    right after navigating, and the next resumed snackbar host shows it.
   - **Bottom action bars.** A screen that keeps its main action at the bottom (listing details, the
     location picker, the pickup form) puts it in a `BottomActionBar`, whose KDoc gives the `Scaffold` to
     use. The bar rides above the keyboard and wraps.
