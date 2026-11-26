@@ -100,10 +100,12 @@ The package is `com.clearchain.app`, split into `data` / `domain` / `presentatio
   - **Bottom bar.** Five tabs for every role; NGOs reach Cart from Browse. All labels share one size:
     the user's text size, unless a label wouldn't fit in two lines. `NavController.navigateToTab`
     (`navigation/BottomNavBar.kt`) opens a tab the way the bar does.
-  - **Titles.** Tab screens have no visible title: the search row is the header, and the root sets
-    `semantics { paneTitle = … }` to its `nav_*` label so screen readers name the screen. Stats and
-    every screen opened from a tab start with `ScreenTitleRow`, padded by `ScreenHPadding`. Its title
-    wraps and is a heading.
+  - **Titles.** Tab screens with a search row have no visible title: the search row is the header, and
+    the root sets `semantics { paneTitle = … }` to its `nav_*` label so screen readers name the screen.
+    Stats, Create listing (a tab with no search row, so its title row has no back button) and every
+    screen opened from a tab start with `ScreenTitleRow`, padded by `ScreenHPadding`. Its title wraps and
+    is a heading. A screen's extra actions are icon buttons (`ClearChainActionIconButton`) at the end of
+    that row, like Create's Preview and the pencil on listing details.
   - **List states.** A list screen's states go through `ListArea`/`ListAreaState`, which keeps loading,
     error and empty states inside the pull area. Pull is off during the first load and on errors;
     `HapticPullToRefreshBox(enabled = …)` and `BrandScaffold(refreshEnabled = …)` do the same elsewhere.
@@ -117,8 +119,11 @@ The package is `com.clearchain.app`, split into `data` / `domain` / `presentatio
     collectors still wait. A screen that closes after a success posts its message to `LandingMessages`
     right after navigating, and the next resumed snackbar host shows it.
   - **Bottom action bars.** A screen that keeps its main action at the bottom (listing details, the
-    location picker, the pickup form) puts it in a `BottomActionBar`, whose KDoc gives the `Scaffold` to
-    use. The bar rides above the keyboard and wraps.
+    location picker, the pickup form, Create and Edit listing, My listings' bulk actions) puts it in a
+    `BottomActionBar`, whose KDoc gives the `Scaffold` to use. The bar rides above the keyboard and
+    wraps. Two buttons side by side go in an `EqualOrStackedRow`, so they stack when either doesn't
+    fit. On a tab screen the bar sits above the tab bar. A grocery's own listing gets a bar that follows
+    its status (archive or restore beside delete, delete alone, or the way to Requests when reserved).
   - **Cart controls.** On Browse's cards and map pop-up, the cart control is `ListingCartAction`: a
     labelled Add, then a quantity chip that opens into `ClearChainQuantityStepper` and a bin. Listing
     details and Cart show the stepper and the bin themselves. "−" stops at 1, and every bin opens
@@ -136,6 +141,16 @@ The package is `com.clearchain.app`, split into `data` / `domain` / `presentatio
     Walmart's profile"), and one that isn't clickable isn't read.
   - **Category chip.** A food category shows as one grey chip (`CategoryBadge`), translated, for listings and
     inventory alike. Categories have no colours of their own.
+  - **Listing cards.** `ListingCard(preview = true)` shows a listing that isn't posted yet: a blank
+    title, quantity, expiry or category (`categoryMissing`) says what's missing in its place, the
+    grocery's avatar shows without a click, and nothing on it is clickable. Outside the preview, a
+    listing with no expiry date leaves out its expiry row. My listings uses the compact `ListingRow`
+    (`grocery/mylistings`) instead, grouped into sections by what needs attention.
+  - **Selecting rows.** While a list is selecting, each row is one checkbox
+    (`toggleable(role = Role.Checkbox)`) and draws `SelectionCircleButton(onCheckedChange = null)`,
+    which isn't read. The select-all circle passes `name` ("Select all", "Clear selection"). A bulk
+    action asks first, with the count in its dialog's title. My listings works this way; Verify and
+    Inventory still use the unnamed clickable circle.
 - **Realtime.** `data/remote/signalr/SignalRService.kt` is a singleton that holds connections to all five
   hubs and exposes one `SharedFlow` per server event. ViewModels collect those flows.
   `RealtimeLifecycleObserver` connects when the app comes to the foreground and disconnects when it goes
@@ -195,7 +210,13 @@ The package is `com.clearchain.app`, split into `data` / `domain` / `presentatio
     placeholder ("Category, Meat").
   - **Listing form.** Create and Edit share `ListingFormFields` (`grocery/listingform`). It checks its
     fields with `listingFormProblems`, the ViewModels' rules, and shows a ViewModel error only while its
-    own check agrees, so a value AI fills in clears an earlier error.
+    own check agrees, so a value AI fills in clears an earlier error. Each field's label row is drawn by
+    the form, which hands the label to the field through `LocalFieldLabel`; a field in `aiFilled`
+    carries an "AI" mark there until it changes.
+  - **Submitting a form.** The submit button in the bar stays enabled. A press with problems marks the
+    fields, shows `FixFieldsLine` ("Fix 2 fields to …") above the button and scrolls to the first
+    (`ListingFormScroll.showFirst`). Leaving a form with unsaved input asks first ("Discard this
+    listing?" on Create, "Discard changes?" on Edit).
   - **Optional fields** set `isOptional`, which adds the translated "(optional)" after the label
     (`OptionalFieldLabel`). The label's own string leaves it out.
   - **The status picture** (the icon in a disc inside two rings) is `StatusDisc`. `EmptyState` uses it.

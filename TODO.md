@@ -200,7 +200,8 @@ fetching inside the lock.
 Each screen collects its ViewModel's `uiEvent` channel and calls `showSnackbar(…)` inside the
 collector, which suspends until the snackbar goes. The channels have no buffer, so the ViewModel's
 next `send` waits too: a navigation, a share or the code after the `send` runs about four seconds
-late. Browse, the location picker, listing details, Cart and the pickup form use
+late. Browse, the location picker, listing details, Cart, the pickup form, My listings, Create listing
+and Edit listing use
 [`launchSnackbar`](Mobile/app/src/main/java/com/clearchain/app/presentation/components/ClearChainSnackbarHost.kt)
 instead. These collectors still wait:
 
@@ -213,8 +214,9 @@ instead. These collectors still wait:
 - **Shared:** `AnalyticsScreen`, `NotificationInboxScreen`, `AccountDetailScreen`, `ProfileScreen`,
   `PublicProfileScreen`, `RequestDetailScreen`
 - **Fix:** call `launchSnackbar(snackbarHostState, event.message)` in each collector. A screen that
-  navigates away after its snackbar then shows it only briefly, so check those: login, register,
-  create and edit listing, password reset.
+  navigates away after its snackbar then shows it only briefly, so post that message to
+  `LandingMessages` right after navigating, as Create and Edit listing do. Check: login, register,
+  password reset.
 - **Why deferred:** outside the browse and cart screens this was found on.
 
 ### My listings loads at most 100 listings
