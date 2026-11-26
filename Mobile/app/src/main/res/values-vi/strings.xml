@@ -1206,4 +1206,6 @@
     <string name="action_use_ai_details">Dùng thông tin AI</string>
     <string name="ai_failed_title">Không phân tích được ảnh này</string>
     <string name="ai_failed_message">Ảnh vẫn được đăng kèm niêm yết. Hãy tự điền thông tin hoặc thử lại.</string>
+    <string name="title_preview">Xem trước</string>
+    <string name="preview_no_description">Chưa có mô tả</string>
 </resources>

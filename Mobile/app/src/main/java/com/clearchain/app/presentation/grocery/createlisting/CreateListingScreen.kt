@@ -11,6 +11,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontStyle
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.clearchain.app.R
@@ -27,6 +28,7 @@ import com.clearchain.app.presentation.grocery.listingform.ListingFormValuesSave
 import com.clearchain.app.presentation.grocery.listingform.listingFormProblems
 import com.clearchain.app.presentation.grocery.listingform.rememberListingFormScroll
 import com.clearchain.app.presentation.navigation.Screen
+import com.clearchain.app.ui.theme.ListGap
 import com.clearchain.app.ui.theme.ScreenHPadding
 import com.clearchain.app.ui.theme.ScreenPadding
 import com.clearchain.app.util.UiEvent
@@ -270,18 +272,23 @@ private fun createEventFor(field: ListingField, value: String): CreateListingEve
 
 // ── Preview ──────────────────────────────────────────────────────────────────
 
-/** The listing as it stands, on its own scroll. */
+/**
+ * The listing as NGOs will see it: the Browse card with the grocery's name, then the description and notes in
+ * full. Blanks say what's missing. It has its own scroll, so the form keeps its place.
+ */
 @Composable
 private fun ColumnScope.CreateListingPreview(state: CreateListingState, onBack: () -> Unit) {
     ScreenTitleRow(
-        title = stringResource(R.string.cd_preview),
+        title = stringResource(R.string.title_preview),
         onBack = onBack,
         modifier = Modifier.padding(horizontal = ScreenHPadding)
     )
+    val grocery = state.grocery
     val previewListing = Listing(
         id = "",
-        groceryId = "",
-        groceryName = "",
+        groceryId = grocery?.id.orEmpty(),
+        groceryName = grocery?.name.orEmpty(),
+        groceryProfilePictureUrl = grocery?.profilePictureUrl,
         title = state.title,
         description = state.description,
         notes = state.notes,
@@ -293,17 +300,48 @@ private fun ColumnScope.CreateListingPreview(state: CreateListingState, onBack: 
         pickupTimeEnd = "",
         status = ListingStatus.AVAILABLE,
         imageUrl = state.selectedImageUri?.toString(),
-        location = "",
+        location = grocery?.location.orEmpty(),
         createdAt = "",
-        groceryHours = state.grocery?.hours
+        groceryHours = grocery?.hours
     )
     Column(
         modifier = Modifier
             .weight(1f)
             .fillMaxWidth()
             .verticalScroll(rememberScrollState())
-            .padding(ScreenPadding)
+            .padding(ScreenPadding),
+        verticalArrangement = Arrangement.spacedBy(ListGap)
     ) {
-        ListingCard(listing = previewListing)
+        ListingCard(
+            listing = previewListing,
+            showGroceryInfo = true,
+            preview = true,
+            categoryMissing = state.category.isBlank()
+        )
+        SectionCard(title = stringResource(R.string.label_description)) {
+            if (state.description.isBlank()) {
+                Text(
+                    text = stringResource(R.string.preview_no_description),
+                    style = MaterialTheme.typography.bodySmall,
+                    fontStyle = FontStyle.Italic,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            } else {
+                Text(
+                    text = state.description,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+        if (state.notes.isNotBlank()) {
+            SectionCard(title = stringResource(R.string.label_notes)) {
+                Text(
+                    text = state.notes,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
     }
 }

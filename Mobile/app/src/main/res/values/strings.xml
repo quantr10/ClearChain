@@ -1255,4 +1255,6 @@
     <string name="action_use_ai_details">Use AI details</string>
     <string name="ai_failed_title">Couldn\'t analyze this photo</string>
     <string name="ai_failed_message">It will still be posted with the listing. Fill in the details, or try again.</string>
+    <string name="title_preview">Preview</string>
+    <string name="preview_no_description">No description yet</string>
 </resources>
