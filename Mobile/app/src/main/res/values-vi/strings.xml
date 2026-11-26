@@ -723,7 +723,7 @@
     <string name="snack_new_request_from">Yêu cầu lấy hàng mới từ %1$s</string>
     <string name="snack_request_cancelled_by">Yêu cầu bị hủy bởi %1$s</string>
     <string name="snack_new_listing">Có niêm yết mới: %1$s</string>
-    <string name="snack_listing_deleted">Đã xóa danh sách</string>
+    <string name="snack_listing_deleted">Đã xóa niêm yết</string>
     <string name="snack_listing_archived">Đã lưu trữ danh sách</string>
     <string name="snack_listing_restored">Đã khôi phục danh sách</string>
 
@@ -1193,4 +1193,5 @@
         <item quantity="other">Khôi phục %d niêm yết?</item>
     </plurals>
     <string name="bulk_restore_message">NGO sẽ thấy lại các niêm yết này.</string>
+    <string name="listing_reserved_info">Một NGO đã đặt phần này. Bạn duyệt và hẹn giờ lấy trong Yêu cầu.</string>
 </resources>

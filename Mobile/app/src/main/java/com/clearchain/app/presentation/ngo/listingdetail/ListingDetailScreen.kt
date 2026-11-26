@@ -52,11 +52,11 @@ import com.clearchain.app.util.mapsQuery
 import com.clearchain.app.util.openInGoogleMaps
 import com.clearchain.app.util.sendEmail
 
-/** The statuses a grocery can edit a listing in. */
-private val EditableStatuses = setOf(ListingStatus.AVAILABLE, ListingStatus.ARCHIVED)
+/** The statuses a grocery can edit a listing in: the server edits only available ones. */
+private val EditableStatuses = setOf(ListingStatus.AVAILABLE)
 
 /** The statuses a grocery can delete a listing in. */
-private val DeletableStatuses = EditableStatuses + ListingStatus.EXPIRED
+private val DeletableStatuses = setOf(ListingStatus.AVAILABLE, ListingStatus.ARCHIVED, ListingStatus.EXPIRED)
 
 /**
  * One listing, for the NGOs that can request it and for the grocery that posted it. An NGO adds it to the cart from
@@ -70,6 +70,7 @@ fun ListingDetailScreen(
     onNavigateToStoreProfile: (String) -> Unit = {},
     onNavigateToEdit: (String) -> Unit = {},
     onOpenCart: () -> Unit = {},
+    onViewRequests: () -> Unit = {},
     viewModel: ListingDetailViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsState()
@@ -82,10 +83,18 @@ fun ListingDetailScreen(
     LaunchedEffect(listingId) { viewModel.onEvent(ListingDetailEvent.LoadListing(listingId)) }
 
     LaunchedEffect(Unit) {
+        // A delete closes the screen right after its snackbar, so that message goes to the screen below.
+        var lastMessage: String? = null
         viewModel.uiEvent.collect { event ->
             when (event) {
-                is UiEvent.ShowSnackbar -> launchSnackbar(snackbarHostState, event.message)
-                is UiEvent.NavigateUp -> onNavigateBack()
+                is UiEvent.ShowSnackbar -> {
+                    lastMessage = event.message
+                    launchSnackbar(snackbarHostState, event.message)
+                }
+                is UiEvent.NavigateUp -> {
+                    onNavigateBack()
+                    lastMessage?.let { LandingMessages.post(it) }
+                }
                 else -> Unit
             }
         }
@@ -156,7 +165,16 @@ fun ListingDetailScreen(
         contentWindowInsets = KeyboardOrNavigationBar,
         snackbarHost = { ClearChainSnackbarHost(snackbarHostState) },
         bottomBar = {
-            if (shownListing != null && isNgo && shownListing.status == ListingStatus.AVAILABLE) {
+            if (shownListing != null && isGrocery) {
+                GroceryActionBar(
+                    status = shownListing.status,
+                    busy = state.isDeleting || state.isArchiving || state.isRestoring,
+                    onArchive = { viewModel.onEvent(ListingDetailEvent.ShowArchiveConfirm) },
+                    onRestore = { viewModel.onEvent(ListingDetailEvent.ShowRestoreConfirm) },
+                    onDelete = { viewModel.onEvent(ListingDetailEvent.ShowDeleteConfirm) },
+                    onViewRequests = onViewRequests
+                )
+            } else if (shownListing != null && isNgo && shownListing.status == ListingStatus.AVAILABLE) {
                 CartBar(
                     listing = shownListing,
                     cartItem = state.cartItemsByListingId[shownListing.id],
@@ -261,7 +279,8 @@ fun ListingDetailScreen(
 
                         FactsCard(listing = shownListing, quantity = displayQty, hours = hours)
 
-                        if (!isGrocery) {
+                        // Only once the user is known: a grocery's own listing never flashes this card.
+                        if (state.currentUserType != null && !isGrocery) {
                             PickUpFromCard(
                                 listing = shownListing,
                                 profile = profile,
@@ -275,41 +294,6 @@ fun ListingDetailScreen(
 
                         if (shownListing.notes.isNotBlank()) {
                             TextCard(stringResource(R.string.label_notes), shownListing.notes)
-                        }
-
-                        // ── Grocery actions: archive/restore + delete ────────
-                        if (isGrocery && shownListing.status in DeletableStatuses) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(CardPadding)
-                            ) {
-                                if (shownListing.status == ListingStatus.AVAILABLE) {
-                                    ClearChainOutlinedButton(
-                                        text = stringResource(R.string.action_archive),
-                                        onClick = { viewModel.onEvent(ListingDetailEvent.ShowArchiveConfirm) },
-                                        modifier = Modifier.weight(1f),
-                                        enabled = !state.isArchiving,
-                                        icon = Icons.Default.Archive
-                                    )
-                                } else if (shownListing.status == ListingStatus.ARCHIVED) {
-                                    ClearChainOutlinedButton(
-                                        text = stringResource(R.string.action_restore),
-                                        onClick = { viewModel.onEvent(ListingDetailEvent.ShowRestoreConfirm) },
-                                        modifier = Modifier.weight(1f),
-                                        enabled = !state.isRestoring,
-                                        icon = Icons.Default.Unarchive
-                                    )
-                                }
-                                ClearChainButton(
-                                    text = stringResource(R.string.delete),
-                                    onClick = { viewModel.onEvent(ListingDetailEvent.ShowDeleteConfirm) },
-                                    modifier = Modifier.weight(1f),
-                                    enabled = !state.isDeleting,
-                                    containerColor = MaterialTheme.colorScheme.error,
-                                    contentColor = MaterialTheme.colorScheme.onError,
-                                    icon = Icons.Default.Delete
-                                )
-                            }
                         }
 
                         // ── Similar listings card (NGO only) ─────────────────
@@ -379,10 +363,15 @@ private fun ListingPhoto(listing: Listing, onViewPhoto: (String) -> Unit) {
 @Composable
 private fun FactsCard(listing: Listing, quantity: Int, hours: String?) {
     val daysUntilExpiry = remember(listing.expiryDate) { daysUntil(listing.expiryDate) }
+    val reserved = listing.status == ListingStatus.RESERVED
     SectionCard(title = "") {
         CompactDetailRow(
             icon = Icons.Default.Scale,
-            text = stringResource(R.string.listing_quantity_available, quantity, listing.unit),
+            text = if (reserved) {
+                stringResource(R.string.listing_quantity_reserved, quantity, listing.unit)
+            } else {
+                stringResource(R.string.listing_quantity_available, quantity, listing.unit)
+            },
             iconTint = MaterialTheme.colorScheme.onSurfaceVariant
         )
         if (listing.expiryDate.isNotBlank()) {
@@ -405,6 +394,21 @@ private fun FactsCard(listing: Listing, quantity: Int, hours: String?) {
                 text = stringResource(R.string.distance_km_away, it),
                 iconTint = MaterialTheme.colorScheme.onSurfaceVariant
             )
+        }
+        if (reserved) {
+            Row(horizontalArrangement = Arrangement.spacedBy(IconGap)) {
+                Icon(
+                    Icons.Default.Info,
+                    contentDescription = null,
+                    modifier = Modifier.size(DetailIconSize),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Text(
+                    stringResource(R.string.listing_reserved_info),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
         }
     }
 }
@@ -524,6 +528,61 @@ private fun TextCard(title: String, text: String) {
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
+    }
+}
+
+// ── Grocery bar ──────────────────────────────────────────────────────────────
+
+/**
+ * The grocery's actions on its own listing, following [status]: archive or restore beside delete, delete alone,
+ * the way to Requests for a reserved listing, or nothing once it's completed. Each opens its dialog.
+ */
+@Composable
+private fun GroceryActionBar(
+    status: ListingStatus,
+    busy: Boolean,
+    onArchive: () -> Unit,
+    onRestore: () -> Unit,
+    onDelete: () -> Unit,
+    onViewRequests: () -> Unit
+) {
+    if (status == ListingStatus.COMPLETED) return
+    BottomActionBar {
+        EqualOrStackedRow(modifier = Modifier.fillMaxWidth()) {
+            when (status) {
+                ListingStatus.AVAILABLE -> ClearChainOutlinedButton(
+                    text = stringResource(R.string.action_archive),
+                    onClick = onArchive,
+                    enabled = !busy,
+                    icon = Icons.Default.Archive,
+                    fillMaxWidth = true
+                )
+                ListingStatus.ARCHIVED -> ClearChainOutlinedButton(
+                    text = stringResource(R.string.action_restore),
+                    onClick = onRestore,
+                    enabled = !busy,
+                    icon = Icons.Default.Unarchive,
+                    fillMaxWidth = true
+                )
+                ListingStatus.RESERVED -> ClearChainOutlinedButton(
+                    text = stringResource(R.string.action_view_requests),
+                    onClick = onViewRequests,
+                    icon = Icons.Default.LocalShipping,
+                    fillMaxWidth = true
+                )
+                else -> Unit
+            }
+            if (status in DeletableStatuses) {
+                ClearChainOutlinedButton(
+                    text = stringResource(R.string.delete),
+                    onClick = onDelete,
+                    enabled = !busy,
+                    icon = Icons.Default.Delete,
+                    contentColor = MaterialTheme.colorScheme.error,
+                    fillMaxWidth = true
+                )
+            }
+        }
     }
 }
 

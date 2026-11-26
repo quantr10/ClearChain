@@ -1241,4 +1241,5 @@
         <item quantity="other">Restore %d listings?</item>
     </plurals>
     <string name="bulk_restore_message">NGOs will see them again.</string>
+    <string name="listing_reserved_info">An NGO has reserved this. Approve it and agree a pickup time in Requests.</string>
 </resources>

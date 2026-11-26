@@ -338,7 +338,8 @@ fun NavGraph(
                     if (!navController.popBackStack(Screen.Cart.route, inclusive = false)) {
                         navController.navigate(Screen.Cart.route)
                     }
-                }
+                },
+                onViewRequests = { navController.navigateToTab(Screen.PickupRequests.route) }
             )
         }
 
