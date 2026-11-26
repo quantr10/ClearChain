@@ -160,8 +160,9 @@ The package is `com.clearchain.app`, split into `data` / `domain` / `presentatio
   every route through `destination(…)` with a `SystemBarInsets`: `None` for the seven sign-in and
   first-run routes (Splash, Login, Register, ForgotPassword, EmailVerification, Onboarding,
   PendingReview), which draw behind both bars; `NavigationBar` for the three dashboards and Profile,
-  whose gradient runs behind the status bar; `StatusBar` for listing details, the location picker and
-  the pickup form, whose `BottomActionBar` runs behind the navigation bar; `Both` for everything else.
+  whose gradient runs behind the status bar; `StatusBar` for listing details, Edit listing, the location
+  picker and the pickup form, whose `BottomActionBar` runs behind the navigation bar; `Both` for
+  everything else.
   It also provides each destination's transition as `LocalDestinationTransition`.
 - **Brand screens** (sign-in, first run, the three dashboards and Profile) are built on `BrandScaffold`
   (`presentation/components`). It takes either `BrandHeader.Hero(content)` or `BrandHeader.Compact`: a

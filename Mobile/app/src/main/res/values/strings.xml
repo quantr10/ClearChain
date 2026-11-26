@@ -803,7 +803,7 @@
     <string name="snack_quantity_updated">Quantity updated</string>
     <string name="snack_image_upload_failed">Image upload failed: %1$s</string>
     <string name="snack_listing_created">Listing created successfully!</string>
-    <string name="snack_listing_updated">Listing updated successfully!</string>
+    <string name="snack_listing_updated">Listing updated</string>
     <string name="snack_analysis_failed">Analysis failed: %1$s</string>
     <string name="snack_ai_applied">AI suggestions applied! Please review and adjust.</string>
     <string name="snack_ai_detected">AI detected: %1$s (%2$d%% confidence)</string>
@@ -1242,4 +1242,12 @@
     </plurals>
     <string name="bulk_restore_message">NGOs will see them again.</string>
     <string name="listing_reserved_info">An NGO has reserved this. Approve it and agree a pickup time in Requests.</string>
+    <string name="error_expiry_past">This date has passed</string>
+    <string name="action_save_changes">Save changes</string>
+    <string name="label_photo">Photo</string>
+    <string name="label_photo_locked">The photo can\'t be changed here.</string>
+    <string name="dialog_discard_changes_title">Discard changes?</string>
+    <string name="dialog_discard_changes_message">Your changes to \"%1$s\" won\'t be saved.</string>
+    <string name="action_keep_editing">Keep editing</string>
+    <string name="action_discard">Discard</string>
 </resources>

@@ -1144,7 +1144,7 @@
     <string name="profile_stat_joined_since">Tham gia từ</string>
     <string name="profile_stat_meals_saved">Bữa ăn đã cứu</string>
     <string name="profile_stat_orders_processed">Đơn hàng đã xử lý</string>
-    <string name="snack_listing_updated">Đã cập nhật niêm yết thành công!</string>
+    <string name="snack_listing_updated">Đã cập nhật niêm yết</string>
 
     <!-- ── Grocery listings ── -->
     <string name="preview_no_title">Chưa có tiêu đề</string>
@@ -1194,4 +1194,12 @@
     </plurals>
     <string name="bulk_restore_message">NGO sẽ thấy lại các niêm yết này.</string>
     <string name="listing_reserved_info">Một NGO đã đặt phần này. Bạn duyệt và hẹn giờ lấy trong Yêu cầu.</string>
+    <string name="error_expiry_past">Ngày này đã qua</string>
+    <string name="action_save_changes">Lưu thay đổi</string>
+    <string name="label_photo">Ảnh</string>
+    <string name="label_photo_locked">Không thể đổi ảnh ở đây.</string>
+    <string name="dialog_discard_changes_title">Bỏ thay đổi?</string>
+    <string name="dialog_discard_changes_message">Thay đổi của bạn cho \"%1$s\" sẽ không được lưu.</string>
+    <string name="action_keep_editing">Tiếp tục sửa</string>
+    <string name="action_discard">Bỏ</string>
 </resources>

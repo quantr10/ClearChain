@@ -209,7 +209,7 @@ fun NavGraph(
 
         destination(
             route = Screen.EditListing.route,
-            insets = SystemBarInsets.Both,
+            insets = SystemBarInsets.StatusBar,
             arguments = listOf(navArgument("listingId") { type = NavType.StringType })
         ) { backStackEntry ->
             LaunchedEffect(Unit) { onShowBottomBar(false, OrganizationType.GROCERY) }

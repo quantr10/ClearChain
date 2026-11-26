@@ -9,6 +9,8 @@ import com.clearchain.app.domain.usecase.auth.GetCurrentUserUseCase
 import com.clearchain.app.util.UiEvent
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import java.time.DateTimeException
+import java.time.LocalDate
 import javax.inject.Inject
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.*
@@ -27,12 +29,18 @@ class EditListingViewModel @Inject constructor(
     private val _uiEvent = Channel<UiEvent>()
     val uiEvent = _uiEvent.receiveAsFlow()
 
+    init {
+        // Watched, not read once: hours changed through the form's profile link show on return.
+        viewModelScope.launch {
+            getCurrentUserUseCase().collect { user ->
+                _state.update { it.copy(groceryHours = user?.hours) }
+            }
+        }
+    }
+
     fun loadListing(listingId: String) {
         viewModelScope.launch {
             _state.update { it.copy(isLoading = true) }
-            getCurrentUserUseCase().first()?.let { user ->
-                _state.update { it.copy(groceryHours = user.hours) }
-            }
             listingRepository.getListingById(listingId).fold(
                 onSuccess = { listing ->
                     _state.update {
@@ -129,7 +137,17 @@ class EditListingViewModel @Inject constructor(
         if (s.expiryDate.isBlank()) {
             _state.update { it.copy(expiryDateError = context.getString(R.string.error_expiry_required)) }
             valid = false
+        } else if (isPast(s.expiryDate)) {
+            _state.update { it.copy(expiryDateError = context.getString(R.string.error_expiry_past)) }
+            valid = false
         }
         return valid
+    }
+
+    /** Whether [date] (yyyy-MM-dd) is before today on this phone. An unreadable date isn't. */
+    private fun isPast(date: String): Boolean = try {
+        LocalDate.parse(date.take(10)).isBefore(LocalDate.now())
+    } catch (_: DateTimeException) {
+        false
     }
 }

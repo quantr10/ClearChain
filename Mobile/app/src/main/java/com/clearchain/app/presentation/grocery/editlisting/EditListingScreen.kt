@@ -1,36 +1,44 @@
 package com.clearchain.app.presentation.grocery.editlisting
 
-import androidx.compose.foundation.border
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.StickyNote2
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.filled.ErrorOutline
+import androidx.compose.material.icons.filled.Save
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavController
-import coil.compose.AsyncImage
 import com.clearchain.app.R
-import com.clearchain.app.domain.model.FoodCategory
 import com.clearchain.app.presentation.components.*
+import com.clearchain.app.presentation.grocery.listingform.ListingField
+import com.clearchain.app.presentation.grocery.listingform.ListingFormErrors
+import com.clearchain.app.presentation.grocery.listingform.ListingFormFields
+import com.clearchain.app.presentation.grocery.listingform.ListingFormValues
+import com.clearchain.app.presentation.grocery.listingform.ListingFormValuesSaver
+import com.clearchain.app.presentation.grocery.listingform.FixFieldsLine
+import com.clearchain.app.presentation.grocery.listingform.listingFormProblems
+import com.clearchain.app.presentation.grocery.listingform.rememberListingFormScroll
+import com.clearchain.app.presentation.navigation.Screen
+import com.clearchain.app.ui.theme.CardPadding
+import com.clearchain.app.ui.theme.LabelGap
+import com.clearchain.app.ui.theme.ListingThumbnailSize
 import com.clearchain.app.ui.theme.ScreenHPadding
 import com.clearchain.app.ui.theme.ScreenPadding
-import com.clearchain.app.ui.theme.ShapeMedium
 import com.clearchain.app.util.UiEvent
+import kotlinx.coroutines.launch
 
-@OptIn(ExperimentalMaterial3Api::class)
+/**
+ * Edits a posted listing on the shared form, with Save changes kept in a bar at the bottom. Leaving with unsaved
+ * changes asks first.
+ */
 @Composable
 fun EditListingScreen(
     listingId: String,
@@ -39,321 +47,188 @@ fun EditListingScreen(
 ) {
     val state by viewModel.state.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    val formScroll = rememberListingFormScroll()
+    var loadAsked by rememberSaveable { mutableStateOf(false) }
+    var saveTried by rememberSaveable { mutableStateOf(false) }
+    var original by rememberSaveable(stateSaver = ListingFormValuesSaver) { mutableStateOf<ListingFormValues?>(null) }
+    var confirmingDiscard by rememberSaveable { mutableStateOf(false) }
 
-    LaunchedEffect(listingId) { viewModel.loadListing(listingId) }
+    // Loads once: coming back from the profile link, or after a rotation, keeps what's being edited.
+    LaunchedEffect(listingId) {
+        if (state.listingId != listingId) viewModel.loadListing(listingId)
+        loadAsked = true
+    }
 
     LaunchedEffect(Unit) {
+        // A save closes the screen right after its snackbar, so that message goes to the screen below.
+        var lastMessage: String? = null
         viewModel.uiEvent.collect { event ->
             when (event) {
-                is UiEvent.ShowSnackbar -> snackbarHostState.showSnackbar(event.message)
-                is UiEvent.NavigateUp -> navController.navigateUp()
+                is UiEvent.ShowSnackbar -> {
+                    lastMessage = event.message
+                    launchSnackbar(snackbarHostState, event.message)
+                }
+                is UiEvent.NavigateUp -> {
+                    navController.navigateUp()
+                    lastMessage?.let { LandingMessages.post(it) }
+                }
                 else -> Unit
             }
         }
     }
 
+    val values = ListingFormValues(
+        title = state.title,
+        category = state.category,
+        quantity = state.quantity,
+        unit = state.unit,
+        expiryDate = state.expiryDate,
+        description = state.description,
+        notes = state.notes
+    )
+    val problems = listingFormProblems(values)
+    val loaded = state.listingId.isNotBlank() && !state.isLoading
+    LaunchedEffect(loaded) {
+        if (loaded && original == null) original = values
+    }
+    val hasChanges = original != null && values != original
+
+    val requestBack: () -> Unit = {
+        if (hasChanges) {
+            confirmingDiscard = true
+        } else {
+            navController.navigateUp()
+        }
+    }
+    BackHandler(enabled = hasChanges && !state.isSaving) { confirmingDiscard = true }
+
+    if (confirmingDiscard) {
+        ConfirmDialog(
+            title = stringResource(R.string.dialog_discard_changes_title),
+            message = stringResource(R.string.dialog_discard_changes_message, original?.title ?: state.title),
+            confirmLabel = stringResource(R.string.action_discard),
+            dismissLabel = stringResource(R.string.action_keep_editing),
+            isDestructive = true,
+            onConfirm = {
+                confirmingDiscard = false
+                navController.navigateUp()
+            },
+            onDismiss = { confirmingDiscard = false }
+        )
+    }
+
     Scaffold(
+        contentWindowInsets = KeyboardOrNavigationBar,
         snackbarHost = { ClearChainSnackbarHost(snackbarHostState) },
-        containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
+        bottomBar = {
+            if (loaded) {
+                BottomActionBar {
+                    FixFieldsLine(
+                        count = if (saveTried) problems.size else 0,
+                        text = R.plurals.form_fix_fields_save,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    ClearChainButton(
+                        text = stringResource(R.string.action_save_changes),
+                        onClick = {
+                            viewModel.onEvent(EditListingEvent.SaveListing)
+                            if (problems.isNotEmpty()) {
+                                saveTried = true
+                                scope.launch { formScroll.showFirst(problems) }
+                            }
+                        },
+                        enabled = !state.isSaving,
+                        loading = state.isSaving,
+                        icon = Icons.Default.Save
+                    )
+                }
+            }
+        },
+        containerColor = MaterialTheme.colorScheme.background
     ) { padding ->
-        Column(Modifier.fillMaxSize().padding(padding)) {
+        Column(
+            Modifier
+                .fillMaxSize()
+                .padding(padding)
+        ) {
             ScreenTitleRow(
                 title = stringResource(R.string.edit_listing),
                 backEnabled = !state.isSaving,
-                onBack = { navController.navigateUp() },
+                onBack = requestBack,
                 modifier = Modifier.padding(horizontal = ScreenHPadding)
             )
+            val area = Modifier
+                .weight(1f)
+                .fillMaxWidth()
             when {
-                state.isLoading -> LoadingState(Modifier.weight(1f).fillMaxWidth())
-                else -> Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxWidth()
+                loaded -> ListingFormFields(
+                    values = values,
+                    errors = ListingFormErrors(
+                        title = state.titleError,
+                        quantity = state.quantityError,
+                        unit = state.unitError,
+                        expiryDate = state.expiryDateError,
+                        description = state.descriptionError
+                    ),
+                    problems = problems,
+                    onChange = { field, value -> viewModel.onEvent(editEventFor(field, value)) },
+                    enabled = !state.isSaving,
+                    groceryHours = state.groceryHours,
+                    onOpenProfile = { navController.navigate(Screen.AccountDetail.route) },
+                    scroll = formScroll,
+                    modifier = area
                         .verticalScroll(rememberScrollState())
                         .padding(ScreenPadding),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    val busy = state.isSaving
-                    val titleInvalid = state.title.isBlank() || state.title.length < 3
-                    val descInvalid = state.description.isBlank()
-                    val qtyInvalid = (state.quantity.toIntOrNull() ?: 0) <= 0
-                    val expiryInvalid = state.expiryDate.isBlank()
-                    val canSave = !titleInvalid && !descInvalid && !qtyInvalid && !expiryInvalid
-
-                    // ── Photo, read-only ─────────────────────────────────────
-                    if (state.imageUrl.isNotBlank()) {
-                        Card(
-                            modifier = Modifier.fillMaxWidth(),
-                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
-                        ) {
-                            AsyncImage(
-                                model = state.imageUrl,
-                                contentDescription = null,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(200.dp)
-                                    .clip(RoundedCornerShape(12.dp)),
-                                contentScale = ContentScale.Crop
-                            )
-                        }
-                    }
-
-                    FieldCard(label = stringResource(R.string.label_title)) {
-                        ClearChainTextField(
-                            value = state.title,
-                            onValueChange = { viewModel.onEvent(EditListingEvent.TitleChanged(it)) },
-                            placeholder = stringResource(R.string.label_title_placeholder),
-                            leadingIcon = Icons.Default.ShoppingCart,
-                            imeAction = ImeAction.Next,
-                            isError = state.titleError != null,
-                            errorMessage = state.titleError,
-                            enabled = !busy
-                        )
-                    }
-
-                    FieldCard(label = stringResource(R.string.label_description)) {
-                        ClearChainTextField(
-                            value = state.description,
-                            onValueChange = { viewModel.onEvent(EditListingEvent.DescriptionChanged(it)) },
-                            placeholder = stringResource(R.string.label_description_placeholder),
-                            leadingIcon = Icons.Default.Description,
-                            imeAction = ImeAction.Next,
-                            isError = state.descriptionError != null,
-                            errorMessage = state.descriptionError,
-                            enabled = !busy,
-                            singleLine = false,
-                            minLines = 2,
-                            maxLines = 4
-                        )
-                    }
-
-                    FieldCard(label = stringResource(R.string.label_notes)) {
-                        ClearChainTextField(
-                            value = state.notes,
-                            onValueChange = { viewModel.onEvent(EditListingEvent.NotesChanged(it)) },
-                            placeholder = stringResource(R.string.label_notes_placeholder),
-                            leadingIcon = Icons.AutoMirrored.Filled.StickyNote2,
-                            imeAction = ImeAction.Next,
-                            enabled = !busy,
-                            singleLine = false,
-                            minLines = 2,
-                            maxLines = 4
-                        )
-                    }
-
-                    FieldCard(label = stringResource(R.string.label_category)) {
-                        val iconTint = if (!busy) {
-                            MaterialTheme.colorScheme.onSurfaceVariant
-                        } else {
-                            MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f)
-                        }
-                        val textColor = if (!busy) {
-                            MaterialTheme.colorScheme.onSurface
-                        } else {
-                            MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
-                        }
-                        ExposedDropdownMenuBox(
-                            expanded = state.showCategoryDropdown,
-                            onExpandedChange = { if (!busy) viewModel.onEvent(EditListingEvent.ToggleCategoryDropdown) }
-                        ) {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(32.dp)
-                                    .border(1.dp, MaterialTheme.colorScheme.outlineVariant, ShapeMedium)
-                                    .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
-                                    .padding(horizontal = 8.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(6.dp)
-                            ) {
-                                Icon(Icons.Default.Category, null, Modifier.size(14.dp), tint = iconTint)
-                                Text(
-                                    stringResource(FoodCategory.valueOf(state.category).labelResId),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = textColor,
-                                    modifier = Modifier.weight(1f)
-                                )
-                                Icon(
-                                    if (state.showCategoryDropdown) {
-                                        Icons.Default.ArrowDropUp
-                                    } else {
-                                        Icons.Default.ArrowDropDown
-                                    },
-                                    null,
-                                    Modifier.size(14.dp),
-                                    tint = iconTint
-                                )
-                            }
-                            ExposedDropdownMenu(
-                                expanded = state.showCategoryDropdown,
-                                onDismissRequest = { viewModel.onEvent(EditListingEvent.ToggleCategoryDropdown) }
-                            ) {
-                                FoodCategory.entries.forEach { cat ->
-                                    DropdownMenuItem(
-                                        text = { Text(stringResource(cat.labelResId), style = MaterialTheme.typography.labelSmall) },
-                                        onClick = { viewModel.onEvent(EditListingEvent.CategoryChanged(cat.name)) }
-                                    )
-                                }
-                            }
-                        }
-                    }
-
-                    FieldCard(label = stringResource(R.string.label_quantity_short)) {
-                        val iconTint = if (!busy) {
-                            MaterialTheme.colorScheme.onSurfaceVariant
-                        } else {
-                            MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f)
-                        }
-                        val textColor = if (!busy) {
-                            MaterialTheme.colorScheme.onSurface
-                        } else {
-                            MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
-                        }
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            ClearChainTextField(
-                                value = state.quantity,
-                                onValueChange = { viewModel.onEvent(EditListingEvent.QuantityChanged(it)) },
-                                placeholder = stringResource(R.string.hint_quantity_number),
-                                leadingIcon = Icons.Default.Numbers,
-                                keyboardType = KeyboardType.Number,
-                                imeAction = ImeAction.Next,
-                                isError = state.quantityError != null,
-                                errorMessage = state.quantityError,
-                                enabled = !busy,
-                                modifier = Modifier.weight(1f)
-                            )
-                            ExposedDropdownMenuBox(
-                                expanded = state.showUnitDropdown,
-                                onExpandedChange = { if (!busy) viewModel.onEvent(EditListingEvent.ToggleUnitDropdown) },
-                                modifier = Modifier.weight(1f)
-                            ) {
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .height(32.dp)
-                                        .border(
-                                            1.dp,
-                                            if (state.unitError != null) {
-                                                MaterialTheme.colorScheme.error
-                                            } else {
-                                                MaterialTheme.colorScheme.outlineVariant
-                                            },
-                                            ShapeMedium
-                                        )
-                                        .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
-                                        .padding(horizontal = 8.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                                ) {
-                                    Text(
-                                        state.unit,
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = textColor,
-                                        modifier = Modifier.weight(1f)
-                                    )
-                                    Icon(
-                                        if (state.showUnitDropdown) {
-                                            Icons.Default.ArrowDropUp
-                                        } else {
-                                            Icons.Default.ArrowDropDown
-                                        },
-                                        null,
-                                        Modifier.size(14.dp),
-                                        tint = iconTint
-                                    )
-                                }
-                                ExposedDropdownMenu(
-                                    expanded = state.showUnitDropdown,
-                                    onDismissRequest = { viewModel.onEvent(EditListingEvent.ToggleUnitDropdown) }
-                                ) {
-                                    listOf("kg", "g", "L", "mL", "pieces", "boxes", "bags").forEach { unit ->
-                                        DropdownMenuItem(
-                                            text = { Text(unit, style = MaterialTheme.typography.labelSmall) },
-                                            onClick = { viewModel.onEvent(EditListingEvent.UnitChanged(unit)) }
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                        if (state.unitError != null) {
-                            Text(
-                                state.unitError!!,
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.error,
-                                modifier = Modifier.padding(start = 4.dp)
-                            )
-                        }
-                    }
-
-                    FieldCard(label = stringResource(R.string.label_expiry_date)) {
-                        DatePickerField(
-                            value = state.expiryDate,
-                            onDateSelected = { viewModel.onEvent(EditListingEvent.ExpiryDateChanged(it)) },
-                            isError = state.expiryDateError != null,
-                            errorMessage = state.expiryDateError,
-                            enabled = !busy,
-                            selectableDates = TodayOrLaterDates,
-                            onClearDate = { viewModel.onEvent(EditListingEvent.ExpiryDateChanged("")) }
-                        )
-                    }
-
-                    FieldCard(label = stringResource(R.string.label_pickup_hours_from_profile)) {
-                        Surface(
-                            color = MaterialTheme.colorScheme.secondaryContainer,
-                            shape = MaterialTheme.shapes.medium,
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(32.dp)
-                                    .padding(horizontal = 8.dp),
-                                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Icon(
-                                    Icons.Default.Schedule,
-                                    null,
-                                    tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                                    modifier = Modifier.size(14.dp)
-                                )
-                                Text(
-                                    state.groceryHours ?: stringResource(R.string.label_pickup_hours_not_set),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSecondaryContainer,
-                                    fontWeight = FontWeight.Medium
-                                )
-                            }
-                        }
-                    }
-
-                    // ── Cancel and save buttons ──────────────────────────────
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        ClearChainOutlinedButton(
-                            text = stringResource(R.string.cancel),
-                            onClick = { navController.navigateUp() },
-                            modifier = Modifier.weight(1f),
-                            enabled = !busy
-                        )
-                        ClearChainButton(
-                            text = stringResource(R.string.save),
-                            onClick = { viewModel.onEvent(EditListingEvent.SaveListing) },
-                            modifier = Modifier.weight(1f),
-                            enabled = canSave && !busy,
-                            loading = busy,
-                            icon = Icons.Default.Save
-                        )
-                    }
-
-                    Spacer(Modifier.height(16.dp))
+                    photoBlock = { EditPhotoBlock(imageUrl = state.imageUrl) }
+                )
+                loadAsked && !state.isLoading -> Box(area) {
+                    EmptyState(
+                        icon = Icons.Default.ErrorOutline,
+                        title = stringResource(R.string.error_generic),
+                        actionLabel = stringResource(R.string.retry),
+                        onAction = { viewModel.loadListing(listingId) }
+                    )
                 }
+                else -> LoadingState(area)
+            }
+        }
+    }
+}
+
+/** The [EditListingEvent] that changes [field] to [value]. */
+private fun editEventFor(field: ListingField, value: String): EditListingEvent = when (field) {
+    ListingField.TITLE -> EditListingEvent.TitleChanged(value)
+    ListingField.CATEGORY -> EditListingEvent.CategoryChanged(value)
+    ListingField.QUANTITY -> EditListingEvent.QuantityChanged(value)
+    ListingField.UNIT -> EditListingEvent.UnitChanged(value)
+    ListingField.EXPIRY -> EditListingEvent.ExpiryDateChanged(value)
+    ListingField.DESCRIPTION -> EditListingEvent.DescriptionChanged(value)
+    ListingField.NOTES -> EditListingEvent.NotesChanged(value)
+}
+
+/** The posted photo, which this screen can't change. Nothing without a photo. */
+@Composable
+private fun EditPhotoBlock(imageUrl: String) {
+    if (imageUrl.isBlank()) return
+    SectionCard(title = "") {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(CardPadding)
+        ) {
+            ProductThumbnail(imageUrl = imageUrl, contentDescription = null, size = ListingThumbnailSize)
+            Column(verticalArrangement = Arrangement.spacedBy(LabelGap)) {
+                Text(
+                    text = stringResource(R.string.label_photo),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Text(
+                    text = stringResource(R.string.label_photo_locked),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
         }
     }

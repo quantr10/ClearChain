@@ -17,6 +17,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
@@ -61,6 +63,18 @@ data class ListingFormValues(
     val expiryDate: String,
     val description: String,
     val notes: String
+)
+
+/** Saves a [ListingFormValues] or null across recreation, as its seven strings. */
+val ListingFormValuesSaver: Saver<ListingFormValues?, Any> = listSaver(
+    save = { values ->
+        values?.let {
+            listOf(it.title, it.category, it.quantity, it.unit, it.expiryDate, it.description, it.notes)
+        }.orEmpty()
+    },
+    restore = { saved ->
+        if (saved.isEmpty()) null else ListingFormValues(saved[0], saved[1], saved[2], saved[3], saved[4], saved[5], saved[6])
+    }
 )
 
 /** The ViewModel's error for each field, or null. Notes have none. */
