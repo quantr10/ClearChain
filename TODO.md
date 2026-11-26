@@ -218,6 +218,18 @@ instead. These collectors still wait:
   create and edit listing, password reset.
 - **Why deferred:** outside the browse and cart screens this was found on.
 
+### Units are shown as stored, in English
+
+A listing's unit is stored as the text picked from
+[`ListingUnits`](Mobile/app/src/main/java/com/clearchain/app/presentation/grocery/listingform/ListingForm.kt)
+("kg", "pieces", "boxes"…) and every screen shows it as stored, so Vietnamese screens read "5 pieces".
+
+- **Fix:** keep storing the key, and show it through a key-to-label mapping in both languages, as the
+  dispute reasons do, wherever a quantity appears (cards, details, Cart, requests, inventory, the unit
+  dropdown).
+- **Why deferred:** it touches every screen that shows a quantity, well beyond the grocery listings
+  screens.
+
 ## Deferred cleanups
 
 ### Merge the activity feed in SQL

@@ -410,12 +410,12 @@
     <string name="dispute_submit">Submit Dispute</string>
 
     <!-- Create Listing -->
-    <string name="label_title">Title *</string>
-    <string name="label_title_placeholder">e.g. Fresh Bread Assortment</string>
+    <string name="label_title">Title</string>
+    <string name="label_title_placeholder">e.g. Fresh bread assortment</string>
     <string name="label_description">Description</string>
     <string name="label_description_placeholder">Describe the food items…</string>
-    <string name="label_notes_placeholder">Condition, storage tips or anything else (optional)…</string>
-    <string name="label_expiry_date">Expiry Date *</string>
+    <string name="label_notes_placeholder">Condition, storage tips or anything else</string>
+    <string name="label_expiry_date">Expiry date</string>
     <string name="label_pickup_hours_from_profile">Pickup hours</string>
     <string name="label_pickup_hours_not_set">Not set — add operating hours in your Profile</string>
     <string name="btn_create_listing">Create Listing</string>
@@ -744,7 +744,7 @@
     <string name="label_stat_confidence">Confidence</string>
     <string name="label_stat_quality">Quality</string>
     <string name="label_stat_freshness">Freshness</string>
-    <string name="hint_quantity_number">10</string>
+    <string name="hint_quantity_number">e.g. 10</string>
     <string name="cd_share">Share listing</string>
     <string name="error_failed_load_request">Failed to load request</string>
     <string name="label_request_information">Request Information</string>
@@ -1205,4 +1205,21 @@
     <string name="listing_quantity_reserved">%1$d %2$s reserved</string>
     <string name="cd_edit_named">Edit %1$s</string>
     <string name="action_select">Select</string>
+    <string name="label_unit">Unit</string>
+    <string name="hint_choose_category">Choose a category</string>
+    <string name="hint_select_expiry_date">Select expiry date</string>
+    <string name="label_pickup_hours_profile">Pickup hours %1$s, from your profile</string>
+    <string name="label_no_pickup_hours">No pickup hours yet</string>
+    <string name="action_add_in_profile">Add in profile</string>
+    <string name="label_ai_mark">AI</string>
+    <string name="cd_ai_filled">Filled in by AI</string>
+    <string name="hint_ai_expiry">Suggested by AI. Check it against the label.</string>
+    <plurals name="form_fix_fields_create">
+        <item quantity="one">Fix %d field to create this listing</item>
+        <item quantity="other">Fix %d fields to create this listing</item>
+    </plurals>
+    <plurals name="form_fix_fields_save">
+        <item quantity="one">Fix %d field to save</item>
+        <item quantity="other">Fix %d fields to save</item>
+    </plurals>
 </resources>

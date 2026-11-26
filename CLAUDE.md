@@ -192,6 +192,9 @@ The package is `com.clearchain.app`, split into `data` / `domain` / `presentatio
     `minutesForHour`), and doesn't open when there are no hours.
   - **Dropdowns** use `DropdownField`, named like the picker fields: its label, then its value or
     placeholder ("Category, Meat").
+  - **Listing form.** Create and Edit share `ListingFormFields` (`grocery/listingform`). It checks its
+    fields with `listingFormProblems`, the ViewModels' rules, and shows a ViewModel error only while its
+    own check agrees, so a value AI fills in clears an earlier error.
   - **Optional fields** set `isOptional`, which adds the translated "(optional)" after the label
     (`OptionalFieldLabel`). The label's own string leaves it out.
   - **The status picture** (the icon in a disc inside two rings) is `StatusDisc`. `EmptyState` uses it.
