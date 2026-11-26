@@ -133,6 +133,8 @@ The package is `com.clearchain.app`, split into `data` / `domain` / `presentatio
   - **Avatars.** A clickable `AvatarImage` takes `clickLabel`, so it's announced by what it opens
     ("Open account details") rather than as a picture. A clickable `OverlayAvatar` names itself ("Open
     Walmart's profile"), and one that isn't clickable isn't read.
+  - **Category chip.** A food category shows as one grey chip (`CategoryBadge`), translated, for listings and
+    inventory alike. Categories have no colours of their own.
 - **Realtime.** `data/remote/signalr/SignalRService.kt` is a singleton that holds connections to all five
   hubs and exposes one `SharedFlow` per server event. ViewModels collect those flows.
   `RealtimeLifecycleObserver` connects when the app comes to the foreground and disconnects when it goes

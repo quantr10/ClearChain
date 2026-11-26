@@ -14,8 +14,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.clearchain.app.R
 import com.clearchain.app.domain.model.*
-import com.clearchain.app.ui.theme.Alpha
-import com.clearchain.app.ui.theme.CategoryColors
+import com.clearchain.app.ui.theme.BadgeVPadding
+import com.clearchain.app.ui.theme.ControlPadding
 import com.clearchain.app.ui.theme.StatusColors
 
 data class BadgeStyle(
@@ -96,33 +96,51 @@ fun InventoryStatusBadge(status: InventoryStatus) {
     StatusBadge(style.label, style.backgroundColor, style.contentColor, icon = style.icon)
 }
 
-/**
- * Shared category → color mapping, reused anywhere a FoodCategory needs a swatch (badges, bar
- * charts, legends) so the same category always reads the same color.
- */
-fun FoodCategory.chartColor(): Color = when (this) {
-    FoodCategory.FRUITS -> CategoryColors.Fruits
-    FoodCategory.VEGETABLES -> CategoryColors.Vegetables
-    FoodCategory.DAIRY -> CategoryColors.Dairy
-    FoodCategory.BAKERY -> CategoryColors.Bakery
-    FoodCategory.MEAT -> CategoryColors.Meat
-    FoodCategory.SEAFOOD -> CategoryColors.Seafood
-    FoodCategory.PACKAGED -> CategoryColors.Packaged
-    FoodCategory.BEVERAGES -> CategoryColors.Beverages
-    FoodCategory.OTHER -> CategoryColors.Other
-}
+// ── Category chip ───────────────────────────────────────────────────────────
 
+/** A listing's food category, as the grey chip shared by listings and inventory. */
 @Composable
-fun CategoryBadge(category: FoodCategory) {
-    val color = category.chartColor()
-    StatusBadge(
-        label = stringResource(category.labelResId),
-        backgroundColor = color.copy(alpha = Alpha.CategoryTint),
-        contentColor = color
-    )
+fun CategoryBadge(category: FoodCategory, modifier: Modifier = Modifier) {
+    CategoryChip(text = stringResource(category.labelResId), modifier = modifier)
 }
 
-fun formatCategoryName(category: String): String {
+/**
+ * An inventory item's category, stored as text. A known category shows its translated name; any other text is
+ * shown formatted.
+ */
+@Composable
+fun InventoryCategoryBadge(
+    category: String,
+    modifier: Modifier = Modifier
+) {
+    val known = FoodCategory.entries.firstOrNull { it.name.equals(category.trim(), ignoreCase = true) }
+    if (known != null) {
+        CategoryBadge(known, modifier)
+    } else {
+        CategoryChip(text = formatCategoryName(category), modifier = modifier)
+    }
+}
+
+/** The category chip: on-surface text on surface-variant, with no icon, the same in both themes' roles. */
+@Composable
+private fun CategoryChip(text: String, modifier: Modifier = Modifier) {
+    Surface(
+        color = MaterialTheme.colorScheme.surfaceVariant,
+        shape = MaterialTheme.shapes.extraSmall,
+        modifier = modifier
+    ) {
+        Text(
+            text = text,
+            modifier = Modifier.padding(horizontal = ControlPadding, vertical = BadgeVPadding),
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onSurface
+        )
+    }
+}
+
+/** "PACKAGED_GOODS" → "Packaged goods": a category text the app doesn't know, made readable. */
+private fun formatCategoryName(category: String): String {
     val normalized = category
         .trim()
         .replace('_', ' ')
@@ -130,25 +148,5 @@ fun formatCategoryName(category: String): String {
 
     return normalized.replaceFirstChar { char ->
         if (char.isLowerCase()) char.titlecase() else char.toString()
-    }
-}
-
-@Composable
-fun InventoryCategoryBadge(
-    category: String,
-    modifier: Modifier = Modifier
-) {
-    Surface(
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f),
-        shape = MaterialTheme.shapes.extraSmall,
-        modifier = modifier
-    ) {
-        Text(
-            text = formatCategoryName(category),
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
-            style = MaterialTheme.typography.labelSmall,
-            fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
     }
 }

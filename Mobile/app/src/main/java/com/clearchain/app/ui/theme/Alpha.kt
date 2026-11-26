@@ -11,9 +11,6 @@ object Alpha {
     /** `tile-tint`: the stat-tile fill, and the selected tab's indicator, as primary at this alpha. */
     val TileTint = 0.10f
 
-    /** `category-tint`: a category badge's fill, as the category colour at this alpha. */
-    val CategoryTint = 0.12f
-
     /**
      * `logo-disc`: white at this alpha on the brand gradient: the logo disc, the header back
      * circle, the step-bar track, the bell disc and the Profile avatar tile.

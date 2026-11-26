@@ -80,20 +80,6 @@ object ExpiryColors {
     val OnBanner = Color.White
 }
 
-// ── Category colors ──────────────────────────────────────────────────────────
-
-object CategoryColors {
-    val Fruits = Color(0xFFEF4444)
-    val Vegetables = Color(0xFF22C55E)
-    val Dairy = Color(0xFF3B82F6)
-    val Bakery = Color(0xFFF59E0B)
-    val Meat = Color(0xFFDC2626)
-    val Seafood = Color(0xFF06B6D4)
-    val Packaged = Color(0xFF8B5CF6)
-    val Beverages = Color(0xFFF97316)
-    val Other = Color(0xFF6B7280)
-}
-
 // ── Neutral colors ───────────────────────────────────────────────────────────
 val Gray50 = Color(0xFFF9FAFB)
 val Gray100 = Color(0xFFF3F4F6)
