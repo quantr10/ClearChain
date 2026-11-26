@@ -1196,4 +1196,10 @@
     <string name="error_distribute_item_failed">Failed to distribute item</string>
     <string name="error_load_listings">Failed to load listings</string>
     <string name="error_update_quantity_failed">Failed to update quantity</string>
+
+    <!-- ── Grocery listings ── -->
+    <string name="preview_no_title">No title yet</string>
+    <string name="preview_no_category">No category yet</string>
+    <string name="preview_no_quantity">No quantity yet</string>
+    <string name="preview_no_expiry">No expiry date yet</string>
 </resources>

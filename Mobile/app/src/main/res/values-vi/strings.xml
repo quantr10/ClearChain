@@ -1154,4 +1154,10 @@
     <string name="profile_stat_meals_saved">Bữa ăn đã cứu</string>
     <string name="profile_stat_orders_processed">Đơn hàng đã xử lý</string>
     <string name="snack_listing_updated">Đã cập nhật niêm yết thành công!</string>
+
+    <!-- ── Grocery listings ── -->
+    <string name="preview_no_title">Chưa có tiêu đề</string>
+    <string name="preview_no_category">Chưa có danh mục</string>
+    <string name="preview_no_quantity">Chưa có số lượng</string>
+    <string name="preview_no_expiry">Chưa có ngày hết hạn</string>
 </resources>

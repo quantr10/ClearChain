@@ -10,9 +10,12 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import coil.compose.SubcomposeAsyncImage
@@ -24,6 +27,7 @@ import com.clearchain.app.ui.theme.BadgeIconSize
 import com.clearchain.app.ui.theme.BadgeVPadding
 import com.clearchain.app.ui.theme.CardPadding
 import com.clearchain.app.ui.theme.ControlPadding
+import com.clearchain.app.ui.theme.DetailIconSize
 import com.clearchain.app.ui.theme.ExpiryColors
 import com.clearchain.app.ui.theme.IconGap
 import com.clearchain.app.ui.theme.LabelGap
@@ -35,6 +39,14 @@ import java.text.SimpleDateFormat
 import java.util.*
 import java.util.concurrent.TimeUnit
 
+/**
+ * One listing in a list: its photo, title and category, description, quantity, expiry and, when asked, pickup hours
+ * and the grocery.
+ *
+ * With [preview] it shows a listing that isn't posted yet: a blank title, quantity or expiry, or a missing category
+ * ([categoryMissing]), says what's missing in its place, the grocery's avatar shows without a click, and nothing on
+ * the card is clickable.
+ */
 @Composable
 fun ListingCard(
     listing: Listing,
@@ -45,13 +57,16 @@ fun ListingCard(
     cartAction: (@Composable () -> Unit)? = null,
     secondaryActions: (@Composable RowScope.() -> Unit)? = null,
     topRightAction: (@Composable () -> Unit)? = null,
-    onGroceryAvatarClick: (() -> Unit)? = null
+    onGroceryAvatarClick: (() -> Unit)? = null,
+    preview: Boolean = false,
+    categoryMissing: Boolean = false
 ) {
     val daysUntilExpiry: Long = remember(listing.expiryDate) { daysUntil(listing.expiryDate) }
     val expiryColor = expiryTextColor(daysUntilExpiry)
     val expiryText = expiryLabel(daysUntilExpiry, listing.expiryDate)
+    val hasExpiry = listing.expiryDate.isNotBlank()
 
-    ClearChainCard(modifier = modifier, onClick = onClick) {
+    ClearChainCard(modifier = modifier, onClick = if (preview) null else onClick) {
         Column {
             // ── Image ────────────────────────────────────────────────────────
             val imageUrl = listing.imageUrl?.takeIf { it.isNotBlank() }
@@ -74,22 +89,24 @@ fun ListingCard(
                     FoodImagePlaceholder(Modifier.fillMaxSize())
                 }
 
-                ExpiryUrgencyBanner(daysUntilExpiry, Modifier.align(Alignment.BottomCenter))
+                if (hasExpiry) {
+                    ExpiryUrgencyBanner(daysUntilExpiry, Modifier.align(Alignment.BottomCenter))
+                }
 
                 // Status badge overlay (top-right)
                 Box(modifier = Modifier.align(Alignment.TopEnd).padding(ListGap)) {
                     ListingStatusBadge(listing.status)
                 }
 
-                // Grocery avatar (bottom-left, Browse mode only)
-                if (onGroceryAvatarClick != null) {
+                // Grocery avatar (bottom-left): on Browse it opens the profile; in a preview it only shows
+                if (onGroceryAvatarClick != null || (preview && showGroceryInfo)) {
                     OverlayAvatar(
                         imageUrl = listing.groceryProfilePictureUrl,
                         name = listing.groceryName,
                         modifier = Modifier
                             .align(Alignment.BottomStart)
                             .padding(ListGap),
-                        onClick = onGroceryAvatarClick
+                        onClick = if (preview) null else onGroceryAvatarClick
                     )
                 }
 
@@ -122,12 +139,20 @@ fun ListingCard(
                         verticalArrangement = Arrangement.spacedBy(LabelGap),
                         itemVerticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(
-                            text = listing.title,
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                        CategoryBadge(listing.category)
+                        if (preview && listing.title.isBlank()) {
+                            MissingText(stringResource(R.string.preview_no_title), MaterialTheme.typography.titleMedium)
+                        } else {
+                            Text(
+                                text = listing.title,
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        }
+                        if (preview && categoryMissing) {
+                            MissingText(stringResource(R.string.preview_no_category))
+                        } else {
+                            CategoryBadge(listing.category)
+                        }
                     }
                     topRightAction?.invoke()
                 }
@@ -144,17 +169,25 @@ fun ListingCard(
 
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
-                CompactDetailRow(
-                    icon = Icons.Default.Scale,
-                    text = "${listing.quantity} ${listing.unit}",
-                    iconTint = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                if (preview && listing.quantity <= 0) {
+                    MissingRow(Icons.Default.Scale, stringResource(R.string.preview_no_quantity))
+                } else {
+                    CompactDetailRow(
+                        icon = Icons.Default.Scale,
+                        text = "${listing.quantity} ${listing.unit}",
+                        iconTint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
 
-                CompactDetailRow(
-                    icon = Icons.Default.CalendarToday,
-                    text = expiryText,
-                    textColor = expiryColor
-                )
+                if (hasExpiry) {
+                    CompactDetailRow(
+                        icon = Icons.Default.CalendarToday,
+                        text = expiryText,
+                        textColor = expiryColor
+                    )
+                } else if (preview) {
+                    MissingRow(Icons.Default.CalendarToday, stringResource(R.string.preview_no_expiry))
+                }
 
                 val hours = listingHours(listing)
                 if (showPickupTime && hours != null) {
@@ -166,17 +199,20 @@ fun ListingCard(
                 }
 
                 if (showGroceryInfo) {
-                    val grocery = if (listing.location.isBlank()) {
-                        listing.groceryName
-                    } else {
-                        stringResource(R.string.listing_by_grocery, listing.groceryName, listing.location)
+                    val grocery = when {
+                        listing.groceryName.isBlank() -> listing.location.takeIf { it.isNotBlank() }
+                        listing.location.isBlank() -> listing.groceryName
+                        else -> stringResource(R.string.listing_by_grocery, listing.groceryName, listing.location)
                     }
                     val distance = listing.distanceKm?.let { stringResource(R.string.distance_km_away, it) }
-                    CompactDetailRow(
-                        icon = Icons.Default.Storefront,
-                        text = listOfNotNull(grocery, distance).joinToString(" · "),
-                        textColor = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+                    val line = listOfNotNull(grocery, distance).joinToString(" · ")
+                    if (line.isNotBlank()) {
+                        CompactDetailRow(
+                            icon = Icons.Default.Storefront,
+                            text = line,
+                            textColor = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                 } else {
                     listing.distanceKm?.let { DistanceBadge(it) }
                 }
@@ -191,6 +227,31 @@ fun ListingCard(
                 }
             }
         }
+    }
+}
+
+/** What a preview says in place of something not filled in yet: [text] in on-surface-variant italic. */
+@Composable
+private fun MissingText(text: String, style: TextStyle = MaterialTheme.typography.labelSmall) {
+    Text(
+        text = text,
+        style = style,
+        fontStyle = FontStyle.Italic,
+        color = MaterialTheme.colorScheme.onSurfaceVariant
+    )
+}
+
+/** A detail row's icon with [text] saying what's missing. */
+@Composable
+private fun MissingRow(icon: ImageVector, text: String) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(IconGap)) {
+        Icon(
+            icon,
+            contentDescription = null,
+            modifier = Modifier.size(DetailIconSize),
+            tint = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        MissingText(text)
     }
 }
 
