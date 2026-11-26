@@ -60,7 +60,6 @@
 
     <!-- ── Listings ── -->
     <string name="edit_listing">Edit listing</string>
-    <string name="bulk_delete">Delete selected</string>
     <string name="tab_archived">Archived</string>
     <string name="listing_expiring_soon">Expiring soon</string>
     <string name="saved_listings">Saved listings</string>
@@ -1221,4 +1220,25 @@
     <string name="empty_no_archived_listings">No archived listings</string>
     <string name="action_show_all_listings">Show all listings</string>
     <string name="action_clear_search_filters">Clear search and filters</string>
+    <plurals name="n_listings_selected">
+        <item quantity="one">%d listing selected</item>
+        <item quantity="other">%d listings selected</item>
+    </plurals>
+    <string name="cd_select_all">Select all</string>
+    <string name="cd_clear_selection">Clear selection</string>
+    <plurals name="bulk_delete_title">
+        <item quantity="one">Delete %d listing?</item>
+        <item quantity="other">Delete %d listings?</item>
+    </plurals>
+    <string name="msg_cannot_undo">This can\'t be undone.</string>
+    <plurals name="bulk_archive_title">
+        <item quantity="one">Archive %d listing?</item>
+        <item quantity="other">Archive %d listings?</item>
+    </plurals>
+    <string name="bulk_archive_message">They\'ll be hidden from NGOs until you restore them.</string>
+    <plurals name="bulk_restore_title">
+        <item quantity="one">Restore %d listing?</item>
+        <item quantity="other">Restore %d listings?</item>
+    </plurals>
+    <string name="bulk_restore_message">NGOs will see them again.</string>
 </resources>

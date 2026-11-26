@@ -55,7 +55,6 @@
     <string name="delete_account_confirm">Bạn có chắc không? Thao tác này không thể hoàn tác.</string>
 
     <!-- ── Listings ── -->
-    <string name="bulk_delete">Xóa đã chọn</string>
     <string name="tab_archived">Đã lưu trữ</string>
     <string name="listing_expiring_soon">Sắp hết hạn</string>
     <string name="saved_listings">Niêm yết đã lưu</string>
@@ -1177,4 +1176,21 @@
     <string name="empty_no_archived_listings">Không có niêm yết nào được lưu trữ</string>
     <string name="action_show_all_listings">Xem tất cả niêm yết</string>
     <string name="action_clear_search_filters">Xóa tìm kiếm và bộ lọc</string>
+    <plurals name="n_listings_selected">
+        <item quantity="other">Đã chọn %d niêm yết</item>
+    </plurals>
+    <string name="cd_select_all">Chọn tất cả</string>
+    <string name="cd_clear_selection">Bỏ chọn tất cả</string>
+    <plurals name="bulk_delete_title">
+        <item quantity="other">Xóa %d niêm yết?</item>
+    </plurals>
+    <string name="msg_cannot_undo">Không thể hoàn tác.</string>
+    <plurals name="bulk_archive_title">
+        <item quantity="other">Lưu trữ %d niêm yết?</item>
+    </plurals>
+    <string name="bulk_archive_message">NGO sẽ không thấy các niêm yết này cho đến khi bạn khôi phục.</string>
+    <plurals name="bulk_restore_title">
+        <item quantity="other">Khôi phục %d niêm yết?</item>
+    </plurals>
+    <string name="bulk_restore_message">NGO sẽ thấy lại các niêm yết này.</string>
 </resources>

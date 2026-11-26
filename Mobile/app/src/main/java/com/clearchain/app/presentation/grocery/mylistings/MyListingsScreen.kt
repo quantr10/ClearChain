@@ -24,7 +24,6 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.SavedStateHandle
 import androidx.navigation.NavController
@@ -64,7 +63,8 @@ fun MyListingsScreen(
 ) {
     val state by viewModel.state.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
-    var showBulkDeleteConfirm by remember { mutableStateOf(false) }
+    // The bulk action waiting for its dialog, with the count it was asked for.
+    var pendingBulk by remember { mutableStateOf<PendingBulk?>(null) }
 
     LaunchedEffect(Unit) {
         viewModel.uiEvent.collect { event ->
@@ -95,18 +95,22 @@ fun MyListingsScreen(
         )
     }
 
-    val isBulkDeleting = state.bulkOperation == MyListingsBulkOperation.DELETE
-    DismissWhenFinished(isBulkDeleting) { showBulkDeleteConfirm = false }
-    if (showBulkDeleteConfirm) {
-        ConfirmDialog(
-            icon = Icons.Default.DeleteForever,
-            title = stringResource(R.string.bulk_delete),
-            message = stringResource(R.string.delete_account_confirm),
-            confirmLabel = stringResource(R.string.delete),
-            isDestructive = true,
-            confirmLoading = isBulkDeleting,
-            onConfirm = { viewModel.onEvent(MyListingsEvent.BulkDelete) },
-            onDismiss = { showBulkDeleteConfirm = false }
+    pendingBulk?.let { pending ->
+        val running = state.bulkOperation == pending.operation
+        DismissWhenFinished(running) { pendingBulk = null }
+        BulkConfirmDialog(
+            pending = pending,
+            running = running,
+            onConfirm = {
+                viewModel.onEvent(
+                    when (pending.operation) {
+                        MyListingsBulkOperation.DELETE -> MyListingsEvent.BulkDelete
+                        MyListingsBulkOperation.ARCHIVE -> MyListingsEvent.BulkArchive
+                        MyListingsBulkOperation.RESTORE -> MyListingsEvent.BulkRestore
+                    }
+                )
+            },
+            onDismiss = { pendingBulk = null }
         )
     }
 
@@ -125,71 +129,11 @@ fun MyListingsScreen(
                 enter = slideInVertically { it },
                 exit = slideOutVertically { it }
             ) {
-                Surface(
-                    color = Color.White,
-                    shadowElevation = 8.dp
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .navigationBarsPadding()
-                            .padding(horizontal = 16.dp, vertical = 12.dp),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        when (state.activeTab) {
-                            MyListingsTab.AVAILABLE -> {
-                                ClearChainOutlinedButton(
-                                    text = stringResource(R.string.action_archive),
-                                    onClick = { viewModel.onEvent(MyListingsEvent.BulkArchive) },
-                                    modifier = Modifier.weight(1f),
-                                    enabled = !state.isBulkOperating,
-                                    loading = state.bulkOperation == MyListingsBulkOperation.ARCHIVE,
-                                    icon = Icons.Default.Archive
-                                )
-                                ClearChainButton(
-                                    text = stringResource(R.string.delete),
-                                    onClick = { showBulkDeleteConfirm = true },
-                                    modifier = Modifier.weight(1f),
-                                    enabled = !state.isBulkOperating,
-                                    containerColor = MaterialTheme.colorScheme.error,
-                                    contentColor = MaterialTheme.colorScheme.onError,
-                                    icon = Icons.Default.Delete
-                                )
-                            }
-                            MyListingsTab.ARCHIVED -> {
-                                ClearChainOutlinedButton(
-                                    text = stringResource(R.string.action_restore),
-                                    onClick = { viewModel.onEvent(MyListingsEvent.BulkRestore) },
-                                    modifier = Modifier.weight(1f),
-                                    enabled = !state.isBulkOperating,
-                                    loading = state.bulkOperation == MyListingsBulkOperation.RESTORE,
-                                    icon = Icons.Default.Unarchive
-                                )
-                                ClearChainButton(
-                                    text = stringResource(R.string.delete),
-                                    onClick = { showBulkDeleteConfirm = true },
-                                    modifier = Modifier.weight(1f),
-                                    enabled = !state.isBulkOperating,
-                                    containerColor = MaterialTheme.colorScheme.error,
-                                    contentColor = MaterialTheme.colorScheme.onError,
-                                    icon = Icons.Default.Delete
-                                )
-                            }
-                            MyListingsTab.EXPIRED -> {
-                                ClearChainButton(
-                                    text = stringResource(R.string.delete),
-                                    onClick = { showBulkDeleteConfirm = true },
-                                    modifier = Modifier.weight(1f),
-                                    enabled = !state.isBulkOperating,
-                                    containerColor = MaterialTheme.colorScheme.error,
-                                    contentColor = MaterialTheme.colorScheme.onError,
-                                    icon = Icons.Default.Delete
-                                )
-                            }
-                            else -> Unit
-                        }
-                    }
-                }
+                BulkActionBar(
+                    tab = state.activeTab,
+                    enabled = !state.isBulkOperating,
+                    onAsk = { operation -> pendingBulk = PendingBulk(operation, state.selectedCount) }
+                )
             }
         },
         containerColor = MaterialTheme.colorScheme.background
@@ -281,7 +225,7 @@ fun MyListingsScreen(
                         onSortSelected = { viewModel.onEvent(MyListingsEvent.SortOptionChanged(it)) },
                         sortOptions = state.availableSortOptions,
                         countText = if (state.isSelectionMode) {
-                            "${state.selectedCount} ${if (state.selectedCount == 1) "listing" else "listings"} selected"
+                            pluralStringResource(R.plurals.n_listings_selected, state.selectedCount, state.selectedCount)
                         } else {
                             null
                         },
@@ -296,7 +240,10 @@ fun MyListingsScreen(
                                             viewModel.onEvent(MyListingsEvent.SelectAll)
                                         }
                                     },
-                                    enabled = !state.isBulkOperating
+                                    enabled = !state.isBulkOperating,
+                                    name = stringResource(
+                                        if (state.allSelected) R.string.cd_clear_selection else R.string.cd_select_all
+                                    )
                                 )
                             }
                         } else {
@@ -335,15 +282,14 @@ fun MyListingsScreen(
                             ListingRow(
                                 listing = listing,
                                 onOpen = { navController.navigate(Screen.ListingDetail.createRoute(listing.id)) },
-                                onSelect = if (state.activeTab in BulkTabs) {
+                                onSelect = bulkTabFor(listing.status)?.let { tab ->
                                     {
-                                        if (!state.isSelectionMode) {
-                                            viewModel.onEvent(MyListingsEvent.ToggleSelectionMode)
+                                        // Bulk actions work per chip, so a long-press on All moves to the row's chip.
+                                        if (state.activeTab != tab) {
+                                            viewModel.onEvent(MyListingsEvent.TabChanged(tab))
                                         }
                                         viewModel.onEvent(MyListingsEvent.ToggleItemSelection(listing.id))
                                     }
-                                } else {
-                                    null
                                 },
                                 onEdit = if (listing.status == ListingStatus.AVAILABLE) {
                                     { navController.navigate(Screen.EditListing.createRoute(listing.id)) }
@@ -360,6 +306,89 @@ fun MyListingsScreen(
                 }
             }
         }
+    }
+}
+
+// ── Selection ────────────────────────────────────────────────────────────────
+
+/** The chip on which a listing in [status] can be selected for a bulk action, or null when it can't be. */
+private fun bulkTabFor(status: ListingStatus): MyListingsTab? = when (status) {
+    ListingStatus.AVAILABLE -> MyListingsTab.AVAILABLE
+    ListingStatus.ARCHIVED -> MyListingsTab.ARCHIVED
+    ListingStatus.EXPIRED -> MyListingsTab.EXPIRED
+    ListingStatus.RESERVED, ListingStatus.COMPLETED -> null
+}
+
+/** A bulk action the user asked for, waiting for its dialog, and how many listings it was asked for. */
+private data class PendingBulk(val operation: MyListingsBulkOperation, val count: Int)
+
+/** The selected listings' actions on [tab]: archive or restore beside delete, or delete alone. */
+@Composable
+private fun BulkActionBar(tab: MyListingsTab, enabled: Boolean, onAsk: (MyListingsBulkOperation) -> Unit) {
+    BottomActionBar {
+        EqualOrStackedRow(modifier = Modifier.fillMaxWidth()) {
+            when (tab) {
+                MyListingsTab.AVAILABLE -> ClearChainOutlinedButton(
+                    text = stringResource(R.string.action_archive),
+                    onClick = { onAsk(MyListingsBulkOperation.ARCHIVE) },
+                    enabled = enabled,
+                    icon = Icons.Default.Archive,
+                    fillMaxWidth = true
+                )
+                MyListingsTab.ARCHIVED -> ClearChainOutlinedButton(
+                    text = stringResource(R.string.action_restore),
+                    onClick = { onAsk(MyListingsBulkOperation.RESTORE) },
+                    enabled = enabled,
+                    icon = Icons.Default.Unarchive,
+                    fillMaxWidth = true
+                )
+                else -> Unit
+            }
+            ClearChainButton(
+                text = stringResource(R.string.delete),
+                onClick = { onAsk(MyListingsBulkOperation.DELETE) },
+                enabled = enabled,
+                containerColor = MaterialTheme.colorScheme.error,
+                contentColor = MaterialTheme.colorScheme.onError,
+                icon = Icons.Default.Delete
+            )
+        }
+    }
+}
+
+/** Asks before a bulk action, naming how many listings it touches, and spins while it runs. */
+@Composable
+private fun BulkConfirmDialog(pending: PendingBulk, running: Boolean, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    val count = pending.count
+    when (pending.operation) {
+        MyListingsBulkOperation.DELETE -> ConfirmDialog(
+            icon = Icons.Default.DeleteForever,
+            title = pluralStringResource(R.plurals.bulk_delete_title, count, count),
+            message = stringResource(R.string.msg_cannot_undo),
+            confirmLabel = stringResource(R.string.delete),
+            isDestructive = true,
+            confirmLoading = running,
+            onConfirm = onConfirm,
+            onDismiss = onDismiss
+        )
+        MyListingsBulkOperation.ARCHIVE -> ConfirmDialog(
+            icon = Icons.Default.Archive,
+            title = pluralStringResource(R.plurals.bulk_archive_title, count, count),
+            message = stringResource(R.string.bulk_archive_message),
+            confirmLabel = stringResource(R.string.action_archive),
+            confirmLoading = running,
+            onConfirm = onConfirm,
+            onDismiss = onDismiss
+        )
+        MyListingsBulkOperation.RESTORE -> ConfirmDialog(
+            icon = Icons.Default.Unarchive,
+            title = pluralStringResource(R.plurals.bulk_restore_title, count, count),
+            message = stringResource(R.string.bulk_restore_message),
+            confirmLabel = stringResource(R.string.action_restore),
+            confirmLoading = running,
+            onConfirm = onConfirm,
+            onDismiss = onDismiss
+        )
     }
 }
 
