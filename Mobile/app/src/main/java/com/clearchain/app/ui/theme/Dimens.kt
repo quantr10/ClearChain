@@ -129,6 +129,9 @@ val OverlayAvatarSize = 38.dp
 /** Design system `thumbnail`: a product's picture in a list row. */
 val ThumbnailSize = 48.dp
 
+/** Design system `listing-thumbnail`: a listing's picture in My listings' rows and in the listing form's photo row. */
+val ListingThumbnailSize = 56.dp
+
 // ── Maps ─────────────────────────────────────────────────────────────────────
 
 /** Design system `map-pin`: a grocery's pin, and the location picker's. */

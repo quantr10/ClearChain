@@ -1202,4 +1202,7 @@
     <string name="preview_no_category">No category yet</string>
     <string name="preview_no_quantity">No quantity yet</string>
     <string name="preview_no_expiry">No expiry date yet</string>
+    <string name="listing_quantity_reserved">%1$d %2$s reserved</string>
+    <string name="cd_edit_named">Edit %1$s</string>
+    <string name="action_select">Select</string>
 </resources>

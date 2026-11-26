@@ -1160,4 +1160,7 @@
     <string name="preview_no_category">Chưa có danh mục</string>
     <string name="preview_no_quantity">Chưa có số lượng</string>
     <string name="preview_no_expiry">Chưa có ngày hết hạn</string>
+    <string name="listing_quantity_reserved">Đã đặt %1$d %2$s</string>
+    <string name="cd_edit_named">Sửa %1$s</string>
+    <string name="action_select">Chọn</string>
 </resources>
