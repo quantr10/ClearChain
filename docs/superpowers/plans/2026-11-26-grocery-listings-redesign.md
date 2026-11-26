@@ -6,13 +6,15 @@
 details, Create listing with its preview, Edit listing), and fix findings 10, 11, 18 and 21.
 
 **Architecture:**
-- **Shared pieces first** (Tasks 1–7): the grey category chip, the selection circle, a dropdown field, landing
-  messages, the listing card's preview mode, the compact listing row, and one form body for Create and Edit. A
-  component task also makes the swaps its call sites need, so the app keeps compiling, and updates the `CLAUDE.md`
+- **Each task is one shared component or one screen.** My listings is one screen in two tasks (the list, then
+  selection), and Create listing one screen in three (the form, the photo and AI, the preview). A task records in
+  `TODO.md` what its own work leaves open; there's no separate docs task.
+- **Shared components come first** (Tasks 1–7): the grey category chip, the selection circle, a dropdown field,
+  landing messages, the listing card's preview mode, the compact listing row, and one form body for Create and Edit.
+  A component task also makes the swaps its call sites need, so the app keeps compiling, and updates the `CLAUDE.md`
   paragraph that describes it.
-- **Screens follow** (Tasks 8–14), each in one or two tasks, including its route in `NavGraph` and its share of the
+- **Screens follow** (Tasks 8–14). A screen task also changes its route in `NavGraph` and makes its share of the
   agreed ViewModel exceptions.
-- **Docs last** (Task 15).
 
 **Tech Stack:** Kotlin, Jetpack Compose with Material 3, Navigation Compose, Hilt, Coil. `minSdk` 26.
 
@@ -25,8 +27,8 @@ the known differences.
 branch; earlier tasks may move them.
 
 **Not in this plan:**
-- **Tests, builds, lint, screenshots and reviews.** As in the three earlier plans: the repo has no automated tests,
-  and the spec's *Verification* section holds the checks the user runs afterwards.
+- **Tests, builds, lint, screenshots and reviews.** The repo has no automated tests, and the user asked for these
+  steps to be left out. The spec's *Verification* section lists the checks for later.
 - **The design-system artifact update.** It's published separately, with the user's OK.
 
 ## Global Constraints
@@ -273,8 +275,7 @@ There are no test steps, so each line below is written as a requirement inside t
 
 **Files:**
 - Create: `K/presentation/grocery/listingform/ListingForm.kt`
-- Modify: `K/presentation/components/DatePickerField.kt:78-85` (label weight)
-- Modify: both strings files, `CLAUDE.md` (*Form pieces*)
+- Modify: both strings files, `CLAUDE.md` (*Form pieces*), `TODO.md`
 
 **Interfaces:**
 - Consumes: Tasks 3; `ClearChainTextField`, `DatePickerField`, `TodayOrLaterDates`, `EqualOrStackedRow`,
@@ -356,9 +357,11 @@ There are no test steps, so each line below is written as a requirement inside t
   in form order into view.
 - [ ] **Step 7: `FixFieldsLine`.** An error icon and `pluralStringResource(text, count, count)` in `labelSmall`
   `error`, wrapping, as a polite live region.
-- [ ] **Step 8: `DatePickerField`.** Its own label uses `FontWeight.Medium`, like `ClearChainTextField`'s.
-- [ ] **Step 9: `CLAUDE.md`.** A **Listing form** item: Create and Edit share `ListingFormFields`; it checks its
+- [ ] **Step 8: `CLAUDE.md`.** A **Listing form** item: Create and Edit share `ListingFormFields`; it checks its
   fields with `listingFormProblems` and shows a ViewModel error only while its own check agrees.
+- [ ] **Step 9: `TODO.md`.** A new entry, with *Why deferred*: **Units are stored as English text** ("pieces",
+  "boxes", from `ListingUnits`) and shown as stored on every screen, including the Vietnamese ones. Fix: a
+  key-to-label mapping, like the dispute reasons, wherever a quantity is shown.
 - [ ] **Step 10: Commit.** Subject: `Add one form body for creating and editing a listing`.
 
 ---
@@ -372,7 +375,7 @@ There are no test steps, so each line below is written as a requirement inside t
 - Modify: `K/presentation/grocery/mylistings/MyListingsViewModel.kt` (the two `getMyListingsUseCase()` calls)
 - Modify: `K/presentation/grocery/mylistings/MyListingsState.kt:22`
 - Modify: `K/presentation/navigation/NavGraph.kt:220-223`
-- Modify: both strings files
+- Modify: both strings files, `TODO.md`
 
 **Interfaces:**
 - Consumes: Tasks 1, 6; `ListArea`, `ListScreenHeader`, `ListHeaderSearchRow`, `FilterChipsRow`,
@@ -432,7 +435,13 @@ There are no test steps, so each line below is written as a requirement inside t
 - [ ] **Step 10: Remove** `EditQuantityDialog`, the `showEditQty` state and the views and requests line. Expect to
   delete `action_edit_qty`, `label_edit_quantity`, `label_current_qty`, `label_new_quantity`, `error_invalid_number`,
   `error_must_be_positive`, `error_same_as_current`, `label_request_count_short`.
-- [ ] **Step 11: Commit.** Subject: `Group My listings by what needs attention`.
+- [ ] **Step 11: `TODO.md`.** Remove `MyListingsScreen` from *Snackbars hold up the next event on other screens*.
+  New entries, each with *Why deferred*:
+  - **My listings loads at most 100 listings** (`MY_LISTINGS_PAGE_SIZE`). Fix: page through `GetMyListings`.
+  - **Listing view and request counts.** `ViewCount` is never incremented, and `GetMyListings`' `RequestCount` counts
+    only `PickupRequests.ListingId`, which cart checkouts leave null. The app no longer shows them; the CSV export
+    still does. Fix or remove them end to end.
+- [ ] **Step 12: Commit.** Subject: `Group My listings by what needs attention`.
 
 ### Task 9: My listings, selection and bulk actions
 
@@ -502,7 +511,7 @@ There are no test steps, so each line below is written as a requirement inside t
 - Modify: `K/presentation/grocery/editlisting/EditListingScreen.kt` (rewritten)
 - Modify: `K/presentation/grocery/editlisting/EditListingViewModel.kt` (`loadListing`, `validate`, `init`)
 - Modify: `K/presentation/navigation/NavGraph.kt:210-218`
-- Modify: both strings files, `CLAUDE.md` (*System bars*)
+- Modify: both strings files, `CLAUDE.md` (*System bars*), `TODO.md`
 
 **Interfaces:**
 - Consumes: Tasks 4, 6 (token), 7; `ProductThumbnail`, `ScreenTitleRow`, `BottomActionBar`, `ConfirmDialog`.
@@ -535,7 +544,8 @@ There are no test steps, so each line below is written as a requirement inside t
   `LandingMessages.post(lastMessage)` **(Review Focus 5)**. Cancel goes.
 - [ ] **Step 8: `CLAUDE.md`.** *System bars*: Edit listing joins the `StatusBar` routes.
 - [ ] **Step 9: Remove** the old field cards. Expect to delete nothing yet (Create still uses the old keys).
-- [ ] **Step 10: Commit.** Subject: `Rebuild Edit listing on the shared form`.
+- [ ] **Step 10: `TODO.md`.** Remove `EditListingScreen` from *Snackbars hold up the next event on other screens*.
+- [ ] **Step 11: Commit.** Subject: `Rebuild Edit listing on the shared form`.
 
 ### Task 12: Create listing, the form
 
@@ -543,7 +553,7 @@ There are no test steps, so each line below is written as a requirement inside t
 - Modify: `K/presentation/grocery/createlisting/CreateListingScreen.kt` (rewritten, except the photo dialog)
 - Modify: `K/presentation/grocery/createlisting/CreateListingState.kt`, `CreateListingViewModel.kt`
 - Modify: `K/presentation/navigation/NavGraph.kt:205-208`
-- Modify: both strings files
+- Modify: both strings files, `TODO.md`
 
 **Interfaces:**
 - Consumes: Tasks 4, 6 (token), 7, 8 (`SHOW_NEW_LISTING_KEY`); `ScreenTitleRow`, `BottomActionBar`, `ConfirmDialog`,
@@ -584,7 +594,12 @@ There are no test steps, so each line below is written as a requirement inside t
   as usual.
 - [ ] **Step 8: Remove** the old field cards, the pickup-hours card and the FAB. Expect to delete `cd_edit`,
   `label_pickup_hours_from_profile`, `label_pickup_hours_not_set` (after Task 11 stopped using them).
-- [ ] **Step 9: Commit.** Subject: `Keep Create in reach and say what's missing`.
+- [ ] **Step 9: `TODO.md`.** Remove `CreateListingScreen` from *Snackbars hold up the next event on other screens*.
+  A new entry, with *Why deferred*: **Tab switches may stack up.** `navigateToTab`'s
+  `popUpTo(graph.startDestinationId)` names Splash, which has already left the back stack, so it may never pop or save
+  a tab. If so, leaving the Add tab and tapping it again opens an empty form with the half-filled one deeper in the
+  stack. Check on a device first.
+- [ ] **Step 10: Commit.** Subject: `Keep Create in reach and say what's missing`.
 
 ### Task 13: Create listing, the photo and AI
 
@@ -670,22 +685,3 @@ There are no test steps, so each line below is written as a requirement inside t
   set "create tried", then `scroll.showFirst(problems)` once the form is back. Otherwise `CreateListing`, spinning in
   the bar.
 - [ ] **Step 6: Commit.** Subject: `Preview a listing as NGOs will see it`.
-
-### Task 15: TODO.md
-
-**Files:**
-- Modify: `TODO.md`
-
-- [ ] **Step 1: The snackbar entry.** Remove `CreateListingScreen`, `EditListingScreen` and `MyListingsScreen` from its
-  Grocery list.
-- [ ] **Step 2: New entries**, each with *Why deferred*:
-  - **Units are stored as English text** ("pieces", "boxes") and shown as stored on every screen, including the
-    Vietnamese ones. Fix: a key-to-label mapping, like the dispute reasons, wherever a quantity is shown.
-  - **My listings loads at most 100 listings** (`MY_LISTINGS_PAGE_SIZE`). Fix: page through `GetMyListings`.
-  - **Listing view and request counts.** `ViewCount` is never incremented, and `GetMyListings`' `RequestCount` counts
-    only `PickupRequests.ListingId`, which cart checkouts leave null. The app no longer shows them; the CSV export
-    still does. Fix or remove them end to end.
-  - **Tab switches may stack up.** `navigateToTab`'s `popUpTo(graph.startDestinationId)` names Splash, which has
-    already left the back stack, so it may never pop or save a tab. If so, leaving the Add tab and tapping it again
-    opens an empty form with the half-filled one deeper in the stack. Check on a device first.
-- [ ] **Step 3: Commit.** Subject: `Note what the grocery listings work left open`.
