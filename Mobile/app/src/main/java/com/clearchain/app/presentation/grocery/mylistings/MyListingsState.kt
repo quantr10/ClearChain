@@ -23,7 +23,7 @@ data class MyListingsState(
         CommonSortOptions.NAME_DESC
     ),
 
-    val activeTab: MyListingsTab = MyListingsTab.AVAILABLE,
+    val activeTab: MyListingsTab = MyListingsTab.ALL,
     val selectedCategory: String? = null,
 
     // Advanced filter sheet

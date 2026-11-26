@@ -162,7 +162,7 @@ class MyListingsViewModel @Inject constructor(
     private fun loadListings() {
         viewModelScope.launch {
             _state.update { it.copy(isLoading = true, error = null) }
-            getMyListingsUseCase().fold(
+            getMyListingsUseCase(pageSize = MY_LISTINGS_PAGE_SIZE).fold(
                 onSuccess = { listings ->
                     _state.update { it.copy(allListings = listings, isLoading = false) }
                     applyFilters()
@@ -180,7 +180,7 @@ class MyListingsViewModel @Inject constructor(
     private fun refreshListings() {
         viewModelScope.launch {
             _state.update { it.copy(isRefreshing = true) }
-            getMyListingsUseCase().fold(
+            getMyListingsUseCase(pageSize = MY_LISTINGS_PAGE_SIZE).fold(
                 onSuccess = { listings ->
                     _state.update { it.copy(allListings = listings, isRefreshing = false) }
                     applyFilters()
@@ -303,6 +303,11 @@ class MyListingsViewModel @Inject constructor(
                 }
             )
         }
+    }
+
+    private companion object {
+        /** The most listings one load asks for: the server's largest page. */
+        const val MY_LISTINGS_PAGE_SIZE = 100
     }
 
     private fun MyListingsEvent.isLockedWhileBusy(): Boolean = when (this) {

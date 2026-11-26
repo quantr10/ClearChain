@@ -217,9 +217,9 @@ fun NavGraph(
             EditListingScreen(listingId = listingId, navController = navController)
         }
 
-        destination(Screen.MyListings.route, SystemBarInsets.Both) {
+        destination(Screen.MyListings.route, SystemBarInsets.Both) { entry ->
             LaunchedEffect(Unit) { onShowBottomBar(true, OrganizationType.GROCERY) }
-            MyListingsScreen(navController = navController)
+            MyListingsScreen(navController = navController, resultHandle = entry.savedStateHandle)
         }
 
         destination(Screen.PickupRequests.route, SystemBarInsets.Both) {

@@ -48,7 +48,6 @@
     <string name="error_reset_code_failed">Không gửi được mã đặt lại</string>
     <string name="error_reset_password_failed">Không đặt lại được mật khẩu</string>
     <string name="label_or">hoặc</string>
-    <string name="label_request_count_short">%1$d yêu cầu</string>
     <string name="remember_me">Ghi nhớ đăng nhập</string>
     <string name="password_strength_weak">Yếu</string>
     <string name="password_strength_medium">Trung bình</string>
@@ -242,7 +241,7 @@
     <string name="nav_browse">Duyệt</string>
     <string name="nav_requests">Yêu cầu</string>
     <string name="nav_profile">Hồ sơ</string>
-    <string name="nav_listings">Danh mục</string>
+    <string name="nav_listings">Niêm yết</string>
     <string name="nav_add">Thêm</string>
     <string name="nav_verify">Xác minh</string>
     <string name="nav_history">Lịch sử</string>
@@ -441,9 +440,6 @@
 
     <!-- Dialog and action strings -->
     <string name="action_restore">Khôi phục</string>
-    <string name="action_edit_qty">Sửa số lượng</string>
-    <string name="label_edit_quantity">Sửa số lượng</string>
-    <string name="label_new_quantity">Số lượng mới</string>
     <string name="action_take_photo">Chụp hoặc chọn ảnh</string>
     <string name="action_apply_ai">Áp dụng AI</string>
     <string name="action_enter_manually">Nhập thủ công</string>
@@ -967,10 +963,6 @@
     <string name="cd_edit_profile">Chỉnh sửa hồ sơ</string>
 
     <!-- Generic inline validation errors (used in composable dialogs) -->
-    <string name="error_invalid_number">Số không hợp lệ</string>
-    <string name="error_must_be_positive">Phải lớn hơn 0</string>
-    <string name="error_same_as_current">Giống với giá trị hiện tại</string>
-    <string name="label_current_qty">Hiện tại: %1$d %2$s</string>
 
     <!-- RequestPickup validation errors -->
     <string name="error_pickup_date_after_expiry">Ngày lấy hàng không thể sau ngày hết hạn (%1$s)</string>
@@ -1178,4 +1170,11 @@
     <plurals name="form_fix_fields_save">
         <item quantity="other">Sửa %d mục để lưu</item>
     </plurals>
+    <string name="action_view_requests">Xem yêu cầu</string>
+    <string name="empty_no_available_listings">Không có niêm yết nào đang có sẵn</string>
+    <string name="empty_no_reserved_listings">Hiện chưa có niêm yết nào được đặt</string>
+    <string name="empty_no_expired_listings">Không có niêm yết nào hết hạn</string>
+    <string name="empty_no_archived_listings">Không có niêm yết nào được lưu trữ</string>
+    <string name="action_show_all_listings">Xem tất cả niêm yết</string>
+    <string name="action_clear_search_filters">Xóa tìm kiếm và bộ lọc</string>
 </resources>

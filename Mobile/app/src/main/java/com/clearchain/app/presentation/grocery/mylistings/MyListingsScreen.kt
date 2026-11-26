@@ -1,10 +1,10 @@
 package com.clearchain.app.presentation.grocery.mylistings
 
 import androidx.activity.compose.BackHandler
+import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
-import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -15,37 +15,74 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.SavedStateHandle
 import androidx.navigation.NavController
 import com.clearchain.app.R
 import com.clearchain.app.domain.model.FoodCategory
+import com.clearchain.app.domain.model.Listing
 import com.clearchain.app.domain.model.ListingStatus
 import com.clearchain.app.presentation.components.*
 import com.clearchain.app.presentation.navigation.Screen
+import com.clearchain.app.presentation.navigation.navigateToTab
+import com.clearchain.app.ui.theme.DetailIconSize
+import com.clearchain.app.ui.theme.ExpiryColors
+import com.clearchain.app.ui.theme.IconGap
+import com.clearchain.app.ui.theme.ListGap
 import com.clearchain.app.ui.theme.ScreenPadding
+import com.clearchain.app.ui.theme.StatusColors
 import com.clearchain.app.util.UiEvent
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
+/**
+ * Set to true on My listings' back-stack entry after a listing is posted: the screen then shows every listing, with
+ * no search or filters, so the new one is in view.
+ */
+const val SHOW_NEW_LISTING_KEY = "show_new_listing"
+
+/** The chips on which listings can be selected for a bulk action. */
+private val BulkTabs = setOf(MyListingsTab.AVAILABLE, MyListingsTab.ARCHIVED, MyListingsTab.EXPIRED)
+
+/**
+ * The grocery's own listings, grouped by what needs attention: expiring soon first, then reserved, then the rest.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MyListingsScreen(
     navController: NavController,
+    resultHandle: SavedStateHandle,
     viewModel: MyListingsViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
     var showBulkDeleteConfirm by remember { mutableStateOf(false) }
 
-    LaunchedEffect(key1 = true) {
+    LaunchedEffect(Unit) {
         viewModel.uiEvent.collect { event ->
             when (event) {
-                is UiEvent.ShowSnackbar -> snackbarHostState.showSnackbar(event.message)
+                is UiEvent.ShowSnackbar -> launchSnackbar(snackbarHostState, event.message)
                 else -> Unit
+            }
+        }
+    }
+
+    // After a post: everything, unfiltered, so the new listing is in view.
+    LaunchedEffect(resultHandle) {
+        resultHandle.getStateFlow(SHOW_NEW_LISTING_KEY, false).collect { show ->
+            if (show) {
+                viewModel.onEvent(MyListingsEvent.TabChanged(MyListingsTab.ALL))
+                viewModel.onEvent(MyListingsEvent.ClearAdvancedFilters)
+                viewModel.onEvent(MyListingsEvent.SearchQueryChanged(""))
+                resultHandle[SHOW_NEW_LISTING_KEY] = false
             }
         }
     }
@@ -76,13 +113,15 @@ fun MyListingsScreen(
     BackHandler(state.isSelectionMode) { viewModel.onEvent(MyListingsEvent.ToggleSelectionMode) }
     BlockBackWhile(state.isBulkOperating)
 
-    FabScaffold(
-        snackbarHostState = snackbarHostState,
+    val openCreate = { navController.navigateToTab(Screen.CreateListing.route) }
+    val showAll = { viewModel.onEvent(MyListingsEvent.TabChanged(MyListingsTab.ALL)) }
+
+    Scaffold(
+        contentWindowInsets = KeyboardOrNavigationBar,
+        snackbarHost = { ClearChainSnackbarHost(snackbarHostState) },
         bottomBar = {
             AnimatedVisibility(
-                visible = state.isSelectionMode &&
-                    state.selectedCount > 0 &&
-                    state.activeTab in setOf(MyListingsTab.AVAILABLE, MyListingsTab.ARCHIVED, MyListingsTab.EXPIRED),
+                visible = state.isSelectionMode && state.selectedCount > 0 && state.activeTab in BulkTabs,
                 enter = slideInVertically { it },
                 exit = slideOutVertically { it }
             ) {
@@ -153,215 +192,170 @@ fun MyListingsScreen(
                 }
             }
         },
-        floatingActionButton = {
-            if (!state.isSelectionMode) {
-                SmallFloatingActionButton(
-                    onClick = { navController.navigate(Screen.CreateListing.route) },
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary
-                ) {
-                    Icon(Icons.Default.Add, stringResource(R.string.cd_create_listing))
-                }
-            }
-        },
         containerColor = MaterialTheme.colorScheme.background
     ) { padding ->
         val paneName = stringResource(R.string.nav_listings)
-        Box(modifier = Modifier.fillMaxSize().padding(padding).semantics { paneTitle = paneName }) {
-            Column(modifier = Modifier.fillMaxSize()) {
-                val listAreaState = when {
-                    state.isLoading && state.allListings.isEmpty() -> ListAreaState.Loading
-                    state.error != null && state.allListings.isEmpty() -> ListAreaState.Error(
-                        title = stringResource(R.string.error_generic),
-                        message = state.error,
-                        onRetry = { viewModel.onEvent(MyListingsEvent.LoadListings) }
-                    )
-                    state.filteredListings.isEmpty() -> ListAreaState.Empty(
-                        icon = if (state.allListings.isEmpty()) Icons.Default.PostAdd else Icons.Default.FilterAlt,
-                        title = if (state.allListings.isEmpty()) stringResource(R.string.empty_no_listings) else stringResource(R.string.empty_no_listings_filter),
-                        subtitle = if (state.allListings.isEmpty()) stringResource(R.string.empty_no_listings_subtitle) else stringResource(R.string.empty_try_filters)
-                    )
-                    else -> ListAreaState.Content
-                }
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .semantics { paneTitle = paneName }
+        ) {
+            val searchingOrFiltered = state.searchQuery.isNotBlank() || state.activeFilterCount > 0
+            val listAreaState = when {
+                state.isLoading && state.allListings.isEmpty() -> ListAreaState.Loading
+                state.error != null && state.allListings.isEmpty() -> ListAreaState.Error(
+                    title = stringResource(R.string.error_generic),
+                    message = state.error,
+                    onRetry = { viewModel.onEvent(MyListingsEvent.LoadListings) }
+                )
+                state.allListings.isEmpty() -> ListAreaState.Empty(
+                    icon = Icons.Default.PostAdd,
+                    title = stringResource(R.string.empty_no_listings),
+                    subtitle = stringResource(R.string.empty_no_listings_subtitle),
+                    actionLabel = stringResource(R.string.btn_create_listing),
+                    onAction = openCreate
+                )
+                state.filteredListings.isEmpty() && searchingOrFiltered -> ListAreaState.Empty(
+                    icon = Icons.Default.FilterAlt,
+                    title = stringResource(R.string.empty_no_listings_filter),
+                    subtitle = stringResource(R.string.empty_try_filters),
+                    actionLabel = stringResource(R.string.action_clear_search_filters),
+                    onAction = {
+                        viewModel.onEvent(MyListingsEvent.ClearAdvancedFilters)
+                        viewModel.onEvent(MyListingsEvent.SearchQueryChanged(""))
+                    }
+                )
+                state.filteredListings.isEmpty() -> emptyChipState(state.activeTab, openCreate, showAll)
+                else -> ListAreaState.Content
+            }
 
-                ListScreenHeader {
-                    ListHeaderSearchRow(
-                        query = state.searchQuery,
-                        onQueryChange = { viewModel.onEvent(MyListingsEvent.SearchQueryChanged(it)) },
-                        placeholder = stringResource(R.string.search_listings_placeholder)
+            ListScreenHeader {
+                ListHeaderSearchRow(
+                    query = state.searchQuery,
+                    onQueryChange = { viewModel.onEvent(MyListingsEvent.SearchQueryChanged(it)) },
+                    placeholder = stringResource(R.string.search_listings_placeholder)
+                ) {
+                    ClearChainActionIconButton(
+                        icon = Icons.Default.FileDownload,
+                        contentDescription = stringResource(R.string.export_csv),
+                        onClick = { viewModel.onEvent(MyListingsEvent.ExportCsv) }
+                    )
+                    val filterCount = state.activeFilterCount
+                    BadgedBox(
+                        badge = {
+                            if (filterCount > 0) {
+                                Badge(Modifier.clearAndSetSemantics {}) { Text(filterCount.toString()) }
+                            }
+                        }
                     ) {
                         ClearChainActionIconButton(
-                            icon = Icons.Default.FileDownload,
-                            contentDescription = stringResource(R.string.export_csv),
-                            onClick = { viewModel.onEvent(MyListingsEvent.ExportCsv) }
-                        )
-                        BadgedBox(
-                            badge = {
-                                if (state.activeFilterCount > 0) Badge { Text(state.activeFilterCount.toString()) }
-                            }
-                        ) {
-                            ClearChainActionIconButton(
-                                icon = Icons.Default.Tune,
-                                contentDescription = stringResource(R.string.advanced_filters),
-                                onClick = { viewModel.onEvent(MyListingsEvent.ShowFilterSheet) }
-                            )
-                        }
-                    }
-
-                    // Tab row: All | Available | Archived | Reserved | Expired
-                    FilterChipsRow(
-                        tabs = listOf(
-                            MyListingsTab.ALL to stringResource(R.string.filter_all),
-                            MyListingsTab.AVAILABLE to stringResource(R.string.tab_available),
-                            MyListingsTab.ARCHIVED to stringResource(R.string.tab_archived),
-                            MyListingsTab.RESERVED to stringResource(R.string.status_reserved),
-                            MyListingsTab.EXPIRED to stringResource(R.string.status_expired)
-                        ),
-                        selectedTab = state.activeTab,
-                        onTabSelected = { viewModel.onEvent(MyListingsEvent.TabChanged(it)) }
-                    )
-
-                    if (listAreaState is ListAreaState.Content) {
-                        ResultsCountAndSort(
-                            count = state.filteredListings.size,
-                            countLabel = R.plurals.n_listings,
-                            selectedSort = state.selectedSort,
-                            onSortSelected = { viewModel.onEvent(MyListingsEvent.SortOptionChanged(it)) },
-                            sortOptions = state.availableSortOptions,
-                            countText = if (state.isSelectionMode) {
-                                "${state.selectedCount} ${if (state.selectedCount == 1) "listing" else "listings"} selected"
+                            icon = Icons.Default.Tune,
+                            contentDescription = if (filterCount > 0) {
+                                pluralStringResource(R.plurals.cd_open_filters_active, filterCount, filterCount)
                             } else {
-                                null
+                                stringResource(R.string.cd_open_filters)
                             },
-                            leadingContent = if (state.isSelectionMode) {
-                                {
-                                    SelectionCircleButton(
-                                        checked = state.allSelected,
-                                        onCheckedChange = {
-                                            if (state.allSelected) {
-                                                viewModel.onEvent(MyListingsEvent.DeselectAll)
-                                            } else {
-                                                viewModel.onEvent(MyListingsEvent.SelectAll)
-                                            }
-                                        },
-                                        enabled = !state.isBulkOperating
-                                    )
-                                }
-                            } else {
-                                null
-                            }
+                            onClick = { viewModel.onEvent(MyListingsEvent.ShowFilterSheet) }
                         )
                     }
                 }
 
-                ListArea(
-                    state = listAreaState,
-                    isRefreshing = state.isRefreshing,
-                    onRefresh = { viewModel.onEvent(MyListingsEvent.RefreshListings) },
-                    modifier = Modifier.fillMaxWidth().weight(1f)
-                ) {
-                    LazyColumn(
-                        contentPadding = ScreenPadding,
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        items(state.filteredListings, key = { it.id }) { listing ->
-                            var showEditQty by remember { mutableStateOf(false) }
-                            val isSelected = listing.id in state.selectedIds
+                FilterChipsRow(
+                    tabs = listOf(
+                        MyListingsTab.ALL to stringResource(R.string.filter_all),
+                        MyListingsTab.AVAILABLE to stringResource(R.string.tab_available),
+                        MyListingsTab.ARCHIVED to stringResource(R.string.tab_archived),
+                        MyListingsTab.RESERVED to stringResource(R.string.status_reserved),
+                        MyListingsTab.EXPIRED to stringResource(R.string.status_expired)
+                    ),
+                    selectedTab = state.activeTab,
+                    onTabSelected = { viewModel.onEvent(MyListingsEvent.TabChanged(it)) }
+                )
 
-                            Box {
-                                ListingCard(
-                                    listing = listing,
-                                    modifier = Modifier.combinedClickable(
-                                        onClick = {
-                                            if (state.isSelectionMode) {
-                                                viewModel.onEvent(MyListingsEvent.ToggleItemSelection(listing.id))
-                                            } else {
-                                                navController.navigate(Screen.ListingDetail.createRoute(listing.id))
-                                            }
-                                        },
-                                        onLongClick = {
-                                            if (state.activeTab in setOf(MyListingsTab.AVAILABLE, MyListingsTab.ARCHIVED, MyListingsTab.EXPIRED)) {
-                                                if (!state.isSelectionMode) {
-                                                    viewModel.onEvent(MyListingsEvent.ToggleSelectionMode)
-                                                }
-                                                viewModel.onEvent(MyListingsEvent.ToggleItemSelection(listing.id))
-                                            }
+                if (listAreaState is ListAreaState.Content) {
+                    ResultsCountAndSort(
+                        count = state.filteredListings.size,
+                        countLabel = R.plurals.n_listings,
+                        selectedSort = state.selectedSort,
+                        onSortSelected = { viewModel.onEvent(MyListingsEvent.SortOptionChanged(it)) },
+                        sortOptions = state.availableSortOptions,
+                        countText = if (state.isSelectionMode) {
+                            "${state.selectedCount} ${if (state.selectedCount == 1) "listing" else "listings"} selected"
+                        } else {
+                            null
+                        },
+                        leadingContent = if (state.isSelectionMode) {
+                            {
+                                SelectionCircleButton(
+                                    checked = state.allSelected,
+                                    onCheckedChange = {
+                                        if (state.allSelected) {
+                                            viewModel.onEvent(MyListingsEvent.DeselectAll)
+                                        } else {
+                                            viewModel.onEvent(MyListingsEvent.SelectAll)
                                         }
-                                    ),
-                                    showGroceryInfo = false,
-                                    showPickupTime = false,
-                                    topRightAction = if (!state.isSelectionMode &&
-                                        listing.status in setOf(ListingStatus.AVAILABLE, ListingStatus.ARCHIVED)
-                                    ) {
-                                        {
-                                            IconButton(
-                                                onClick = { navController.navigate(Screen.EditListing.createRoute(listing.id)) },
-                                                modifier = Modifier.size(24.dp)
-                                            ) {
-                                                Icon(
-                                                    Icons.Default.Edit,
-                                                    contentDescription = stringResource(R.string.action_edit_qty),
-                                                    modifier = Modifier.size(18.dp),
-                                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
-                                                )
-                                            }
-                                        }
-                                    } else {
-                                        null
                                     },
-                                    secondaryActions = if (!state.isSelectionMode && (listing.viewCount > 0 || listing.requestCount > 0)) {
-                                        {
-                                            Row(
-                                                modifier = Modifier.weight(1f),
-                                                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                                verticalAlignment = Alignment.CenterVertically
-                                            ) {
-                                                if (listing.viewCount > 0) {
-                                                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-                                                        Icon(Icons.Default.Visibility, null, Modifier.size(12.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                                                        Text("${listing.viewCount}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                                    }
-                                                }
-                                                if (listing.requestCount > 0) {
-                                                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-                                                        Icon(Icons.Default.Inventory, null, Modifier.size(12.dp), tint = MaterialTheme.colorScheme.primary)
-                                                        Text(stringResource(R.string.label_request_count_short, listing.requestCount), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    } else {
-                                        null
-                                    }
-                                )
-
-                                // Selection circle overlay (top-left)
-                                if (state.isSelectionMode) {
-                                    SelectionCircleButton(
-                                        checked = isSelected,
-                                        onCheckedChange = { viewModel.onEvent(MyListingsEvent.ToggleItemSelection(listing.id)) },
-                                        modifier = Modifier
-                                            .align(Alignment.TopStart)
-                                            .padding(8.dp),
-                                        enabled = !state.isBulkOperating
-                                    )
-                                }
-                            }
-
-                            if (showEditQty) {
-                                EditQuantityDialog(
-                                    currentQuantity = listing.quantity,
-                                    unit = listing.unit,
-                                    onDismiss = { showEditQty = false },
-                                    onConfirm = { newQty ->
-                                        showEditQty = false
-                                        viewModel.onEvent(MyListingsEvent.UpdateListingQuantity(listing.id, newQty))
-                                    }
+                                    enabled = !state.isBulkOperating
                                 )
                             }
+                        } else {
+                            null
                         }
+                    )
+                }
+            }
 
-                        item { Spacer(Modifier.height(16.dp)) }
+            ListArea(
+                state = listAreaState,
+                isRefreshing = state.isRefreshing,
+                onRefresh = { viewModel.onEvent(MyListingsEvent.RefreshListings) },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+            ) {
+                val sections = remember(state.filteredListings) { groupBySection(state.filteredListings) }
+                LazyColumn(
+                    contentPadding = ScreenPadding,
+                    verticalArrangement = Arrangement.spacedBy(ListGap)
+                ) {
+                    sections.forEach { (section, listings) ->
+                        item(key = "section_${section.name}") {
+                            SectionHeading(
+                                section = section,
+                                count = listings.size,
+                                onViewRequests = if (section == ListingSection.RESERVED) {
+                                    { navController.navigateToTab(Screen.PickupRequests.route) }
+                                } else {
+                                    null
+                                }
+                            )
+                        }
+                        items(listings, key = { it.id }) { listing ->
+                            ListingRow(
+                                listing = listing,
+                                onOpen = { navController.navigate(Screen.ListingDetail.createRoute(listing.id)) },
+                                onSelect = if (state.activeTab in BulkTabs) {
+                                    {
+                                        if (!state.isSelectionMode) {
+                                            viewModel.onEvent(MyListingsEvent.ToggleSelectionMode)
+                                        }
+                                        viewModel.onEvent(MyListingsEvent.ToggleItemSelection(listing.id))
+                                    }
+                                } else {
+                                    null
+                                },
+                                onEdit = if (listing.status == ListingStatus.AVAILABLE) {
+                                    { navController.navigate(Screen.EditListing.createRoute(listing.id)) }
+                                } else {
+                                    null
+                                },
+                                selected = if (state.isSelectionMode) listing.id in state.selectedIds else null,
+                                onToggleSelected = {
+                                    viewModel.onEvent(MyListingsEvent.ToggleItemSelection(listing.id))
+                                }
+                            )
+                        }
                     }
                 }
             }
@@ -369,7 +363,119 @@ fun MyListingsScreen(
     }
 }
 
-// ── Advanced filter sheet ────────────────────────────────────────────────────
+// ── Sections ─────────────────────────────────────────────────────────────────
+
+/** My listings' groups, in the order they're shown, each with its heading's label and icon. */
+private enum class ListingSection(@StringRes val label: Int, val icon: ImageVector, val tint: Color) {
+    EXPIRING_SOON(R.string.listing_expiring_soon, Icons.Default.Schedule, ExpiryColors.Soon),
+    RESERVED(R.string.status_reserved, Icons.Default.Lock, StatusColors.Reserved),
+    AVAILABLE(R.string.status_available, Icons.Default.CheckCircle, StatusColors.Available),
+    EXPIRED(R.string.status_expired, Icons.Default.Warning, StatusColors.Expired),
+    ARCHIVED(R.string.status_archived, Icons.Default.Archive, StatusColors.Expired),
+    COMPLETED(R.string.status_completed, Icons.Default.Done, StatusColors.Completed)
+}
+
+/** Days within which an available listing counts as expiring soon, as the photo strip and expiry colour do. */
+private const val EXPIRING_SOON_DAYS = 3L
+
+/**
+ * An available listing within three days of its date, or already past it (the nightly job hasn't caught it yet), is
+ * expiring soon. An unreadable date isn't.
+ */
+private fun Listing.section(): ListingSection = when (status) {
+    ListingStatus.AVAILABLE ->
+        if (daysUntil(expiryDate) <= EXPIRING_SOON_DAYS) ListingSection.EXPIRING_SOON else ListingSection.AVAILABLE
+    ListingStatus.RESERVED -> ListingSection.RESERVED
+    ListingStatus.EXPIRED -> ListingSection.EXPIRED
+    ListingStatus.ARCHIVED -> ListingSection.ARCHIVED
+    ListingStatus.COMPLETED -> ListingSection.COMPLETED
+}
+
+/** [listings] grouped by section, sections in order, each keeping the listings' order. */
+private fun groupBySection(listings: List<Listing>): List<Pair<ListingSection, List<Listing>>> {
+    val grouped = listings.groupBy { it.section() }
+    return ListingSection.entries.mapNotNull { section -> grouped[section]?.let { section to it } }
+}
+
+/** A section's heading: its icon, name and count, read as one heading; Reserved's leads on to Requests. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun SectionHeading(section: ListingSection, count: Int, onViewRequests: (() -> Unit)?) {
+    val label = stringResource(section.label)
+    val name = "$label, ${pluralStringResource(R.plurals.n_listings, count, count)}"
+    FlowRow(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        itemVerticalAlignment = Alignment.CenterVertically
+    ) {
+        Row(
+            modifier = Modifier.clearAndSetSemantics {
+                heading()
+                contentDescription = name
+            },
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(IconGap)
+        ) {
+            Icon(section.icon, contentDescription = null, modifier = Modifier.size(DetailIconSize), tint = section.tint)
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            Text(
+                text = count.toString(),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        if (onViewRequests != null) {
+            TextButton(onClick = onViewRequests) {
+                Text(
+                    text = stringResource(R.string.action_view_requests),
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
+        }
+    }
+}
+
+/** What an empty chip says, with nothing searched or filtered, and its one way out. */
+@Composable
+private fun emptyChipState(tab: MyListingsTab, onCreate: () -> Unit, onShowAll: () -> Unit): ListAreaState.Empty {
+    val createLabel = stringResource(R.string.btn_create_listing)
+    val showAllLabel = stringResource(R.string.action_show_all_listings)
+    return when (tab) {
+        MyListingsTab.ALL, MyListingsTab.AVAILABLE -> ListAreaState.Empty(
+            icon = Icons.Default.Inventory2,
+            title = stringResource(R.string.empty_no_available_listings),
+            actionLabel = createLabel,
+            onAction = onCreate
+        )
+        MyListingsTab.RESERVED -> ListAreaState.Empty(
+            icon = Icons.Default.Lock,
+            title = stringResource(R.string.empty_no_reserved_listings),
+            actionLabel = showAllLabel,
+            onAction = onShowAll
+        )
+        MyListingsTab.EXPIRED -> ListAreaState.Empty(
+            icon = Icons.Default.EventBusy,
+            title = stringResource(R.string.empty_no_expired_listings),
+            actionLabel = showAllLabel,
+            onAction = onShowAll
+        )
+        MyListingsTab.ARCHIVED -> ListAreaState.Empty(
+            icon = Icons.Default.Archive,
+            title = stringResource(R.string.empty_no_archived_listings),
+            actionLabel = showAllLabel,
+            onAction = onShowAll
+        )
+    }
+}
+
+// ── Filter sheet ─────────────────────────────────────────────────────────────
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -381,10 +487,11 @@ private fun MyListingsFilterSheet(
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
         FilterSheetContent {
-            Row(
+            FlowRow(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+                verticalArrangement = Arrangement.spacedBy(ListGap),
+                itemVerticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
                     stringResource(R.string.advanced_filters),
@@ -400,17 +507,28 @@ private fun MyListingsFilterSheet(
             }
 
             FilterSection(title = stringResource(R.string.filter_category)) {
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(ListGap),
+                    verticalArrangement = Arrangement.spacedBy(ListGap)
+                ) {
                     FilterChip(
                         selected = state.selectedCategory == null,
                         onClick = { onEvent(MyListingsEvent.CategoryFilterChanged(null)) },
                         label = { Text(stringResource(R.string.filter_all), style = MaterialTheme.typography.labelSmall) }
                     )
-                    FoodCategory.entries.forEach { cat ->
+                    FoodCategory.entries.forEach { category ->
                         FilterChip(
-                            selected = state.selectedCategory == cat.name,
-                            onClick = { onEvent(MyListingsEvent.CategoryFilterChanged(if (state.selectedCategory == cat.name) null else cat.name)) },
-                            label = { Text(stringResource(cat.labelResId), style = MaterialTheme.typography.labelSmall) }
+                            selected = state.selectedCategory == category.name,
+                            onClick = {
+                                onEvent(
+                                    MyListingsEvent.CategoryFilterChanged(
+                                        if (state.selectedCategory == category.name) null else category.name
+                                    )
+                                )
+                            },
+                            label = {
+                                Text(stringResource(category.labelResId), style = MaterialTheme.typography.labelSmall)
+                            }
                         )
                     }
                 }
@@ -421,57 +539,12 @@ private fun MyListingsFilterSheet(
                 onExpiresByChanged = { onEvent(MyListingsEvent.FilterExpiresByChanged(it)) }
             )
 
+            val shownCount = state.filteredListings.size
             ClearChainButton(
-                text = stringResource(R.string.action_apply_filters),
+                text = pluralStringResource(R.plurals.filters_show_listings, shownCount, shownCount),
                 onClick = onDismiss,
                 modifier = Modifier.fillMaxWidth()
             )
         }
-    }
-}
-
-@Composable
-private fun EditQuantityDialog(
-    currentQuantity: Int,
-    unit: String,
-    onDismiss: () -> Unit,
-    onConfirm: (Int) -> Unit
-) {
-    var quantity by remember { mutableStateOf(currentQuantity.toString()) }
-    var error by remember { mutableStateOf<String?>(null) }
-    val errorInvalidNumber = stringResource(R.string.error_invalid_number)
-    val errorMustBePositive = stringResource(R.string.error_must_be_positive)
-    val errorSameAsCurrent = stringResource(R.string.error_same_as_current)
-
-    ConfirmDialog(
-        onDismiss = onDismiss,
-        icon = Icons.Default.Edit,
-        title = stringResource(R.string.label_edit_quantity),
-        message = stringResource(R.string.label_current_qty, currentQuantity, unit),
-        confirmLabel = stringResource(R.string.action_update),
-        dismissLabel = stringResource(R.string.cancel),
-        onConfirm = {
-            val newQty = quantity.toIntOrNull()
-            when {
-                newQty == null -> error = errorInvalidNumber
-                newQty <= 0 -> error = errorMustBePositive
-                newQty == currentQuantity -> error = errorSameAsCurrent
-                else -> onConfirm(newQty)
-            }
-        }
-    ) {
-        ClearChainTextField(
-            value = quantity,
-            onValueChange = {
-                quantity = it
-                error = null
-            },
-            label = stringResource(R.string.label_new_quantity),
-            trailingIcon = { Text(unit, style = MaterialTheme.typography.labelSmall) },
-            keyboardType = KeyboardType.Number,
-            isError = error != null,
-            errorMessage = error,
-            modifier = Modifier.fillMaxWidth()
-        )
     }
 }

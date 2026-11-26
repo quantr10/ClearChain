@@ -209,7 +209,7 @@ instead. These collectors still wait:
 - **Sign-in and first run:** `ForgotPasswordScreen`, `LoginScreen`, `RegisterScreen`,
   `EmailVerificationScreen`, `OnboardingScreen`, `PendingReviewScreen`
 - **Grocery:** `GroceryDashboardScreen`, `CreateListingScreen`, `EditListingScreen`,
-  `ManageRequestsScreen`, `MyListingsScreen`
+  `ManageRequestsScreen`
 - **NGO:** `NgoDashboardScreen`, `InventoryScreen`, `InventoryDetailScreen`, `MyRequestsScreen`
 - **Shared:** `AnalyticsScreen`, `NotificationInboxScreen`, `AccountDetailScreen`, `ProfileScreen`,
   `PublicProfileScreen`, `RequestDetailScreen`
@@ -217,6 +217,27 @@ instead. These collectors still wait:
   navigates away after its snackbar then shows it only briefly, so check those: login, register,
   create and edit listing, password reset.
 - **Why deferred:** outside the browse and cart screens this was found on.
+
+### My listings loads at most 100 listings
+
+[`MyListingsViewModel`](Mobile/app/src/main/java/com/clearchain/app/presentation/grocery/mylistings/MyListingsViewModel.kt)
+asks for one page of `MY_LISTINGS_PAGE_SIZE` (100), the server's largest. A grocery with more sees only
+the newest 100, and its counts, chips and filters cover only those.
+
+- **Fix:** page through `GET /listings/grocery/my` until `total` is reached, or move the chips, search
+  and filters to the server.
+- **Why deferred:** a data-layer change; 100 covers every grocery today.
+
+### Listing view and request counts are wrong
+
+`ViewCount` is never incremented anywhere, and
+[`GetMyListings`](Backend/ClearChain.API/Controllers/ListingsController.cs#L204) counts requests through
+`PickupRequests.ListingId`, which cart checkouts leave null. So both are almost always 0. My listings no
+longer shows them; the CSV export still does.
+
+- **Fix:** count views and cart requests (through `PickupRequestItems.OriginalListingId`), or remove both
+  fields end to end: the backend DTO, `ListingDto.kt`, the domain model and the export.
+- **Why deferred:** backend work, and a decision on whether views are wanted at all.
 
 ### Units are shown as stored, in English
 
