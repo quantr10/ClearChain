@@ -437,9 +437,6 @@
 
     <!-- Dialog and action strings -->
     <string name="action_restore">Khôi phục</string>
-    <string name="action_take_photo">Chụp hoặc chọn ảnh</string>
-    <string name="action_apply_ai">Áp dụng AI</string>
-    <string name="action_enter_manually">Nhập thủ công</string>
     <string name="verification_checklist_title">Danh sách xác minh</string>
     <string name="verification_confirm_items">Vui lòng xác nhận tất cả trước khi duyệt:</string>
     <string name="verification_approve_org">Duyệt tổ chức</string>
@@ -534,7 +531,6 @@
     <string name="msg_dispute_report">Hãy cho chúng tôi biết đã xảy ra vấn đề gì với lần nhận hàng này. Quản trị viên sẽ xem xét báo cáo của bạn.</string>
     <string name="hint_dispute_report">Có vấn đề với lần nhận hàng này?</string>
     <string name="advanced_filters">Bộ lọc</string>
-    <string name="label_ai_food_analysis">Phân tích thực phẩm AI</string>
     <string name="label_analyzing_food">Đang phân tích thực phẩm…</string>
 
     <!-- Role labels -->
@@ -673,10 +669,6 @@
     <string name="cd_saved_only">Đã lưu</string>
     <string name="greeting_hi">Xin chào, %1$s</string>
     <string name="cd_preview">Xem trước niêm yết</string>
-    <string name="label_ai_analyze_hint">AI sẽ phân tích và tự động điền thông tin</string>
-    <string name="label_stat_confidence">Độ tin cậy</string>
-    <string name="label_stat_quality">Chất lượng</string>
-    <string name="label_stat_freshness">Độ tươi</string>
     <string name="hint_quantity_number">Ví dụ: 10</string>
     <string name="cd_share">Chia sẻ niêm yết</string>
     <string name="error_failed_load_request">Không thể tải yêu cầu</string>
@@ -737,9 +729,6 @@
     <string name="snack_quantity_updated">Đã cập nhật số lượng</string>
     <string name="snack_image_upload_failed">Tải ảnh thất bại: %1$s</string>
     <string name="snack_listing_created">Đã đăng niêm yết</string>
-    <string name="snack_analysis_failed">Phân tích thất bại: %1$s</string>
-    <string name="snack_ai_applied">Đã áp dụng gợi ý AI! Vui lòng xem lại.</string>
-    <string name="snack_ai_detected">AI phát hiện: %1$s (%2$d%% độ tin cậy)</string>
     <string name="snack_profile_updated">Cập nhật hồ sơ thành công</string>
     <string name="snack_profile_updated_verify_email">Đã cập nhật hồ sơ. Kiểm tra email mới để lấy mã xác minh — bạn sẽ cần mã này để đăng nhập lại.</string>
     <string name="snack_password_changed">Đổi mật khẩu thành công</string>
@@ -1203,4 +1192,18 @@
     <string name="error_category_required">Hãy chọn danh mục</string>
     <string name="dialog_discard_listing_title">Bỏ niêm yết này?</string>
     <string name="dialog_discard_listing_message">Những gì bạn đã nhập sẽ không được lưu.</string>
+    <string name="label_photo_ai_hint">AI điền sẵn để bạn soát lại</string>
+    <plurals name="ai_filled_fields">
+        <item quantity="other">AI đã điền %d mục. Hãy soát lại.</item>
+    </plurals>
+    <string name="ai_scores">Độ tin cậy %1$d%% · Chất lượng %2$s · Độ tươi %3$d/100</string>
+    <string name="action_change_photo">Đổi ảnh</string>
+    <string name="action_remove_photo">Xóa ảnh</string>
+    <string name="action_undo">Hoàn tác</string>
+    <string name="ai_conflict_title">AI có thông tin cho \"%1$s\"</string>
+    <string name="ai_conflict_message">Bạn đã nhập một phần. Thay bằng thông tin của AI?</string>
+    <string name="action_keep_mine">Giữ của tôi</string>
+    <string name="action_use_ai_details">Dùng thông tin AI</string>
+    <string name="ai_failed_title">Không phân tích được ảnh này</string>
+    <string name="ai_failed_message">Ảnh vẫn được đăng kèm niêm yết. Hãy tự điền thông tin hoặc thử lại.</string>
 </resources>

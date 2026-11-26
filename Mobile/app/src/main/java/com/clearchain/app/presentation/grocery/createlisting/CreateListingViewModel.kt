@@ -275,11 +275,6 @@ class CreateListingViewModel @Inject constructor(
                             analysisResult = analysisData
                         )
                     }
-                    _uiEvent.send(
-                        UiEvent.ShowSnackbar(
-                            context.getString(R.string.snack_ai_detected, analysisData.title, (analysisData.confidence * 100).toInt())
-                        )
-                    )
                 },
                 onFailure = { error ->
                     _state.update {
@@ -288,7 +283,6 @@ class CreateListingViewModel @Inject constructor(
                             analysisError = error.message ?: context.getString(R.string.error_analysis_failed)
                         )
                     }
-                    _uiEvent.send(UiEvent.ShowSnackbar(context.getString(R.string.snack_analysis_failed, error.message ?: "")))
                 }
             )
         }
@@ -305,10 +299,6 @@ class CreateListingViewModel @Inject constructor(
                 category = analysis.category.uppercase(),
                 expiryDate = analysis.expiryDate.take(10)
             )
-        }
-
-        viewModelScope.launch {
-            _uiEvent.send(UiEvent.ShowSnackbar(context.getString(R.string.snack_ai_applied)))
         }
     }
 
