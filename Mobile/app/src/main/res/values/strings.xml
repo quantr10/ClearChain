@@ -208,18 +208,8 @@
     <string name="msg_choose_location">Set the area where you want to find listings.</string>
     <string name="label_select_time">Select time</string>
     <string name="proof_photo">Proof Photo</string>
-    <string name="waiting_for_confirm">Waiting for %1$s to confirm</string>
-    <string name="note_waiting_grocery_prepare">Waiting for %1$s to prepare your request</string>
-    <string name="confirm_pickup_photo">Confirm Pickup with Photo</string>
-    <string name="dialog_approve_title">Approve Request?</string>
-    <plurals name="dialog_approve_message">
-        <item quantity="one">Approve pickup from %1$s for %2$d item?</item>
-        <item quantity="other">Approve pickup from %1$s for %2$d items?</item>
-    </plurals>
     <string name="dialog_reject_title">Reject Request?</string>
     <string name="dialog_reject_message">Reject request from %1$s? Quantity will be restored.</string>
-    <string name="dialog_ready_title">Mark Ready?</string>
-    <string name="dialog_ready_message">Mark as ready? %1$s will be notified.</string>
     <string name="dialog_cancel_title">Cancel Request?</string>
     <string name="dialog_cancel_message">Are you sure you want to cancel this pickup request?</string>
 
@@ -571,8 +561,8 @@
     <string name="msg_logout_confirm">Are you sure you want to log out?</string>
 
     <!-- Request Detail -->
-    <string name="action_mark_ready">Mark as Ready</string>
-    <string name="action_confirm_pickup_photo">Confirm Pickup with Photo</string>
+    <string name="action_mark_ready">Mark as ready</string>
+    <string name="action_confirm_pickup_photo">Confirm pickup with photo</string>
     <string name="action_file_dispute">File a Dispute</string>
     <string name="msg_dispute_report">Tell us what went wrong with this pickup. An admin will review your report.</string>
     <string name="hint_dispute_report">Something wrong with this pickup?</string>
@@ -767,6 +757,7 @@
     <string name="request_section_ready_to_pick_up">Ready to pick up</string>
     <string name="request_section_waiting_for_grocery">Waiting for the grocery</string>
     <string name="request_section_finished">Finished</string>
+    <string name="cd_open_request_details">Open request details</string>
     <string name="label_submitted_on_at">Submitted on %1$s at %2$s</string>
     <string name="checklist_item_1">Quantity matches the requested amount</string>
     <string name="checklist_item_2">Items are correctly packaged / sealed</string>

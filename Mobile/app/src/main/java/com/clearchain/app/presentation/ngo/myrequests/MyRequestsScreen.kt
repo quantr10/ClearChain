@@ -4,11 +4,9 @@ import android.content.Intent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -24,7 +22,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.clearchain.app.R
 import com.clearchain.app.domain.model.FoodCategory
-import com.clearchain.app.domain.model.PickupRequest
+import com.clearchain.app.domain.model.OrganizationType
 import com.clearchain.app.presentation.components.*
 import com.clearchain.app.ui.theme.ScreenPadding
 import com.clearchain.app.util.UiEvent
@@ -185,11 +183,12 @@ fun MyRequestsScreen(
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         items(state.filteredRequests, key = { it.id }) { request ->
-                            RequestCardWithExtras(
+                            RequestCard(
                                 request = request,
-                                onCardClick = { onNavigateToRequestDetail(request.id) },
-                                onCancel = { viewModel.onEvent(MyRequestsEvent.CancelRequest(it)) },
-                                onConfirmPickup = { showChecklistForId = it },
+                                viewer = OrganizationType.NGO,
+                                onOpen = { onNavigateToRequestDetail(request.id) },
+                                onCancel = { viewModel.onEvent(MyRequestsEvent.CancelRequest(request.id)) },
+                                onConfirmPickup = { showChecklistForId = request.id },
                                 pendingAction = state.pendingActions[request.id]
                             )
                         }
@@ -302,30 +301,5 @@ private fun MyRequestsFilterSheet(
                 modifier = Modifier.fillMaxWidth()
             )
         }
-    }
-}
-
-// ── Request card on its own surface ──────────────────────────────────────────
-
-@Composable
-private fun RequestCardWithExtras(
-    request: PickupRequest,
-    onCardClick: () -> Unit,
-    onCancel: (String) -> Unit,
-    onConfirmPickup: (String) -> Unit,
-    pendingAction: RequestAction?
-) {
-    Card(
-        shape = RoundedCornerShape(16.dp),
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        RequestCard(
-            request = request,
-            modifier = Modifier.clickable { onCardClick() },
-            viewMode = RequestViewMode.NGO,
-            onCancel = onCancel,
-            onConfirmPickup = onConfirmPickup,
-            pendingAction = pendingAction
-        )
     }
 }

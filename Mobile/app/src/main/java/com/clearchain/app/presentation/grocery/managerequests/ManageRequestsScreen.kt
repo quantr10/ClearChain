@@ -1,7 +1,6 @@
 package com.clearchain.app.presentation.grocery.managerequests
 
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -19,6 +18,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.clearchain.app.R
 import com.clearchain.app.domain.model.FoodCategory
+import com.clearchain.app.domain.model.OrganizationType
 import com.clearchain.app.presentation.components.*
 import com.clearchain.app.ui.theme.ScreenPadding
 import com.clearchain.app.util.UiEvent
@@ -132,17 +132,15 @@ fun ManageRequestsScreen(
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         items(state.filteredRequests, key = { it.id }) { request ->
-                            Box {
-                                RequestCard(
-                                    request = request,
-                                    modifier = Modifier.clickable { onNavigateToRequestDetail(request.id) },
-                                    viewMode = RequestViewMode.GROCERY,
-                                    onApprove = { viewModel.onEvent(ManageRequestsEvent.ApproveRequest(it)) },
-                                    onReject = { viewModel.onEvent(ManageRequestsEvent.RejectRequest(it)) },
-                                    onMarkReady = { viewModel.onEvent(ManageRequestsEvent.MarkReady(it)) },
-                                    pendingAction = state.pendingActions[request.id]
-                                )
-                            }
+                            RequestCard(
+                                request = request,
+                                viewer = OrganizationType.GROCERY,
+                                onOpen = { onNavigateToRequestDetail(request.id) },
+                                onApprove = { viewModel.onEvent(ManageRequestsEvent.ApproveRequest(request.id)) },
+                                onReject = { viewModel.onEvent(ManageRequestsEvent.RejectRequest(request.id)) },
+                                onMarkReady = { viewModel.onEvent(ManageRequestsEvent.MarkReady(request.id)) },
+                                pendingAction = state.pendingActions[request.id]
+                            )
                         }
 
                         item { Spacer(Modifier.height(16.dp)) }

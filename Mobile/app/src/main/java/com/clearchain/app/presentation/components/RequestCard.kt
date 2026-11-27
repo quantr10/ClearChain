@@ -1,227 +1,280 @@
 package com.clearchain.app.presentation.components
 
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.HelpOutline
+import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.automirrored.filled.StickyNote2
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import com.clearchain.app.R
+import com.clearchain.app.domain.model.OrganizationType
 import com.clearchain.app.domain.model.PickupRequest
 import com.clearchain.app.domain.model.PickupRequestStatus
-import com.clearchain.app.ui.theme.ButtonShape
+import com.clearchain.app.ui.theme.BadgeIconSize
+import com.clearchain.app.ui.theme.BorderWidth
+import com.clearchain.app.ui.theme.CardAvatarSize
 import com.clearchain.app.ui.theme.CardPadding
+import com.clearchain.app.ui.theme.DetailIconSize
 import com.clearchain.app.ui.theme.ExpiryColors
 import com.clearchain.app.ui.theme.IconGap
+import com.clearchain.app.ui.theme.ItemThumbnailSize
+import com.clearchain.app.ui.theme.ListGap
+import com.clearchain.app.ui.theme.ThumbnailShape
 import com.clearchain.app.util.DateTimeUtils
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
 import java.util.concurrent.TimeUnit
 
-enum class RequestViewMode { GROCERY, NGO, ADMIN }
-
 /** A status-changing call on one pickup request that is waiting on the backend. */
 enum class RequestAction { APPROVE, REJECT, MARK_READY, CANCEL, CONFIRM_PICKUP }
 
+/** The destructive actions a card asks about before calling them. */
+private enum class CardQuestion { REJECT, CANCEL }
+
+/** Days within which a request's expiry date turns orange. */
+private const val EXPIRY_SOON_DAYS = 3L
+
+/**
+ * One pickup request in a list, for the grocery or the NGO that made it:
+ * - who it's with, and its status
+ * - what food it holds, named on one line under the thumbnails
+ * - while it's active, the pickup time, the expiry date and the handling notes; once it's finished, just the one
+ *   date its details show
+ * - the waiting line while it's the other side's turn, and the actions this [viewer] can take now
+ *
+ * Reject and Cancel request ask first. While [pendingAction] runs, every button is off and its dialog spins.
+ */
 @Composable
 fun RequestCard(
     request: PickupRequest,
-    viewMode: RequestViewMode,
+    viewer: OrganizationType,
+    onOpen: () -> Unit,
     modifier: Modifier = Modifier,
-    onApprove: ((String) -> Unit)? = null,
-    onReject: ((String) -> Unit)? = null,
-    onMarkReady: ((String) -> Unit)? = null,
-    onCancel: ((String) -> Unit)? = null,
-    onConfirmPickup: ((String) -> Unit)? = null,
-    /** The call in flight for this request, if any: its button/dialog spins, the rest disable. */
-    pendingAction: RequestAction? = null,
-    onClick: (() -> Unit)? = null
+    onApprove: () -> Unit = {},
+    onReject: () -> Unit = {},
+    onMarkReady: () -> Unit = {},
+    onCancel: () -> Unit = {},
+    onConfirmPickup: () -> Unit = {},
+    pendingAction: RequestAction? = null
 ) {
-    var showConfirmDialog by remember { mutableStateOf<String?>(null) }
-    DismissWhenFinished(pendingAction != null) { showConfirmDialog = null }
-    val titleText = when (viewMode) {
-        RequestViewMode.GROCERY -> request.ngoName
-        RequestViewMode.NGO -> request.groceryName
-        RequestViewMode.ADMIN -> request.listingTitle
-    }
-    val titleAvatarUrl = when (viewMode) {
-        RequestViewMode.GROCERY -> request.ngoProfilePictureUrl
-        RequestViewMode.NGO -> request.groceryProfilePictureUrl
-        RequestViewMode.ADMIN -> null
+    var question by rememberSaveable { mutableStateOf<CardQuestion?>(null) }
+    DismissWhenFinished(pendingAction != null) { question = null }
+    val status = requestStatusText(request, viewer)
+    val otherName = if (viewer == OrganizationType.NGO) request.groceryName else request.ngoName
+    val otherPicture = if (viewer == OrganizationType.NGO) {
+        request.groceryProfilePictureUrl
+    } else {
+        request.ngoProfilePictureUrl
     }
 
-    ClearChainCard(modifier = modifier, onClick = onClick) {
+    ClearChainCard(
+        modifier = modifier,
+        onClick = onOpen,
+        onClickLabel = stringResource(R.string.cd_open_request_details)
+    ) {
         Column(
             modifier = Modifier.padding(CardPadding),
-            verticalArrangement = Arrangement.spacedBy(6.dp)
+            verticalArrangement = Arrangement.spacedBy(IconGap)
         ) {
-            // Header: title + status badge
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.Top
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(ListGap)
             ) {
-                Row(
-                    modifier = Modifier.weight(1f),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    if (viewMode != RequestViewMode.ADMIN) {
-                        AvatarImage(
-                            imageUrl = titleAvatarUrl,
-                            name = titleText,
-                            size = 38
-                        )
-                    }
-                    Text(
-                        text = titleText,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-                Spacer(Modifier.width(6.dp))
+                AvatarImage(imageUrl = otherPicture, name = otherName, size = CardAvatarSize)
+                Text(
+                    text = otherName,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
+                )
                 PickupStatusBadge(request.status)
             }
 
-            if (request.items.isNotEmpty()) {
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                RequestItemsPreview(request)
-            }
+            HorizontalDivider(thickness = BorderWidth, color = MaterialTheme.colorScheme.outlineVariant)
+            if (request.items.isNotEmpty()) RequestItemsPreview(request, describeItems = false)
+            Text(
+                text = itemNames(request),
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
 
             // Where the food is, and how far the NGO has to go for it.
-            if (viewMode == RequestViewMode.NGO) {
-                GroceryLocationRow(
-                    location = request.groceryLocation,
-                    distanceKm = request.distanceKm
-                )
+            if (viewer == OrganizationType.NGO) {
+                GroceryLocationRow(location = request.groceryLocation, distanceKm = request.distanceKm)
             }
 
-            CompactDetailRow(
-                icon = Icons.Default.CalendarToday,
-                text = stringResource(
-                    R.string.label_submitted_on_at,
-                    DateTimeUtils.formatDate(request.createdAt),
-                    DateTimeUtils.formatTime(request.createdAt)
-                ),
-                textColor = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-
-            // Pickup date + time
-            val timestampText = stringResource(
-                R.string.label_pickup_on_at,
-                DateTimeUtils.formatDate(request.pickupDate),
-                request.pickupTime
-            )
-            CompactDetailRow(
-                icon = Icons.Default.AccessTime,
-                text = timestampText,
-                textColor = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-
-            ExpiryDetailRow(request.listingExpiryDate)
-
-            // Handling flags + optional user note
-            val handlingParts = buildList {
-                if (request.requiresRefrigeration) add(stringResource(R.string.note_needs_refrigeration))
-                if (request.isFragile) add(stringResource(R.string.note_fragile_items))
-                if (request.isHeavy) add(stringResource(R.string.note_heavy_load))
-                request.notes?.takeIf { it.isNotBlank() }?.let { add(it) }
-            }
-            if (handlingParts.isNotEmpty()) {
+            if (request.status.isFinished) {
                 CompactDetailRow(
-                    icon = Icons.AutoMirrored.Filled.StickyNote2,
-                    text = handlingParts.joinToString(" \u00B7 "),
+                    icon = if (request.status == PickupRequestStatus.COMPLETED) {
+                        Icons.Default.TaskAlt
+                    } else {
+                        Icons.AutoMirrored.Filled.Send
+                    },
+                    text = status.line,
+                    textColor = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            } else {
+                CompactDetailRow(
+                    icon = Icons.Default.AccessTime,
+                    text = stringResource(
+                        R.string.label_pickup_on_at,
+                        DateTimeUtils.formatDate(request.pickupDate),
+                        request.pickupTime
+                    ),
+                    textColor = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                ExpiryDetailRow(request.listingExpiryDate)
+                val notes = handlingNotes(request)
+                if (notes.isNotEmpty()) {
+                    CompactDetailRow(
+                        icon = Icons.AutoMirrored.Filled.StickyNote2,
+                        text = notes,
+                        textColor = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+
+            if (request.waitsOnOtherSide(viewer)) {
+                CompactDetailRow(
+                    icon = Icons.Default.HourglassTop,
+                    text = status.headline,
                     textColor = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
 
-            // Actions
-            when (viewMode) {
-                RequestViewMode.GROCERY -> GroceryRequestActions(
-                    request = request,
-                    pendingAction = pendingAction,
-                    onApprove = { onApprove?.invoke(request.id) },
-                    onReject = { showConfirmDialog = "reject" },
-                    onMarkReady = { onMarkReady?.invoke(request.id) }
-                )
-                RequestViewMode.NGO -> NgoRequestActions(
-                    request = request,
-                    pendingAction = pendingAction,
-                    onCancel = { showConfirmDialog = "cancel" },
-                    onConfirmPickup = { onConfirmPickup?.invoke(request.id) }
-                )
-                RequestViewMode.ADMIN -> {}
-            }
+            RequestCardActions(
+                request = request,
+                viewer = viewer,
+                pendingAction = pendingAction,
+                onApprove = onApprove,
+                onAskReject = { question = CardQuestion.REJECT },
+                onMarkReady = onMarkReady,
+                onAskCancel = { question = CardQuestion.CANCEL },
+                onConfirmPickup = onConfirmPickup
+            )
         }
     }
 
-    // Confirmation dialogs
-    showConfirmDialog?.let { action ->
-        val approveTitle = stringResource(R.string.dialog_approve_title)
-        val approveMsg = pluralStringResource(R.plurals.dialog_approve_message, request.requestedQuantity, request.ngoName, request.requestedQuantity)
-        val rejectTitle = stringResource(R.string.dialog_reject_title)
-        val rejectMsg = stringResource(R.string.dialog_reject_message, request.ngoName)
-        val readyTitle = stringResource(R.string.dialog_ready_title)
-        val readyMsg = stringResource(R.string.dialog_ready_message, request.ngoName)
-        val cancelTitle = stringResource(R.string.dialog_cancel_title)
-        val cancelMsg = stringResource(R.string.dialog_cancel_message)
-        val approveLabel = stringResource(R.string.approve)
-        val rejectLabel = stringResource(R.string.reject)
-        val readyLabel = stringResource(R.string.status_ready)
-        val cancelLabel = stringResource(R.string.cancel_request)
-        val (title, message, label, destructive) = when (action) {
-            "approve" -> listOf(approveTitle, approveMsg, approveLabel, "false")
-            "reject" -> listOf(rejectTitle, rejectMsg, rejectLabel, "true")
-            "ready" -> listOf(readyTitle, readyMsg, readyLabel, "false")
-            "cancel" -> listOf(cancelTitle, cancelMsg, cancelLabel, "true")
-            else -> return@let
-        }
-        val dialogIcon = when (action) {
-            "approve" -> Icons.Default.CheckCircle
-            "reject" -> Icons.Default.Cancel
-            "ready" -> Icons.Default.Inventory2
-            "cancel" -> Icons.Default.Cancel
-            else -> Icons.AutoMirrored.Filled.HelpOutline
-        }
-        ConfirmDialog(
-            icon = dialogIcon,
-            title = title,
-            message = message,
-            confirmLabel = label,
-            isDestructive = destructive == "true",
+    when (question) {
+        CardQuestion.REJECT -> ConfirmDialog(
+            icon = Icons.Default.Cancel,
+            title = stringResource(R.string.dialog_reject_title),
+            message = stringResource(R.string.dialog_reject_message, request.ngoName),
+            confirmLabel = stringResource(R.string.reject),
+            isDestructive = true,
             // Stays open and spinning until the call settles (DismissWhenFinished above).
             confirmLoading = pendingAction != null,
-            onConfirm = {
-                when (action) {
-                    "approve" -> onApprove?.invoke(request.id)
-                    "reject" -> onReject?.invoke(request.id)
-                    "ready" -> onMarkReady?.invoke(request.id)
-                    "cancel" -> onCancel?.invoke(request.id)
-                }
-            },
-            onDismiss = { showConfirmDialog = null }
+            onConfirm = onReject,
+            onDismiss = { question = null }
+        )
+        CardQuestion.CANCEL -> ConfirmDialog(
+            icon = Icons.Default.Cancel,
+            title = stringResource(R.string.dialog_cancel_title),
+            message = stringResource(R.string.dialog_cancel_message),
+            confirmLabel = stringResource(R.string.cancel_request),
+            isDestructive = true,
+            confirmLoading = pendingAction != null,
+            onConfirm = onCancel,
+            onDismiss = { question = null }
+        )
+        null -> {}
+    }
+}
+
+/** The food on [request], one name after another; a request made before carts has only its own title. */
+private fun itemNames(request: PickupRequest): String =
+    if (request.items.isEmpty()) {
+        request.listingTitle
+    } else {
+        request.items.joinToString(", ") { it.listingTitle }
+    }
+
+/** The handling flags and the free-text note, joined with " · ", or "" when there are none. */
+@Composable
+private fun handlingNotes(request: PickupRequest): String = buildList {
+    if (request.requiresRefrigeration) add(stringResource(R.string.note_needs_refrigeration))
+    if (request.isFragile) add(stringResource(R.string.note_fragile_items))
+    if (request.isHeavy) add(stringResource(R.string.note_heavy_load))
+    request.notes?.takeIf { it.isNotBlank() }?.let { add(it) }
+}.joinToString(" · ")
+
+/** What [viewer] can do with [request] now, if anything. */
+@Composable
+private fun RequestCardActions(
+    request: PickupRequest,
+    viewer: OrganizationType,
+    pendingAction: RequestAction?,
+    onApprove: () -> Unit,
+    onAskReject: () -> Unit,
+    onMarkReady: () -> Unit,
+    onAskCancel: () -> Unit,
+    onConfirmPickup: () -> Unit
+) {
+    val idle = pendingAction == null
+    when {
+        viewer == OrganizationType.GROCERY && request.status == PickupRequestStatus.PENDING -> EqualOrStackedRow {
+            ClearChainOutlinedButton(
+                text = stringResource(R.string.reject),
+                onClick = onAskReject,
+                enabled = idle,
+                icon = Icons.Default.Close,
+                contentColor = MaterialTheme.colorScheme.error,
+                fillMaxWidth = true
+            )
+            ClearChainButton(
+                text = stringResource(R.string.approve),
+                onClick = onApprove,
+                enabled = idle,
+                loading = pendingAction == RequestAction.APPROVE,
+                icon = Icons.Default.Check
+            )
+        }
+        viewer == OrganizationType.GROCERY && request.status == PickupRequestStatus.APPROVED -> ClearChainButton(
+            text = stringResource(R.string.action_mark_ready),
+            onClick = onMarkReady,
+            enabled = idle,
+            loading = pendingAction == RequestAction.MARK_READY,
+            icon = Icons.Default.Check
+        )
+        viewer == OrganizationType.NGO && request.status == PickupRequestStatus.PENDING -> ClearChainOutlinedButton(
+            text = stringResource(R.string.cancel_request),
+            onClick = onAskCancel,
+            enabled = idle,
+            icon = Icons.Default.Cancel,
+            contentColor = MaterialTheme.colorScheme.error,
+            fillMaxWidth = true
+        )
+        viewer == OrganizationType.NGO && request.status == PickupRequestStatus.READY -> ClearChainButton(
+            text = stringResource(R.string.action_confirm_pickup_photo),
+            onClick = onConfirmPickup,
+            enabled = idle,
+            icon = Icons.Default.PhotoCamera
         )
     }
 }
 
 /**
- * The listing expiry line both request cards show. The wording stays the same at any
- * distance - only the colour escalates - so the row reads as a date, not a countdown.
+ * A listing's expiry line, "Expires on Nov 17, 2026". The wording stays the same at any distance and only the
+ * colour escalates: orange from three days out, red once it's past. [muted] keeps it grey, for a request that has
+ * already finished. A missing date shows nothing.
  */
 @Composable
-fun ExpiryDetailRow(expiryDate: String?) {
+fun ExpiryDetailRow(expiryDate: String?, muted: Boolean = false) {
     val expiry = expiryDate?.takeIf { it.isNotBlank() } ?: return
 
     val daysUntilExpiry: Long = remember(expiry) {
@@ -243,13 +296,15 @@ fun ExpiryDetailRow(expiryDate: String?) {
         icon = Icons.Default.CalendarToday,
         text = stringResource(R.string.listing_expires_on, DateTimeUtils.formatDate(expiry)),
         textColor = when {
+            muted -> MaterialTheme.colorScheme.onSurfaceVariant
             daysUntilExpiry <= 0L -> MaterialTheme.colorScheme.error
-            daysUntilExpiry <= 3L -> ExpiryColors.Soon
+            daysUntilExpiry <= EXPIRY_SOON_DAYS -> ExpiryColors.Soon
             else -> MaterialTheme.colorScheme.onSurfaceVariant
         }
     )
 }
 
+/** The grocery's town and how far it is, for the NGO. Shows nothing when neither is known. */
 @Composable
 private fun GroceryLocationRow(location: String?, distanceKm: Double?) {
     val place = location?.takeIf { it.isNotBlank() }
@@ -263,7 +318,7 @@ private fun GroceryLocationRow(location: String?, distanceKm: Double?) {
             Icon(
                 Icons.Default.Place,
                 null,
-                Modifier.size(14.dp),
+                Modifier.size(DetailIconSize),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Text(
@@ -288,7 +343,7 @@ private fun GroceryLocationRow(location: String?, distanceKm: Double?) {
             Icon(
                 Icons.Default.NearMe,
                 null,
-                Modifier.size(12.dp),
+                Modifier.size(BadgeIconSize),
                 tint = MaterialTheme.colorScheme.primary
             )
             Text(
@@ -301,27 +356,33 @@ private fun GroceryLocationRow(location: String?, distanceKm: Double?) {
     }
 }
 
+/**
+ * Up to five thumbnails of a request's items, then a "+N" tile for the rest. [describeItems] names each picture by
+ * its item; a caller that names the items in text beside them passes false, and the row is silent.
+ */
 @Composable
-fun RequestItemsPreview(request: PickupRequest) {
+fun RequestItemsPreview(request: PickupRequest, describeItems: Boolean = true) {
     val visibleItems = request.items.take(5)
     val hiddenCount = request.items.size - visibleItems.size
 
     Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .then(if (describeItems) Modifier else Modifier.clearAndSetSemantics {}),
+        horizontalArrangement = Arrangement.spacedBy(IconGap),
         verticalAlignment = Alignment.CenterVertically
     ) {
         visibleItems.forEach { item ->
             ProductThumbnail(
                 imageUrl = item.listingPhotoUrl,
-                contentDescription = item.listingTitle,
-                size = 44.dp
+                contentDescription = if (describeItems) item.listingTitle else null,
+                size = ItemThumbnailSize
             )
         }
         if (hiddenCount > 0) {
             Surface(
-                modifier = Modifier.size(44.dp),
-                shape = RoundedCornerShape(8.dp),
+                modifier = Modifier.size(ItemThumbnailSize),
+                shape = ThumbnailShape,
                 color = MaterialTheme.colorScheme.surfaceVariant
             ) {
                 Box(contentAlignment = Alignment.Center) {
@@ -334,140 +395,5 @@ fun RequestItemsPreview(request: PickupRequest) {
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun GroceryRequestActions(
-    request: PickupRequest,
-    pendingAction: RequestAction?,
-    onApprove: () -> Unit,
-    onReject: () -> Unit,
-    onMarkReady: () -> Unit
-) {
-    when (request.status) {
-        PickupRequestStatus.PENDING -> {
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                ClearChainOutlinedButton(
-                    text = stringResource(R.string.reject),
-                    onClick = onReject,
-                    modifier = Modifier.weight(1f),
-                    enabled = pendingAction == null,
-                    icon = Icons.Default.Close,
-                    contentColor = MaterialTheme.colorScheme.error
-                )
-                ClearChainButton(
-                    text = stringResource(R.string.approve),
-                    onClick = onApprove,
-                    modifier = Modifier.weight(1f),
-                    enabled = pendingAction == null,
-                    loading = pendingAction == RequestAction.APPROVE,
-                    icon = Icons.Default.Check
-                )
-            }
-        }
-        PickupRequestStatus.APPROVED -> {
-            ClearChainButton(
-                text = stringResource(R.string.action_mark_ready),
-                onClick = onMarkReady,
-                modifier = Modifier.fillMaxWidth(),
-                enabled = pendingAction == null,
-                loading = pendingAction == RequestAction.MARK_READY,
-                icon = Icons.Default.Check
-            )
-        }
-        PickupRequestStatus.READY -> {
-            Surface(
-                color = MaterialTheme.colorScheme.primaryContainer,
-                shape = ButtonShape,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(ClearChainButtonDefaults.Height)
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .fillMaxHeight()
-                        .padding(horizontal = 12.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        Icons.Default.HourglassTop,
-                        null,
-                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                        modifier = Modifier.size(ClearChainButtonDefaults.IconSize)
-                    )
-                    Text(
-                        stringResource(R.string.waiting_for_confirm, request.ngoName),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer
-                    )
-                }
-            }
-        }
-        else -> {}
-    }
-}
-
-@Composable
-private fun NgoRequestActions(
-    request: PickupRequest,
-    pendingAction: RequestAction?,
-    onCancel: () -> Unit,
-    onConfirmPickup: () -> Unit
-) {
-    when (request.status) {
-        PickupRequestStatus.PENDING -> {
-            ClearChainOutlinedButton(
-                text = stringResource(R.string.cancel_request),
-                onClick = onCancel,
-                modifier = Modifier.fillMaxWidth(),
-                enabled = pendingAction == null,
-                icon = Icons.Default.Cancel,
-                contentColor = MaterialTheme.colorScheme.error,
-                fillMaxWidth = true
-            )
-        }
-        PickupRequestStatus.APPROVED -> {
-            Surface(
-                color = MaterialTheme.colorScheme.secondaryContainer,
-                shape = ButtonShape,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(ClearChainButtonDefaults.Height)
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .fillMaxHeight()
-                        .padding(horizontal = 12.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        Icons.Default.HourglassTop,
-                        null,
-                        tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                        modifier = Modifier.size(ClearChainButtonDefaults.IconSize)
-                    )
-                    Text(
-                        stringResource(R.string.note_waiting_grocery_prepare, request.groceryName),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSecondaryContainer
-                    )
-                }
-            }
-        }
-        PickupRequestStatus.READY -> {
-            ClearChainButton(
-                text = stringResource(R.string.confirm_pickup_photo),
-                onClick = onConfirmPickup,
-                modifier = Modifier.fillMaxWidth(),
-                enabled = pendingAction == null,
-                icon = Icons.Default.PhotoCamera
-            )
-        }
-        else -> {}
     }
 }

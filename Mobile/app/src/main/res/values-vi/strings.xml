@@ -198,17 +198,8 @@
     <string name="label_select_pickup_time">Chọn giờ lấy hàng</string>
     <string name="no_pickup_times_today">Không còn giờ lấy hàng nào hôm nay — hãy chọn ngày khác</string>
     <string name="proof_photo">Ảnh bằng chứng</string>
-    <string name="waiting_for_confirm">Đang chờ %1$s xác nhận</string>
-    <string name="note_waiting_grocery_prepare">Đang chờ %1$s chuẩn bị yêu cầu của bạn</string>
-    <string name="confirm_pickup_photo">Xác nhận lấy hàng với ảnh</string>
-    <string name="dialog_approve_title">Phê duyệt yêu cầu?</string>
-    <plurals name="dialog_approve_message">
-        <item quantity="other">Phê duyệt lấy hàng từ %1$s với %2$d mặt hàng?</item>
-    </plurals>
     <string name="dialog_reject_title">Từ chối yêu cầu?</string>
     <string name="dialog_reject_message">Từ chối yêu cầu từ %1$s? Số lượng sẽ được hoàn lại.</string>
-    <string name="dialog_ready_title">Đánh dấu sẵn sàng?</string>
-    <string name="dialog_ready_message">Đánh dấu sẵn sàng? %1$s sẽ được thông báo.</string>
     <string name="dialog_cancel_title">Hủy yêu cầu?</string>
     <string name="dialog_cancel_message">Bạn có chắc muốn hủy yêu cầu lấy hàng này?</string>
 
@@ -708,6 +699,7 @@
     <string name="request_section_ready_to_pick_up">Sẵn sàng để nhận</string>
     <string name="request_section_waiting_for_grocery">Đang chờ cửa hàng</string>
     <string name="request_section_finished">Đã kết thúc</string>
+    <string name="cd_open_request_details">Mở chi tiết yêu cầu</string>
     <string name="label_submitted_on_at">Gửi vào %1$s lúc %2$s</string>
     <string name="checklist_item_1">Số lượng khớp với yêu cầu</string>
     <string name="checklist_item_2">Hàng hóa được đóng gói / niêm phong đúng cách</string>

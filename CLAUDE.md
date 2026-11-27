@@ -156,6 +156,10 @@ The package is `com.clearchain.app`, split into `data` / `domain` / `presentatio
     under it, and both the request card and request details use it. While someone has to act, it
     says "Waiting for {who} to {step} it" ("you" on the viewer's turn); once finished, the outcome,
     plus "by {party}" when the other party caused it. The line shows only a date the app has.
+  - **Request cards.** `RequestCard` names the food on one line under its thumbnails. An active
+    request shows its pickup time, expiry and handling notes; a finished one shows only its status
+    line's date, with no expiry colour. While it's the other side's turn, a grey waiting line uses
+    the headline. Its actions follow the viewer and status, and Reject and Cancel request ask first.
 - **Realtime.** `data/remote/signalr/SignalRService.kt` is a singleton that holds connections to all five
   hubs and exposes one `SharedFlow` per server event. ViewModels collect those flows.
   `RealtimeLifecycleObserver` connects when the app comes to the foreground and disconnects when it goes

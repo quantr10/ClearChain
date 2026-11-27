@@ -132,6 +132,12 @@ val ThumbnailSize = 48.dp
 /** Design system `listing-thumbnail`: a listing's picture in My listings' rows and in the listing form's photo row. */
 val ListingThumbnailSize = 56.dp
 
+/** The request card's item thumbnails (the design system's RequestCard draws 44px); no design-system token yet. */
+val ItemThumbnailSize = 44.dp
+
+/** The other party's avatar on a request card (the design system's RequestCard, 38px); no design-system token yet. */
+val CardAvatarSize = 38.dp
+
 // ── Maps ─────────────────────────────────────────────────────────────────────
 
 /** Design system `map-pin`: a grocery's pin, and the location picker's. */
