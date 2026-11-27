@@ -203,8 +203,10 @@ The package is `com.clearchain.app`, split into `data` / `domain` / `presentatio
   - **One-time codes** use `CodeInputField`. It's a single text field drawn as cells, so screen
     readers hear one field.
   - **Dates** are shown through `DateTimeUtils.formatDate`, which writes them in the app language's own
-    order ("Nov 17, 2026", "17 thg 11, 2026"). `formatDateTime` and the short dates on the dashboards,
-    the inbox and the Stats chart still have fixed patterns.
+    order ("Nov 17, 2026", "17 thg 11, 2026"). Server times are UTC instants; `DateTimeUtils` shows
+    them in the phone's time zone, in 24-hour time ("19:31"). Plain dates (`yyyy-MM-dd`, such as
+    pickup and expiry dates) have no time zone and never move. `formatDateTime` and the short dates
+    on the dashboards, the inbox and the Stats chart still have fixed patterns.
   - **Picker fields.** A date or time field is one button, named by its label and then its value or
     placeholder (`pickerFieldName`). `TimePickerField` can offer part of the day (`hours`,
     `minutesForHour`), and doesn't open when there are no hours.
