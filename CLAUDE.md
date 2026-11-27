@@ -151,6 +151,10 @@ The package is `com.clearchain.app`, split into `data` / `domain` / `presentatio
     which isn't read. The select-all circle passes `name` ("Select all", "Clear selection"). A bulk
     action asks first, with the count in its dialog's title. My listings works this way; Verify and
     Inventory still use the unnamed clickable circle.
+  - **Request status.** `requestStatusText(request, viewer)` gives a request's headline and the line
+    under it, and both the request card and request details use it. While someone has to act, it
+    says "Waiting for {who} to {step} it" ("you" on the viewer's turn); once finished, the outcome,
+    plus "by {party}" when the other party caused it. The line shows only a date the app has.
 - **Realtime.** `data/remote/signalr/SignalRService.kt` is a singleton that holds connections to all five
   hubs and exposes one `SharedFlow` per server event. ViewModels collect those flows.
   `RealtimeLifecycleObserver` connects when the app comes to the foreground and disconnects when it goes
