@@ -389,7 +389,6 @@
     <string name="filter_dispute_unresolved">Chưa giải quyết</string>
     <string name="filter_dispute_resolved">Đã giải quyết</string>
     <string name="filter_pickup_date">Ngày lấy hàng</string>
-    <string name="filter_listing_category">Danh mục sản phẩm</string>
     <string name="filter_org_type">Loại tổ chức</string>
     <string name="filter_expires_by">Hết hạn trước ngày</string>
     <string name="filter_any">Tất cả</string>
@@ -703,6 +702,9 @@
     <plurals name="cd_rate_n_stars">
         <item quantity="other">Đánh giá %d sao</item>
     </plurals>
+    <plurals name="filters_show_requests">
+        <item quantity="other">Hiện %d yêu cầu</item>
+    </plurals>
     <string name="label_submitted_on_at">Gửi vào %1$s lúc %2$s</string>
     <string name="checklist_item_1">Số lượng khớp với yêu cầu</string>
     <string name="checklist_item_2">Hàng hóa được đóng gói / niêm phong đúng cách</string>
@@ -719,7 +721,7 @@
     <string name="tos_agree_and"> và </string>
 
     <!-- Snackbar messages (ViewModel) -->
-    <string name="snack_request_approved">Đã duyệt yêu cầu</string>
+    <string name="snack_request_approved">Đã chấp nhận yêu cầu</string>
     <string name="snack_marked_ready">Đã đánh dấu sẵn sàng</string>
     <string name="snack_request_rejected">Đã từ chối yêu cầu</string>
     <string name="snack_pickup_confirmed">Đã xác nhận lấy hàng!</string>

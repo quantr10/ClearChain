@@ -430,7 +430,6 @@
     <string name="filter_dispute_unresolved">Unresolved</string>
     <string name="filter_dispute_resolved">Resolved</string>
     <string name="filter_pickup_date">Pickup date</string>
-    <string name="filter_listing_category">Listing category</string>
     <string name="filter_org_type">Organization type</string>
     <string name="filter_expires_by">Expires by</string>
     <string name="filter_any">Any</string>
@@ -761,6 +760,10 @@
     <plurals name="cd_rate_n_stars">
         <item quantity="one">Rate %d star</item>
         <item quantity="other">Rate %d stars</item>
+    </plurals>
+    <plurals name="filters_show_requests">
+        <item quantity="one">Show %d request</item>
+        <item quantity="other">Show %d requests</item>
     </plurals>
     <string name="label_submitted_on_at">Submitted on %1$s at %2$s</string>
     <string name="checklist_item_1">Quantity matches the requested amount</string>

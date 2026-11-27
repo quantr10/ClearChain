@@ -209,7 +209,7 @@ instead. These collectors still wait:
   `VerificationQueueScreen`
 - **Sign-in and first run:** `ForgotPasswordScreen`, `LoginScreen`, `RegisterScreen`,
   `EmailVerificationScreen`, `OnboardingScreen`, `PendingReviewScreen`
-- **Grocery:** `GroceryDashboardScreen`, `ManageRequestsScreen`
+- **Grocery:** `GroceryDashboardScreen`
 - **NGO:** `NgoDashboardScreen`, `InventoryScreen`, `InventoryDetailScreen`, `MyRequestsScreen`
 - **Shared:** `AnalyticsScreen`, `NotificationInboxScreen`, `AccountDetailScreen`, `ProfileScreen`,
   `PublicProfileScreen`, `RequestDetailScreen`
