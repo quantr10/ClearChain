@@ -1195,7 +1195,7 @@
         <item quantity="other">Khôi phục %d niêm yết?</item>
     </plurals>
     <string name="bulk_restore_message">NGO sẽ thấy lại các niêm yết này.</string>
-    <string name="listing_reserved_info">Một NGO đã đặt phần này. Bạn duyệt và hẹn giờ lấy trong Yêu cầu.</string>
+    <string name="listing_reserved_info">Một NGO đã đặt phần này. Bạn chấp nhận và hẹn giờ lấy trong Yêu cầu.</string>
     <string name="error_expiry_past">Ngày này đã qua</string>
     <string name="action_save_changes">Lưu thay đổi</string>
     <string name="label_photo">Ảnh</string>
