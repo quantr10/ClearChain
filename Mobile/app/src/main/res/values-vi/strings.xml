@@ -76,7 +76,6 @@
     <string name="export_csv">Xuất CSV</string>
 
     <!-- ── Reviews ── -->
-    <string name="rate_and_review">Đánh giá lần lấy hàng này</string>
     <string name="your_rating">Đánh giá của bạn</string>
     <string name="cd_rated_out_of_five">Đánh giá %1$d trên 5</string>
 
@@ -477,10 +476,7 @@
     <string name="hint_type_message">Nhập tin nhắn…</string>
 
     <!-- My Requests review dialog -->
-    <string name="label_rate_experience">Đánh giá trải nghiệm của bạn</string>
-    <string name="msg_rate_experience">Chạm vào ngôi sao để đánh giá lần lấy hàng này. Phản hồi của bạn giúp ích cho các tổ chức khác.</string>
     <string name="label_comments">Nhận xét</string>
-    <string name="hint_pickup_experience">Trải nghiệm lấy hàng của bạn như thế nào?</string>
 
     <!-- Profile -->
     <string name="label_change_password">Đổi mật khẩu</string>
@@ -496,7 +492,6 @@
     <string name="action_confirm_upload">Tải lên</string>
 
     <!-- My Requests -->
-    <string name="action_show">Hiển thị</string>
     <string name="label_expires_date">Hết hạn %1$s</string>
 
     <!-- NGO Dashboard -->
@@ -646,9 +641,6 @@
     <string name="cd_preview_image">Xem trước</string>
     <string name="cd_clear_notifications">Xóa tất cả thông báo</string>
     <string name="action_view_grocery_profile">Xem hồ sơ cửa hàng</string>
-    <plurals name="cd_star_n">
-        <item quantity="other">%1$d sao</item>
-    </plurals>
     <string name="cd_proof_of_pickup">Bằng chứng lấy hàng</string>
     <string name="cd_saved_only">Đã lưu</string>
     <string name="greeting_hi">Xin chào, %1$s</string>
@@ -703,6 +695,10 @@
     <string name="cd_messages_with">Tin nhắn với %1$s</string>
     <string name="cd_share_receipt">Chia sẻ biên lai</string>
     <string name="error_action_failed">Đã xảy ra lỗi. Hãy thử lại.</string>
+    <string name="rate_pickup_title">Đánh giá lần nhận hàng</string>
+    <string name="rate_pickup_hint">Chạm vào một ngôi sao để đánh giá</string>
+    <string name="rate_pickup_from">Đánh giá lần nhận hàng từ %1$s</string>
+    <string name="hint_rating_comment">Điều gì tốt, điều gì cần cải thiện?</string>
     <string name="label_submitted_on_at">Gửi vào %1$s lúc %2$s</string>
     <string name="checklist_item_1">Số lượng khớp với yêu cầu</string>
     <string name="checklist_item_2">Hàng hóa được đóng gói / niêm phong đúng cách</string>

@@ -1,28 +1,29 @@
 package com.clearchain.app.presentation.shared.requestdetail
 
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.filled.StarBorder
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import com.clearchain.app.R
 import com.clearchain.app.presentation.components.ClearChainButtonDefaults
 import com.clearchain.app.presentation.components.ClearChainSurfaceCard
+import com.clearchain.app.presentation.components.RatingStars
 import com.clearchain.app.presentation.components.SectionCard
+import com.clearchain.app.ui.theme.CardPadding
+import com.clearchain.app.ui.theme.CardShape
+import com.clearchain.app.ui.theme.ControlIconSize
+import com.clearchain.app.ui.theme.ControlPadding
+import com.clearchain.app.ui.theme.IconTileSize
+import com.clearchain.app.ui.theme.LabelGap
+import com.clearchain.app.ui.theme.ListGap
+import com.clearchain.app.ui.theme.TitleIconSize
 import com.clearchain.app.util.DateTimeUtils
-
-private val StarAmber = Color(0xFFFFC107)
 
 /**
  * A rating on a pickup, shown on its own: the score in a tile, the stars beside it with a word for
@@ -55,12 +56,12 @@ internal fun ReviewSection(
                 .fillMaxWidth()
                 .clearAndSetSemantics { contentDescription = description },
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
+            horizontalArrangement = Arrangement.spacedBy(CardPadding)
         ) {
             Surface(
-                shape = RoundedCornerShape(12.dp),
+                shape = CardShape,
                 color = MaterialTheme.colorScheme.primaryContainer,
-                modifier = Modifier.size(48.dp)
+                modifier = Modifier.size(IconTileSize)
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Text(
@@ -71,18 +72,8 @@ internal fun ReviewSection(
                     )
                 }
             }
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-                    repeat(5) { index ->
-                        val filled = index < rating
-                        Icon(
-                            imageVector = if (filled) Icons.Default.Star else Icons.Default.StarBorder,
-                            contentDescription = null,
-                            modifier = Modifier.size(20.dp),
-                            tint = if (filled) StarAmber else MaterialTheme.colorScheme.outline
-                        )
-                    }
-                }
+            Column(verticalArrangement = Arrangement.spacedBy(LabelGap)) {
+                RatingStars(rating = rating, starSize = TitleIconSize)
                 Text(
                     listOfNotNull(word, date).joinToString(" · "),
                     style = MaterialTheme.typography.labelSmall,
@@ -99,7 +90,7 @@ internal fun ReviewSection(
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = ClearChainButtonDefaults.Height)
-                        .padding(horizontal = 12.dp, vertical = 8.dp),
+                        .padding(horizontal = CardPadding, vertical = ControlPadding),
                     contentAlignment = Alignment.CenterStart
                 ) {
                     Text(
@@ -119,18 +110,9 @@ internal fun NoReviewYet(hint: String) {
     Row(
         modifier = Modifier.clearAndSetSemantics { contentDescription = hint },
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
+        horizontalArrangement = Arrangement.spacedBy(ListGap)
     ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-            repeat(5) {
-                Icon(
-                    Icons.Default.StarBorder,
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp),
-                    tint = MaterialTheme.colorScheme.outlineVariant
-                )
-            }
-        }
+        RatingStars(rating = 0, starSize = ControlIconSize, emptyColor = MaterialTheme.colorScheme.outlineVariant)
         // fill = false: the line takes only the room it needs but may wrap, so a longer translation
         // never pushes past the card edge.
         Text(

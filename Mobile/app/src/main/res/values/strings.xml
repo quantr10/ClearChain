@@ -81,7 +81,6 @@
     <string name="export_csv">Export CSV</string>
 
     <!-- ── Reviews ── -->
-    <string name="rate_and_review">Rate this pickup</string>
     <string name="your_rating">Your rating</string>
     <string name="cd_rated_out_of_five" tools:ignore="PluralsCandidate">Rated %1$d out of 5</string>
 
@@ -520,10 +519,7 @@
     <string name="hint_type_message">Type a message…</string>
 
     <!-- My Requests review dialog -->
-    <string name="label_rate_experience">Rate your experience</string>
-    <string name="msg_rate_experience">Tap a star to rate this pickup. Your feedback helps other organizations.</string>
     <string name="label_comments">Comments</string>
-    <string name="hint_pickup_experience">How was your pickup experience?</string>
     <string name="label_ngo_rating">Rating from NGO</string>
     <string name="hint_not_yet_rated">Not yet rated for this pickup</string>
 
@@ -541,7 +537,6 @@
     <string name="action_confirm_upload">Upload</string>
 
     <!-- My Requests -->
-    <string name="action_show">Show</string>
     <string name="label_expires_date">Expires %1$s</string>
 
     <!-- NGO Dashboard -->
@@ -703,10 +698,6 @@
     <string name="cd_preview_image">Preview</string>
     <string name="cd_clear_notifications">Clear all notifications</string>
     <string name="action_view_grocery_profile">View Grocery Profile</string>
-    <plurals name="cd_star_n">
-        <item quantity="one">%1$d star</item>
-        <item quantity="other">%1$d stars</item>
-    </plurals>
     <string name="cd_proof_of_pickup">Proof of pickup</string>
     <string name="cd_saved_only">Saved only</string>
     <string name="greeting_hi">Hi, %1$s</string>
@@ -763,6 +754,10 @@
     <string name="cd_messages_with">Messages with %1$s</string>
     <string name="cd_share_receipt">Share receipt</string>
     <string name="error_action_failed">Something went wrong. Try again.</string>
+    <string name="rate_pickup_title">Rate your pickup</string>
+    <string name="rate_pickup_hint">Tap a star to rate it</string>
+    <string name="rate_pickup_from">Rate your pickup from %1$s</string>
+    <string name="hint_rating_comment">What went well, or what could be better?</string>
     <string name="label_submitted_on_at">Submitted on %1$s at %2$s</string>
     <string name="checklist_item_1">Quantity matches the requested amount</string>
     <string name="checklist_item_2">Items are correctly packaged / sealed</string>

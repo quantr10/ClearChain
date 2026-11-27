@@ -21,11 +21,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
@@ -80,6 +78,7 @@ fun RequestDetailScreen(
     var showChecklistSheet by remember { mutableStateOf(false) }
     var showPhotoPicker by remember { mutableStateOf(false) }
     var confirmingCancel by rememberSaveable { mutableStateOf(false) }
+    var ratingStart by rememberSaveable { mutableIntStateOf(0) }
 
     LaunchedEffect(requestId) { viewModel.loadRequest(requestId) }
     LaunchedEffect(Unit) {
@@ -99,18 +98,11 @@ fun RequestDetailScreen(
         }
     }
 
-    // Auto rating sheet on first view after completion (NGO only)
-    if (state.showAutoRatingSheet && req != null && viewer == OrganizationType.NGO && state.myReview == null) {
-        RatingDialog(
-            isSubmitting = state.isSubmittingReview,
-            onDismiss = { viewModel.dismissAutoRatingSheet() },
-            onSubmit = { rating, comment -> viewModel.submitReview(requestId, rating, comment) }
-        )
-    }
-
-    // Manual rating sheet (NGO only)
+    // The NGO rates a completed pickup from the stars on the screen; the dialog opens at the star tapped.
     if (state.showRatingSheet && req != null && viewer == OrganizationType.NGO && state.myReview == null) {
         RatingDialog(
+            groceryName = req.groceryName,
+            initialRating = ratingStart.coerceIn(1, 5),
             isSubmitting = state.isSubmittingReview,
             onDismiss = { viewModel.closeRatingSheet() },
             onSubmit = { rating, comment -> viewModel.submitReview(requestId, rating, comment) }
@@ -272,7 +264,10 @@ fun RequestDetailScreen(
                         },
                         onOpenResolveDialog = { viewModel.openResolveDialog() },
                         onNavigateToPublicProfile = onNavigateToPublicProfile,
-                        onShowRatingSheet = { viewModel.openRatingSheet() }
+                        onRate = { stars ->
+                            ratingStart = stars
+                            viewModel.openRatingSheet()
+                        }
                     )
                 }
             }
@@ -299,7 +294,7 @@ private fun RequestDetailContent(
     onSubmitDispute: (NgoDisputeReason, String, Uri?) -> Unit,
     onOpenResolveDialog: () -> Unit,
     onNavigateToPublicProfile: (String) -> Unit,
-    onShowRatingSheet: () -> Unit
+    onRate: (stars: Int) -> Unit
 ) {
     if (state.showDisputeSheet && state.myDispute == null) {
         DisputeDialog(
@@ -345,7 +340,7 @@ private fun RequestDetailContent(
                 items()
             }
             completed && viewer == OrganizationType.NGO -> {
-                if (isMyRequest) MyRatingSection(state, onShowRatingSheet)
+                if (isMyRequest) MyRatingSection(state, onRate)
                 items()
                 pickup()
                 if (isMyRequest && state.disputeChecked) MyReportSection(state, onOpenDispute)
@@ -410,9 +405,9 @@ private fun NgoRatingSection(state: RequestDetailState, showMissing: Boolean) {
     }
 }
 
-/** The NGO's own rating of a completed pickup, or the way to give one. */
+/** The NGO's own rating of a completed pickup, or the stars to give one; nothing when the lookup failed. */
 @Composable
-private fun MyRatingSection(state: RequestDetailState, onShowRatingSheet: () -> Unit) {
+private fun MyRatingSection(state: RequestDetailState, onRate: (stars: Int) -> Unit) {
     val myReview = state.myReview
     if (myReview != null) {
         ReviewSection(
@@ -422,27 +417,7 @@ private fun MyRatingSection(state: RequestDetailState, onShowRatingSheet: () -> 
             createdAt = myReview.createdAt
         )
     } else if (!state.reviewLoadFailed) {
-        SectionCard(stringResource(R.string.label_rate_experience)) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable(onClick = onShowRatingSheet),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    stringResource(R.string.hint_pickup_experience),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.weight(1f)
-                )
-                ClearChainActionIconButton(
-                    icon = Icons.Default.Star,
-                    contentDescription = stringResource(R.string.action_show),
-                    onClick = onShowRatingSheet
-                )
-            }
-        }
+        RateYourPickupCard(onRate = onRate)
     }
 }
 
@@ -626,69 +601,5 @@ private fun DisputeDialog(
                 }
             }
         }
-    }
-}
-
-// ── Rating dialog ────────────────────────────────────────────────────────────
-
-@Composable
-private fun RatingDialog(
-    isSubmitting: Boolean,
-    onDismiss: () -> Unit,
-    onSubmit: (Int, String?) -> Unit
-) {
-    var selectedRating by remember { mutableIntStateOf(0) }
-    var comment by remember { mutableStateOf("") }
-
-    ConfirmDialog(
-        onDismiss = onDismiss,
-        icon = Icons.Default.StarRate,
-        title = stringResource(R.string.label_rate_experience),
-        message = stringResource(R.string.msg_rate_experience),
-        confirmLabel = stringResource(R.string.save),
-        dismissLabel = stringResource(R.string.cancel),
-        confirmEnabled = selectedRating > 0 && !isSubmitting,
-        confirmLoading = isSubmitting,
-        dismissEnabled = !isSubmitting,
-        dismissible = !isSubmitting,
-        onConfirm = { onSubmit(selectedRating, comment.ifBlank { null }) }
-    ) {
-        Text(
-            stringResource(R.string.rate_and_review),
-            style = MaterialTheme.typography.labelSmall,
-            fontWeight = FontWeight.Medium,
-            color = MaterialTheme.colorScheme.onSurface
-        )
-        Row(
-            modifier = Modifier.fillMaxWidth().disabledIf(isSubmitting),
-            horizontalArrangement = Arrangement.Center
-        ) {
-            repeat(5) { i ->
-                IconButton(
-                    onClick = { selectedRating = i + 1 },
-                    modifier = Modifier.size(40.dp),
-                    enabled = !isSubmitting
-                ) {
-                    Icon(
-                        imageVector = if (i < selectedRating) Icons.Default.Star else Icons.Default.StarBorder,
-                        contentDescription = pluralStringResource(R.plurals.cd_star_n, i + 1, i + 1),
-                        modifier = Modifier.size(32.dp),
-                        tint = if (i < selectedRating) Color(0xFFFFC107) else MaterialTheme.colorScheme.outline
-                    )
-                }
-            }
-        }
-        ClearChainTextField(
-            value = comment,
-            onValueChange = { comment = it },
-            label = stringResource(R.string.label_comments),
-            isOptional = true,
-            placeholder = stringResource(R.string.hint_pickup_experience),
-            singleLine = false,
-            minLines = 2,
-            maxLines = 4,
-            enabled = !isSubmitting,
-            modifier = Modifier.fillMaxWidth()
-        )
     }
 }

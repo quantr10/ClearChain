@@ -27,7 +27,6 @@ data class RequestDetailState(
     /** The review lookup failed: hide the rating prompt / "not rated yet" rather than guess. */
     val reviewLoadFailed: Boolean = false,
     val isSubmittingReview: Boolean = false,
-    val showAutoRatingSheet: Boolean = false,
     val showRatingSheet: Boolean = false,
     val isGeneratingReceipt: Boolean = false,
     val groceryProfile: PublicProfileData? = null,

@@ -3,7 +3,6 @@ package com.clearchain.app.presentation.shared.requestdetail
 import android.content.Context
 import android.net.Uri
 import android.util.Log
-import androidx.core.content.edit
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.clearchain.app.R
@@ -56,12 +55,6 @@ class RequestDetailViewModel @Inject constructor(
 
     private val _uiEvent = Channel<UiEvent>()
     val uiEvent = _uiEvent.receiveAsFlow()
-
-    /**
-     * In-session guard: keeps the auto-sheet from firing more than once, even if loadMyReview
-     * runs again (e.g. after submitReview).
-     */
-    private var autoSheetShownFor: String? = null
 
     /** Room this screen joined, so it can be left when the screen goes away. */
     private var joinedRequestId: String? = null
@@ -176,20 +169,6 @@ class RequestDetailViewModel @Inject constructor(
                 val me = _state.value.currentUserId ?: getCurrentUserUseCase().first()?.id
                 val mine = reviewApi.getReviewsForPickup(requestId).data.find { it.reviewerId == me }
                 _state.update { it.copy(myReview = mine, reviewLoadFailed = false) }
-
-                // Only evaluate the auto-sheet once per ViewModel instance.
-                // autoSheetShownFor acts as an in-session guard so coroutine races
-                // can never trigger the sheet twice even if loadMyReview is called again.
-                if (autoSheetShownFor != requestId) {
-                    autoSheetShownFor = requestId
-                    val prefs = context.getSharedPreferences("request_detail_prefs", Context.MODE_PRIVATE)
-                    val seenKey = "seen_complete_$requestId"
-                    if (!prefs.getBoolean(seenKey, false)) {
-                        // commit() writes synchronously so the flag survives rapid ViewModel recreation.
-                        prefs.edit(commit = true) { putBoolean(seenKey, true) }
-                        _state.update { it.copy(showAutoRatingSheet = true) }
-                    }
-                }
             } catch (_: Exception) {
                 _state.update { it.copy(reviewLoadFailed = true) }
                 reportPartialFailure()
@@ -218,7 +197,7 @@ class RequestDetailViewModel @Inject constructor(
             try {
                 reviewApi.submitReview(SubmitReviewRequest(requestId, rating, comment?.ifBlank { null }))
                 loadMyReview(requestId)
-                _state.update { it.copy(isSubmittingReview = false, showAutoRatingSheet = false, showRatingSheet = false) }
+                _state.update { it.copy(isSubmittingReview = false, showRatingSheet = false) }
                 _uiEvent.send(UiEvent.ShowSnackbar(context.getString(R.string.snack_review_submitted)))
             } catch (e: Exception) {
                 _state.update { it.copy(isSubmittingReview = false) }
@@ -227,7 +206,6 @@ class RequestDetailViewModel @Inject constructor(
         }
     }
 
-    fun dismissAutoRatingSheet() = _state.update { it.copy(showAutoRatingSheet = false) }
     fun openRatingSheet() = _state.update { it.copy(showRatingSheet = true) }
     fun closeRatingSheet() = _state.update { it.copy(showRatingSheet = false) }
 
