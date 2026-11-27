@@ -573,7 +573,6 @@
     <string name="empty_no_org_category_subtitle">Switch filter to see other organizations</string>
 
     <!-- Admin Disputes (status strings shared with the NGO's own "── Disputes ──" section) -->
-    <string name="disputes">Disputes</string>
     <string name="dispute_ngo_statement">Description</string>
     <string name="dispute_grocery_statement">Grocery\'s statement</string>
     <string name="dispute_grocery_statement_placeholder">What did the grocery say when you contacted them?</string>
@@ -760,6 +759,7 @@
     <string name="report_error_reason">Choose what went wrong</string>
     <string name="report_error_description">Describe what happened</string>
     <string name="report_discard_title">Discard this report?</string>
+    <string name="dispute_title">Dispute</string>
     <plurals name="form_fix_fields_report">
         <item quantity="one">Fix %d field to send your report</item>
         <item quantity="other">Fix %d fields to send your report</item>

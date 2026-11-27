@@ -528,7 +528,6 @@
     <string name="empty_no_org_category_subtitle">Chuyển bộ lọc để xem tổ chức khác</string>
 
     <!-- Admin Disputes (status strings shared with the NGO's own "── Disputes ──" section) -->
-    <string name="disputes">Tranh chấp</string>
     <string name="dispute_ngo_statement">Mô tả</string>
     <string name="dispute_grocery_statement">Lời trình bày của cửa hàng</string>
     <string name="dispute_grocery_statement_placeholder">Cửa hàng đã nói gì khi bạn liên hệ?</string>
@@ -701,6 +700,7 @@
     <string name="report_error_reason">Chọn vấn đề đã xảy ra</string>
     <string name="report_error_description">Mô tả những gì đã xảy ra</string>
     <string name="report_discard_title">Bỏ báo cáo này?</string>
+    <string name="dispute_title">Tranh chấp</string>
     <plurals name="form_fix_fields_report">
         <item quantity="other">Sửa %d mục để gửi báo cáo</item>
     </plurals>

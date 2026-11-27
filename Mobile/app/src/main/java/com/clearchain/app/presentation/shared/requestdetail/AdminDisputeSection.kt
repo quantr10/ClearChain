@@ -1,19 +1,21 @@
 package com.clearchain.app.presentation.shared.requestdetail
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Gavel
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.clearchain.app.R
 import com.clearchain.app.data.remote.dto.DisputeListItemData
@@ -26,6 +28,7 @@ import com.clearchain.app.ui.theme.CardShape
 import com.clearchain.app.ui.theme.ControlPadding
 import com.clearchain.app.ui.theme.DisputePhotoHeight
 import com.clearchain.app.ui.theme.LabelGap
+import com.clearchain.app.ui.theme.ListGap
 
 /**
  * The dispute on a pickup, as the admin sees it: where it stands (open or one of the outcomes),
@@ -38,7 +41,7 @@ internal fun AdminDisputeSection(
     onResolve: () -> Unit
 ) {
     DisputeSummaryCard(
-        title = stringResource(R.string.disputes),
+        title = stringResource(R.string.dispute_title),
         status = dispute.status,
         reason = dispute.reason,
         description = dispute.ngoStatement,
@@ -49,8 +52,8 @@ internal fun AdminDisputeSection(
         // An open dispute is resolved directly; there is no review step to claim it first.
         if (dispute.status == "open") {
             ClearChainButton(
-                text = stringResource(R.string.dispute_mark_resolved),
-                icon = Icons.Default.CheckCircle,
+                text = stringResource(R.string.dispute_resolve_title),
+                icon = Icons.Default.Gavel,
                 onClick = onResolve
             )
         }
@@ -161,6 +164,8 @@ internal fun ResolveDisputeDialog(
         "resolved_grocery" to stringResource(R.string.dispute_outcome_grocery),
         "dismissed" to stringResource(R.string.dispute_outcome_dismissed)
     )
+    // The note is required; a press without one marks the field rather than showing a snackbar behind the dialog.
+    var noteMissing by rememberSaveable { mutableStateOf(false) }
 
     ConfirmDialog(
         onDismiss = onDismiss,
@@ -170,33 +175,24 @@ internal fun ResolveDisputeDialog(
         dismissLabel = stringResource(R.string.cancel),
         confirmEnabled = !isResolving,
         confirmLoading = isResolving,
-        onConfirm = onConfirm
+        onConfirm = {
+            if (note.isBlank()) noteMissing = true else onConfirm()
+        }
     ) {
         Text(stringResource(R.string.dispute_resolve_outcome_label), style = MaterialTheme.typography.labelMedium)
-        Spacer(Modifier.height(4.dp))
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Spacer(Modifier.height(LabelGap))
+        Column(modifier = Modifier.selectableGroup()) {
             outcomes.forEach { (value, label) ->
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable(enabled = !isResolving) { onOutcomeChange(value) }
-                ) {
-                    RadioButton(
-                        selected = outcome == value,
-                        onClick = { onOutcomeChange(value) },
-                        enabled = !isResolving
-                    )
-                    Text(
-                        label,
-                        style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier.disabledIf(isResolving)
-                    )
-                }
+                RadioOptionRow(
+                    label = label,
+                    selected = outcome == value,
+                    onClick = { onOutcomeChange(value) },
+                    enabled = !isResolving
+                )
             }
         }
 
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(ListGap))
         ClearChainTextField(
             value = groceryStatement,
             onValueChange = onGroceryStatementChange,
@@ -209,12 +205,17 @@ internal fun ResolveDisputeDialog(
             modifier = Modifier.fillMaxWidth()
         )
 
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(ListGap))
         ClearChainTextField(
             value = note,
-            onValueChange = onNoteChange,
+            onValueChange = {
+                noteMissing = false
+                onNoteChange(it)
+            },
             label = stringResource(R.string.dispute_resolution_note),
             placeholder = stringResource(R.string.dispute_resolution_note_placeholder),
+            isError = noteMissing,
+            errorMessage = if (noteMissing) stringResource(R.string.error_resolution_note_required) else null,
             singleLine = false,
             minLines = 2,
             enabled = !isResolving,
