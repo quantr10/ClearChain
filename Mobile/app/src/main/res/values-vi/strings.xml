@@ -703,6 +703,11 @@
     <string name="request_line_requested_at">Đã yêu cầu %1$s lúc %2$s</string>
     <string name="request_line_requested">Đã yêu cầu %1$s</string>
     <string name="request_line_picked_up_at">Đã nhận hàng %1$s lúc %2$s</string>
+    <string name="request_section_needs_action">Cần bạn xử lý</string>
+    <string name="request_section_waiting_for_pickup">Đang chờ lấy hàng</string>
+    <string name="request_section_ready_to_pick_up">Sẵn sàng để nhận</string>
+    <string name="request_section_waiting_for_grocery">Đang chờ cửa hàng</string>
+    <string name="request_section_finished">Đã kết thúc</string>
     <string name="label_submitted_on_at">Gửi vào %1$s lúc %2$s</string>
     <string name="checklist_item_1">Số lượng khớp với yêu cầu</string>
     <string name="checklist_item_2">Hàng hóa được đóng gói / niêm phong đúng cách</string>
