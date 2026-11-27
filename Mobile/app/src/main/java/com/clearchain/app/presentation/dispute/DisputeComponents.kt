@@ -1,5 +1,6 @@
 package com.clearchain.app.presentation.dispute
 
+import android.content.Context
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
@@ -23,6 +24,13 @@ enum class NgoDisputeReason(val key: String, @StringRes val labelRes: Int) {
     companion object {
         /** Null for a stored value that isn't a known key, e.g. text saved before keys existed. */
         fun fromKey(key: String): NgoDisputeReason? = entries.find { it.key == key }
+
+        /** The reason's label, or [key] itself for a value saved before keys existed. */
+        @Composable
+        fun label(key: String): String = fromKey(key)?.let { stringResource(it.labelRes) } ?: key
+
+        /** [label] outside composition, for text a ViewModel builds. */
+        fun label(context: Context, key: String): String = fromKey(key)?.let { context.getString(it.labelRes) } ?: key
     }
 }
 

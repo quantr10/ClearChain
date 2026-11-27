@@ -348,12 +348,6 @@ provides, and the Organizations card below it uses a donut.
   concurrent callers share one lookup, so when the entry expires, parallel requests each run the
   same query. Caching the `Task<bool>` would fix this, but it must not cache a failed lookup,
   which lets the request through rather than giving an answer.
-- **Dispute reason labels.** `NgoDisputeReason.fromKey(key)?.let { label } ?: key` is written out
-  in four places, and one helper on `NgoDisputeReason` could serve all of them:
-  - [`AdminAnalyticsScreen.kt:319`](Mobile/app/src/main/java/com/clearchain/app/presentation/admin/analytics/AdminAnalyticsScreen.kt#L319)
-  - [`AdminAnalyticsViewModel.kt:261`](Mobile/app/src/main/java/com/clearchain/app/presentation/admin/analytics/AdminAnalyticsViewModel.kt#L261)
-  - [`AdminDashboardViewModel.kt:82`](Mobile/app/src/main/java/com/clearchain/app/presentation/admin/dashboard/AdminDashboardViewModel.kt#L82)
-  - [`AdminDisputeSection.kt:83`](Mobile/app/src/main/java/com/clearchain/app/presentation/shared/requestdetail/AdminDisputeSection.kt#L83)
 
 ## Format and lint
 

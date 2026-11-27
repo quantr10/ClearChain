@@ -258,7 +258,7 @@ class AdminAnalyticsViewModel @Inject constructor(
         line(string(R.string.quality_disputes), "${q.disputesOpened}")
         line(string(R.string.pdf_dispute_rate), "${percentOf(q.disputeRate)}%")
         q.disputeReasons.forEach { reason ->
-            val label = NgoDisputeReason.fromKey(reason.key)?.let { string(it.labelRes) } ?: reason.key
+            val label = NgoDisputeReason.label(context, reason.key)
             line("  $label", "${reason.count}")
         }
         if (q.disputesOpened > 0) {

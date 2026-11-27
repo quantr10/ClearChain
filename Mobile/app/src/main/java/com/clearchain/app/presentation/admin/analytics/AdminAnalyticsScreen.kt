@@ -316,7 +316,7 @@ private fun QualityCard(data: AdminDetailedStatsData, highlighted: AnalyticsSect
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 q.disputeReasons.forEach { reason ->
                     ReasonRow(
-                        label = NgoDisputeReason.fromKey(reason.key)?.let { stringResource(it.labelRes) } ?: reason.key,
+                        label = NgoDisputeReason.label(reason.key),
                         count = reason.count,
                         fraction = reason.count.toFloat() / q.disputesOpened
                     )

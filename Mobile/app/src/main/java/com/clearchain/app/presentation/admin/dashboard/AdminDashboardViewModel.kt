@@ -79,8 +79,7 @@ class AdminDashboardViewModel @Inject constructor(
         viewModelScope.launch {
             signalRService.newDisputeCreated.collect { notification ->
                 loadStats()
-                val reason = NgoDisputeReason.fromKey(notification.reason)?.let { context.getString(it.labelRes) }
-                    ?: notification.reasonLabel
+                val reason = NgoDisputeReason.label(context, notification.reason)
                 _uiEvent.send(UiEvent.ShowSnackbar(context.getString(R.string.snack_new_dispute, reason, notification.ngoName)))
             }
         }

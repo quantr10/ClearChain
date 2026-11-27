@@ -80,7 +80,7 @@ private fun DisputeSummaryCard(
         action = { DisputeStatusBadge(status) }
     ) {
         // Reasons are stored as keys; older rows may hold free text, which is shown as-is.
-        val reasonLabel = NgoDisputeReason.fromKey(reason)?.let { stringResource(it.labelRes) } ?: reason
+        val reasonLabel = NgoDisputeReason.label(reason)
         DisputeField(stringResource(R.string.dispute_reason_section), reasonLabel)
 
         description?.takeIf { it.isNotBlank() }?.let {
