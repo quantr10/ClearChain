@@ -109,6 +109,7 @@ The package is `com.clearchain.app`, split into `data` / `domain` / `presentatio
   - **List states.** A list screen's states go through `ListArea`/`ListAreaState`, which keeps loading,
     error and empty states inside the pull area. Pull is off during the first load and on errors;
     `HapticPullToRefreshBox(enabled = …)` and `BrandScaffold(refreshEnabled = …)` do the same elsewhere.
+    A sectioned list (My listings, both request lists) heads each section with `ListSectionHeading`.
   - **Loading and empty.** `LoadingIndicators.kt` holds the three kinds of waiting. The area spinner
     stays invisible for its first 300ms, so a load from the cache doesn't flash it. `EmptyState`
     scrolls in an area of bounded height and keeps its natural height inside a parent that scrolls.

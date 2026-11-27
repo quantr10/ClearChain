@@ -19,8 +19,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -34,9 +32,7 @@ import com.clearchain.app.domain.model.ListingStatus
 import com.clearchain.app.presentation.components.*
 import com.clearchain.app.presentation.navigation.Screen
 import com.clearchain.app.presentation.navigation.navigateToTab
-import com.clearchain.app.ui.theme.DetailIconSize
 import com.clearchain.app.ui.theme.ExpiryColors
-import com.clearchain.app.ui.theme.IconGap
 import com.clearchain.app.ui.theme.ListGap
 import com.clearchain.app.ui.theme.ScreenPadding
 import com.clearchain.app.ui.theme.StatusColors
@@ -427,47 +423,28 @@ private fun groupBySection(listings: List<Listing>): List<Pair<ListingSection, L
 }
 
 /** A section's heading: its icon, name and count, read as one heading; Reserved's leads on to Requests. */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun SectionHeading(section: ListingSection, count: Int, onViewRequests: (() -> Unit)?) {
-    val label = stringResource(section.label)
-    val name = "$label, ${pluralStringResource(R.plurals.n_listings, count, count)}"
-    FlowRow(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        itemVerticalAlignment = Alignment.CenterVertically
-    ) {
-        Row(
-            modifier = Modifier.clearAndSetSemantics {
-                heading()
-                contentDescription = name
-            },
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(IconGap)
-        ) {
-            Icon(section.icon, contentDescription = null, modifier = Modifier.size(DetailIconSize), tint = section.tint)
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelSmall,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-            Text(
-                text = count.toString(),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-        if (onViewRequests != null) {
-            TextButton(onClick = onViewRequests) {
-                Text(
-                    text = stringResource(R.string.action_view_requests),
-                    style = MaterialTheme.typography.labelSmall,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.primary
-                )
-            }
-        }
+    ListSectionHeading(
+        icon = section.icon,
+        iconTint = section.tint,
+        label = stringResource(section.label),
+        count = count,
+        countLabel = R.plurals.n_listings,
+        action = onViewRequests?.let { onClick -> { ViewRequestsButton(onClick) } }
+    )
+}
+
+/** Reserved's way on to Requests, at the end of its heading. */
+@Composable
+private fun ViewRequestsButton(onViewRequests: () -> Unit) {
+    TextButton(onClick = onViewRequests) {
+        Text(
+            text = stringResource(R.string.action_view_requests),
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.primary
+        )
     }
 }
 
