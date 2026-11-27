@@ -17,6 +17,7 @@ import com.clearchain.app.ui.theme.ActionCardShape
 import com.clearchain.app.ui.theme.CardPadding
 import com.clearchain.app.ui.theme.DetailIconSize
 import com.clearchain.app.ui.theme.IconGap
+import com.clearchain.app.ui.theme.SectionElevation
 
 @Composable
 fun DashboardSection(
@@ -62,19 +63,20 @@ fun DashboardSection(
 
 /**
  * A titled card for one section of a detail screen. The header row is left out when there is
- * neither a [title] nor an [action].
+ * neither a [title] nor an [action], so a blank [title] gives a card whose content starts at the
+ * top padding (request details' status card).
  */
 @Composable
 fun SectionCard(
     title: String,
     action: (@Composable () -> Unit)? = null,
-    contentSpacing: Dp = 6.dp,
+    contentSpacing: Dp = IconGap,
     content: @Composable ColumnScope.() -> Unit
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = SectionElevation)
     ) {
         Column(
             modifier = Modifier.padding(CardPadding),
