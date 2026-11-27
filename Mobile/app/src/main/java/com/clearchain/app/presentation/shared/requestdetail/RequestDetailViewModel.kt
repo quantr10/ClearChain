@@ -435,7 +435,7 @@ class RequestDetailViewModel @Inject constructor(
                 block()
                 loadRequest(requestId)
             } catch (e: Exception) {
-                _uiEvent.send(UiEvent.ShowSnackbar(e.message ?: "Action failed"))
+                _uiEvent.send(UiEvent.ShowSnackbar(e.message ?: context.getString(R.string.error_action_failed)))
             } finally {
                 // The reject dialog stays open (spinning) until the call settles.
                 _state.update { it.copy(pendingAction = null, showRejectDialog = false) }

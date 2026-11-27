@@ -16,6 +16,7 @@ import androidx.compose.material.icons.automirrored.filled.ReceiptLong
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -78,6 +79,7 @@ fun RequestDetailScreen(
 
     var showChecklistSheet by remember { mutableStateOf(false) }
     var showPhotoPicker by remember { mutableStateOf(false) }
+    var confirmingCancel by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(requestId) { viewModel.loadRequest(requestId) }
     LaunchedEffect(Unit) {
@@ -155,6 +157,21 @@ fun RequestDetailScreen(
         )
     }
 
+    // Cancel request asks first; the dialog spins until the call settles, then closes.
+    DismissWhenFinished(state.pendingAction == RequestAction.CANCEL) { confirmingCancel = false }
+    if (confirmingCancel) {
+        ConfirmDialog(
+            onDismiss = { confirmingCancel = false },
+            onConfirm = { viewModel.cancel(requestId) },
+            icon = Icons.Default.Cancel,
+            title = stringResource(R.string.dialog_cancel_title),
+            message = stringResource(R.string.dialog_cancel_message),
+            confirmLabel = stringResource(R.string.cancel_request),
+            isDestructive = true,
+            confirmLoading = state.pendingAction == RequestAction.CANCEL
+        )
+    }
+
     // Admin: resolve the dispute on this pickup
     if (state.showResolveDialog) {
         ResolveDisputeDialog(
@@ -187,7 +204,21 @@ fun RequestDetailScreen(
         containerColor = MaterialTheme.colorScheme.background,
         contentWindowInsets = KeyboardOrNavigationBar,
         snackbarHost = { ClearChainSnackbarHost(snackbarHostState) },
-        bottomBar = { }
+        bottomBar = {
+            if (req != null && viewer != null) {
+                RequestDetailBar(
+                    request = req,
+                    viewer = viewer,
+                    isMyRequest = isMyRequest,
+                    pendingAction = state.pendingAction,
+                    onApprove = { viewModel.approve(requestId) },
+                    onReject = { viewModel.showRejectDialog() },
+                    onMarkReady = { viewModel.markReady(requestId) },
+                    onCancel = { confirmingCancel = true },
+                    onConfirmPickup = { showChecklistSheet = true }
+                )
+            }
+        }
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
             ScreenTitleRow(
@@ -240,11 +271,6 @@ fun RequestDetailScreen(
                             viewModel.submitDispute(requestId, reason, statement, photo)
                         },
                         onOpenResolveDialog = { viewModel.openResolveDialog() },
-                        onApprove = { viewModel.approve(requestId) },
-                        onReject = { viewModel.showRejectDialog() },
-                        onMarkReady = { viewModel.markReady(requestId) },
-                        onCancel = { viewModel.cancel(requestId) },
-                        onConfirmPickup = { showChecklistSheet = true },
                         onNavigateToPublicProfile = onNavigateToPublicProfile,
                         onShowRatingSheet = { viewModel.openRatingSheet() }
                     )
@@ -272,11 +298,6 @@ private fun RequestDetailContent(
     onCloseDispute: () -> Unit,
     onSubmitDispute: (NgoDisputeReason, String, Uri?) -> Unit,
     onOpenResolveDialog: () -> Unit,
-    onApprove: () -> Unit,
-    onReject: () -> Unit,
-    onMarkReady: () -> Unit,
-    onCancel: () -> Unit,
-    onConfirmPickup: () -> Unit,
     onNavigateToPublicProfile: (String) -> Unit,
     onShowRatingSheet: () -> Unit
 ) {
@@ -342,17 +363,6 @@ private fun RequestDetailContent(
             }
         }
 
-        LegacyActions(
-            req = req,
-            state = state,
-            viewer = viewer,
-            isMyRequest = isMyRequest,
-            onApprove = onApprove,
-            onReject = onReject,
-            onMarkReady = onMarkReady,
-            onCancel = onCancel,
-            onConfirmPickup = onConfirmPickup
-        )
     }
 }
 
@@ -464,72 +474,6 @@ private fun MyReportSection(state: RequestDetailState, onOpenDispute: () -> Unit
                 )
             }
         }
-    }
-}
-
-/** Today's in-content action buttons, until the bottom bar takes them over. */
-@Composable
-private fun LegacyActions(
-    req: PickupRequest,
-    state: RequestDetailState,
-    viewer: OrganizationType,
-    isMyRequest: Boolean,
-    onApprove: () -> Unit,
-    onReject: () -> Unit,
-    onMarkReady: () -> Unit,
-    onCancel: () -> Unit,
-    onConfirmPickup: () -> Unit
-) {
-    if (!isMyRequest) return
-    val busy = state.pendingAction != null
-    val isNgo = viewer == OrganizationType.NGO
-    val isGrocery = viewer == OrganizationType.GROCERY
-    if (isNgo && req.status == PickupRequestStatus.READY) {
-        ClearChainButton(
-            text = stringResource(R.string.action_confirm_pickup_photo),
-            onClick = onConfirmPickup,
-            enabled = !busy,
-            icon = Icons.Default.PhotoCamera
-        )
-    }
-    if (isGrocery && req.status == PickupRequestStatus.PENDING) {
-        EqualOrStackedRow {
-            ClearChainOutlinedButton(
-                text = stringResource(R.string.reject),
-                onClick = onReject,
-                enabled = !busy,
-                icon = Icons.Default.Close,
-                contentColor = MaterialTheme.colorScheme.error,
-                fillMaxWidth = true
-            )
-            ClearChainButton(
-                text = stringResource(R.string.approve),
-                onClick = onApprove,
-                enabled = !busy,
-                loading = state.pendingAction == RequestAction.APPROVE,
-                icon = Icons.Default.Check
-            )
-        }
-    }
-    if (isGrocery && req.status == PickupRequestStatus.APPROVED) {
-        ClearChainButton(
-            text = stringResource(R.string.action_mark_ready),
-            onClick = onMarkReady,
-            enabled = !busy,
-            loading = state.pendingAction == RequestAction.MARK_READY,
-            icon = Icons.Default.Check
-        )
-    }
-    if (isNgo && req.status == PickupRequestStatus.PENDING) {
-        ClearChainOutlinedButton(
-            text = stringResource(R.string.cancel_request),
-            onClick = onCancel,
-            enabled = !busy,
-            loading = state.pendingAction == RequestAction.CANCEL,
-            icon = Icons.Default.Cancel,
-            contentColor = MaterialTheme.colorScheme.error,
-            fillMaxWidth = true
-        )
     }
 }
 
