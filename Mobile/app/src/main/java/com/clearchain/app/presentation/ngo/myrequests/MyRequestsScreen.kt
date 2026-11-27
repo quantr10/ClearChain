@@ -6,7 +6,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -14,20 +13,33 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.clearchain.app.R
 import com.clearchain.app.domain.model.FoodCategory
 import com.clearchain.app.domain.model.OrganizationType
 import com.clearchain.app.presentation.components.*
+import com.clearchain.app.ui.theme.CardPadding
+import com.clearchain.app.ui.theme.ListGap
+import com.clearchain.app.ui.theme.ScreenHPadding
 import com.clearchain.app.ui.theme.ScreenPadding
+import com.clearchain.app.ui.theme.ScreenVPadding
 import com.clearchain.app.util.UiEvent
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+/** Uploads a confirm-pickup photo may be retried before the banner stops offering Retry. */
+private const val MAX_UPLOAD_ATTEMPTS = 3
+
+/**
+ * The NGO's Requests tab: its pickup requests grouped by whose turn it is (ready to pick up, waiting for the grocery,
+ * finished), with search, status chips, a sort and a filter sheet. Cancel request and Confirm pickup work from the
+ * cards; a failed proof-photo upload shows a banner that says why and offers a retry.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MyRequestsScreen(
     onNavigateToRequestDetail: (String) -> Unit = {},
@@ -45,7 +57,7 @@ fun MyRequestsScreen(
     LaunchedEffect(Unit) {
         viewModel.uiEvent.collect { event ->
             when (event) {
-                is UiEvent.ShowSnackbar -> snackbarHostState.showSnackbar(event.message, duration = SnackbarDuration.Short)
+                is UiEvent.ShowSnackbar -> launchSnackbar(snackbarHostState, event.message)
                 is UiEvent.Navigate -> onNavigateToRoute(event.route)
                 is UiEvent.ShareFile -> {
                     val intent = Intent(Intent.ACTION_SEND).apply {
@@ -73,127 +85,99 @@ fun MyRequestsScreen(
         containerColor = MaterialTheme.colorScheme.background
     ) { padding ->
         val paneName = stringResource(R.string.nav_requests)
-        Box(
-            modifier = Modifier.fillMaxSize().padding(padding).semantics { paneTitle = paneName }
-        ) {
-            Column(modifier = Modifier.fillMaxSize()) {
-                // Upload error banner with retry
-                AnimatedVisibility(
-                    visible = state.uploadError != null,
-                    enter = fadeIn(),
-                    exit = fadeOut()
-                ) {
-                    Column {
-                        Row(
-                            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)
-                        ) {
-                            ClearChainOutlinedButton(
-                                text = stringResource(R.string.close),
-                                onClick = { viewModel.onEvent(MyRequestsEvent.DismissUploadError) },
-                                enabled = !state.isUploading
-                            )
-                            if (state.uploadAttempts < 3) {
-                                ClearChainButton(
-                                    text = stringResource(R.string.retry),
-                                    onClick = { viewModel.onEvent(MyRequestsEvent.RetryFailedUpload) },
-                                    fillMaxWidth = false,
-                                    loading = state.isUploading,
-                                    icon = Icons.Default.Refresh
-                                )
-                            }
-                        }
-                    }
-                }
+        Column(modifier = Modifier.fillMaxSize().padding(padding).semantics { paneTitle = paneName }) {
+            AnimatedVisibility(
+                visible = state.uploadError != null,
+                enter = fadeIn(),
+                exit = fadeOut()
+            ) {
+                UploadErrorBanner(
+                    message = state.uploadError.orEmpty(),
+                    canRetry = state.uploadAttempts < MAX_UPLOAD_ATTEMPTS,
+                    isUploading = state.isUploading,
+                    onClose = { viewModel.onEvent(MyRequestsEvent.DismissUploadError) },
+                    onRetry = { viewModel.onEvent(MyRequestsEvent.RetryFailedUpload) }
+                )
+            }
 
-                val listAreaState = when {
-                    state.isLoading && state.allRequests.isEmpty() -> ListAreaState.Loading
-                    state.error != null && state.allRequests.isEmpty() -> ListAreaState.Error(
-                        title = stringResource(R.string.error_generic),
-                        message = state.error,
-                        onRetry = { viewModel.onEvent(MyRequestsEvent.LoadRequests) }
+            val listAreaState = when {
+                state.isLoading && state.allRequests.isEmpty() -> ListAreaState.Loading
+                state.error != null && state.allRequests.isEmpty() -> ListAreaState.Error(
+                    title = stringResource(R.string.error_generic),
+                    message = state.error,
+                    onRetry = { viewModel.onEvent(MyRequestsEvent.LoadRequests) }
+                )
+                state.filteredRequests.isEmpty() -> if (state.allRequests.isEmpty()) {
+                    ListAreaState.Empty(
+                        icon = Icons.Default.Inbox,
+                        title = stringResource(R.string.empty_no_pickup_requests),
+                        subtitle = stringResource(R.string.empty_requests_ngo_subtitle),
+                        actionLabel = stringResource(R.string.empty_action_browse_food),
+                        onAction = onBrowseFood
                     )
-                    state.filteredRequests.isEmpty() -> if (state.allRequests.isEmpty()) {
-                        ListAreaState.Empty(
-                            icon = Icons.Default.Inbox,
-                            title = stringResource(R.string.empty_no_pickup_requests),
-                            subtitle = stringResource(R.string.empty_requests_ngo_subtitle),
-                            actionLabel = stringResource(R.string.empty_action_browse_food),
-                            onAction = onBrowseFood
-                        )
-                    } else {
-                        ListAreaState.Empty(
-                            icon = Icons.Default.FilterAlt,
-                            title = stringResource(R.string.empty_no_requests_filter),
-                            subtitle = stringResource(R.string.empty_try_filters)
-                        )
-                    }
-                    else -> ListAreaState.Content
-                }
-
-                ListScreenHeader {
-                    ListHeaderSearchRow(
-                        query = state.searchQuery,
-                        onQueryChange = { viewModel.onEvent(MyRequestsEvent.SearchQueryChanged(it)) },
-                        placeholder = stringResource(R.string.hint_search_by_item_grocery)
-                    ) {
-                        ClearChainActionIconButton(
-                            icon = Icons.Default.FileDownload,
-                            contentDescription = stringResource(R.string.export_csv),
-                            onClick = { viewModel.onEvent(MyRequestsEvent.ExportCsv) }
-                        )
-                        BadgedBox(
-                            badge = {
-                                if (state.activeFilterCount > 0) Badge { Text(state.activeFilterCount.toString()) }
-                            }
-                        ) {
-                            ClearChainActionIconButton(
-                                icon = Icons.Default.Tune,
-                                contentDescription = stringResource(R.string.advanced_filters),
-                                onClick = { viewModel.onEvent(MyRequestsEvent.ShowFilterSheet) }
-                            )
-                        }
-                    }
-
-                    FilterChipsRow(
-                        filters = state.availableStatusFilters,
-                        selectedFilter = state.selectedStatus,
-                        onFilterSelected = { viewModel.onEvent(MyRequestsEvent.StatusFilterChanged(it)) }
+                } else {
+                    ListAreaState.Empty(
+                        icon = Icons.Default.FilterAlt,
+                        title = stringResource(R.string.empty_no_requests_filter),
+                        subtitle = stringResource(R.string.empty_try_filters)
                     )
+                }
+                else -> ListAreaState.Content
+            }
 
-                    if (listAreaState is ListAreaState.Content) {
-                        ResultsCountAndSort(
-                            count = state.filteredRequests.size,
-                            countLabel = R.plurals.n_requests,
-                            selectedSort = state.selectedSort,
-                            onSortSelected = { viewModel.onEvent(MyRequestsEvent.SortOptionChanged(it)) },
-                            sortOptions = state.availableSortOptions
-                        )
-                    }
+            ListScreenHeader {
+                ListHeaderSearchRow(
+                    query = state.searchQuery,
+                    onQueryChange = { viewModel.onEvent(MyRequestsEvent.SearchQueryChanged(it)) },
+                    placeholder = stringResource(R.string.hint_search_by_item_grocery)
+                ) {
+                    ClearChainActionIconButton(
+                        icon = Icons.Default.FileDownload,
+                        contentDescription = stringResource(R.string.export_csv),
+                        onClick = { viewModel.onEvent(MyRequestsEvent.ExportCsv) }
+                    )
+                    RequestFilterButton(
+                        activeCount = state.activeFilterCount,
+                        onClick = { viewModel.onEvent(MyRequestsEvent.ShowFilterSheet) }
+                    )
                 }
 
-                ListArea(
-                    state = listAreaState,
-                    isRefreshing = state.isRefreshing,
-                    onRefresh = { viewModel.onEvent(MyRequestsEvent.RefreshRequests) },
-                    modifier = Modifier.fillMaxWidth().weight(1f)
-                ) {
-                    LazyColumn(
-                        contentPadding = ScreenPadding,
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        items(state.filteredRequests, key = { it.id }) { request ->
-                            RequestCard(
-                                request = request,
-                                viewer = OrganizationType.NGO,
-                                onOpen = { onNavigateToRequestDetail(request.id) },
-                                onCancel = { viewModel.onEvent(MyRequestsEvent.CancelRequest(request.id)) },
-                                onConfirmPickup = { showChecklistForId = request.id },
-                                pendingAction = state.pendingActions[request.id]
-                            )
-                        }
+                FilterChipsRow(
+                    filters = state.availableStatusFilters,
+                    selectedFilter = state.selectedStatus,
+                    onFilterSelected = { viewModel.onEvent(MyRequestsEvent.StatusFilterChanged(it)) }
+                )
 
-                        item { Spacer(Modifier.height(16.dp)) }
+                if (listAreaState is ListAreaState.Content) {
+                    ResultsCountAndSort(
+                        count = state.filteredRequests.size,
+                        countLabel = R.plurals.n_requests,
+                        selectedSort = state.selectedSort,
+                        onSortSelected = { viewModel.onEvent(MyRequestsEvent.SortOptionChanged(it)) },
+                        sortOptions = state.availableSortOptions
+                    )
+                }
+            }
+
+            ListArea(
+                state = listAreaState,
+                isRefreshing = state.isRefreshing,
+                onRefresh = { viewModel.onEvent(MyRequestsEvent.RefreshRequests) },
+                modifier = Modifier.fillMaxWidth().weight(1f)
+            ) {
+                LazyColumn(
+                    contentPadding = ScreenPadding,
+                    verticalArrangement = Arrangement.spacedBy(ListGap)
+                ) {
+                    requestSectionItems(state.filteredRequests, OrganizationType.NGO) { request ->
+                        RequestCard(
+                            request = request,
+                            viewer = OrganizationType.NGO,
+                            onOpen = { onNavigateToRequestDetail(request.id) },
+                            onCancel = { viewModel.onEvent(MyRequestsEvent.CancelRequest(request.id)) },
+                            onConfirmPickup = { showChecklistForId = request.id },
+                            pendingAction = state.pendingActions[request.id]
+                        )
                     }
                 }
             }
@@ -227,6 +211,75 @@ fun MyRequestsScreen(
     }
 }
 
+/**
+ * Why a proof-photo upload failed (with the attempt count the ViewModel adds), and the ways out: Close, and Retry
+ * while attempts remain. The buttons wrap below the text when they don't fit beside each other.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun UploadErrorBanner(
+    message: String,
+    canRetry: Boolean,
+    isUploading: Boolean,
+    onClose: () -> Unit,
+    onRetry: () -> Unit
+) {
+    ClearChainCard(
+        modifier = Modifier.padding(horizontal = ScreenHPadding, vertical = ScreenVPadding),
+        containerColor = MaterialTheme.colorScheme.errorContainer,
+        contentColor = MaterialTheme.colorScheme.onErrorContainer
+    ) {
+        Column(
+            modifier = Modifier.padding(CardPadding),
+            verticalArrangement = Arrangement.spacedBy(ListGap)
+        ) {
+            Text(message, style = MaterialTheme.typography.bodySmall)
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(ListGap, Alignment.End),
+                verticalArrangement = Arrangement.spacedBy(ListGap)
+            ) {
+                ClearChainOutlinedButton(
+                    text = stringResource(R.string.close),
+                    onClick = onClose,
+                    enabled = !isUploading
+                )
+                if (canRetry) {
+                    ClearChainButton(
+                        text = stringResource(R.string.retry),
+                        onClick = onRetry,
+                        fillMaxWidth = false,
+                        loading = isUploading,
+                        icon = Icons.Default.Refresh
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** The filter button, named by what it opens and how many filters are on; its badge is only drawn. */
+@Composable
+private fun RequestFilterButton(activeCount: Int, onClick: () -> Unit) {
+    BadgedBox(
+        badge = {
+            if (activeCount > 0) {
+                Badge(Modifier.clearAndSetSemantics {}) { Text(activeCount.toString()) }
+            }
+        }
+    ) {
+        ClearChainActionIconButton(
+            icon = Icons.Default.Tune,
+            contentDescription = if (activeCount > 0) {
+                pluralStringResource(R.plurals.cd_open_filters_active, activeCount, activeCount)
+            } else {
+                stringResource(R.string.cd_open_filters)
+            },
+            onClick = onClick
+        )
+    }
+}
+
 // ── Advanced filter bottom sheet ─────────────────────────────────────────────
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
@@ -239,10 +292,11 @@ private fun MyRequestsFilterSheet(
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
         FilterSheetContent {
-            Row(
+            FlowRow(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+                verticalArrangement = Arrangement.spacedBy(ListGap),
+                itemVerticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
                     stringResource(R.string.advanced_filters),
@@ -259,8 +313,8 @@ private fun MyRequestsFilterSheet(
 
             FilterSection(title = stringResource(R.string.filter_category)) {
                 FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(ListGap),
+                    verticalArrangement = Arrangement.spacedBy(ListGap)
                 ) {
                     FilterChip(
                         selected = state.filterCategory == null,
@@ -295,8 +349,9 @@ private fun MyRequestsFilterSheet(
                 onExpiresByChanged = { onEvent(MyRequestsEvent.FilterExpiresByChanged(it)) }
             )
 
+            val shownCount = state.filteredRequests.size
             ClearChainButton(
-                text = stringResource(R.string.action_apply_filters),
+                text = pluralStringResource(R.plurals.filters_show_requests, shownCount, shownCount),
                 onClick = onDismiss,
                 modifier = Modifier.fillMaxWidth()
             )
