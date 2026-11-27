@@ -1,13 +1,11 @@
 package com.clearchain.app.presentation.grocery.listingform
 
-import androidx.annotation.PluralsRes
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoAwesome
-import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -21,13 +19,9 @@ import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -383,31 +377,5 @@ private fun PickupHoursLine(groceryHours: String?, onOpenProfile: () -> Unit) {
                 color = MaterialTheme.colorScheme.primary
             )
         }
-    }
-}
-
-/**
- * "Fix 2 fields to …" above a form's bottom-bar button, in error, as a polite live region. Draws nothing for a
- * [count] of 0.
- */
-@Composable
-fun FixFieldsLine(count: Int, @PluralsRes text: Int, modifier: Modifier = Modifier) {
-    if (count <= 0) return
-    Row(
-        modifier = modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(IconGap)
-    ) {
-        Icon(
-            Icons.Default.ErrorOutline,
-            contentDescription = null,
-            modifier = Modifier.size(DetailIconSize),
-            tint = MaterialTheme.colorScheme.error
-        )
-        Text(
-            text = pluralStringResource(text, count, count),
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.error
-        )
     }
 }

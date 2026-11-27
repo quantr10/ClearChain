@@ -18,7 +18,6 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.clearchain.app.R
 import com.clearchain.app.presentation.components.*
-import com.clearchain.app.presentation.grocery.listingform.FixFieldsLine
 import com.clearchain.app.presentation.grocery.listingform.ListingField
 import com.clearchain.app.presentation.grocery.listingform.ListingFormErrors
 import com.clearchain.app.presentation.grocery.listingform.ListingFormFields

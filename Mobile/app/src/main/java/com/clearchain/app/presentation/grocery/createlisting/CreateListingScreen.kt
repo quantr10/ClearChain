@@ -19,7 +19,6 @@ import com.clearchain.app.domain.model.FoodCategory
 import com.clearchain.app.domain.model.Listing
 import com.clearchain.app.domain.model.ListingStatus
 import com.clearchain.app.presentation.components.*
-import com.clearchain.app.presentation.grocery.listingform.FixFieldsLine
 import com.clearchain.app.presentation.grocery.listingform.ListingField
 import com.clearchain.app.presentation.grocery.listingform.ListingFormErrors
 import com.clearchain.app.presentation.grocery.listingform.ListingFormFields
