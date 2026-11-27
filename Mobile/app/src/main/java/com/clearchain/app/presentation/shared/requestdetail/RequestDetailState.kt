@@ -1,5 +1,6 @@
 package com.clearchain.app.presentation.shared.requestdetail
 
+import com.clearchain.app.data.remote.api.PublicProfileData
 import com.clearchain.app.data.remote.dto.*
 import com.clearchain.app.domain.model.OrganizationType
 import com.clearchain.app.domain.model.PickupRequest

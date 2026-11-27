@@ -37,12 +37,11 @@ class ClearChainApplication : Application() {
      * the next call here picks it up without a process restart.
      */
     override fun getResources(): Resources {
-        if (baseContext == null) return super.getResources()
         val language = LocaleUtils.storedLanguage(this)
         localized?.let { (cached, resources) -> if (cached == language) return resources }
-        val config = Configuration(super.getResources().configuration).apply {
-            setLocale(Locale.forLanguageTag(language))
-        }
+        // A sparse override: only the locale is set, so night mode, density and font scale keep following
+        // the system. A full copy would freeze them at first use.
+        val config = Configuration().apply { setLocale(Locale.forLanguageTag(language)) }
         val resources = createConfigurationContext(config).resources
         localized = language to resources
         return resources

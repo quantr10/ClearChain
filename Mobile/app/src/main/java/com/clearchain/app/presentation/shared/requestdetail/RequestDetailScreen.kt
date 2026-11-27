@@ -91,7 +91,7 @@ fun RequestDetailScreen(
     // The NGO rates a completed pickup from the stars on the screen; the dialog opens at the star tapped.
     if (state.showRatingSheet && req != null && viewer == OrganizationType.NGO && state.myReview == null) {
         RatingDialog(
-            groceryName = req.groceryName,
+            groceryName = req.groceryLabel(),
             initialRating = ratingStart.coerceIn(1, 5),
             isSubmitting = state.isSubmittingReview,
             onDismiss = { viewModel.closeRatingSheet() },
@@ -186,7 +186,7 @@ fun RequestDetailScreen(
     // keep their scroll position for when it closes.
     if (req != null && state.showDisputeSheet && state.myDispute == null) {
         ReportIssueScreen(
-            groceryName = req.groceryName,
+            groceryName = req.groceryLabel(),
             isSubmitting = state.isSubmittingDispute,
             snackbarHostState = snackbarHostState,
             onSubmit = { reason, statement, photo -> viewModel.submitDispute(requestId, reason, statement, photo) },
@@ -223,7 +223,7 @@ fun RequestDetailScreen(
                 modifier = Modifier.padding(horizontal = ScreenHPadding),
                 actions = {
                     if (req != null && isChatVisible) {
-                        val otherName = if (viewer == OrganizationType.NGO) req.groceryName else req.ngoName
+                        val otherName = if (viewer == OrganizationType.NGO) req.groceryLabel() else req.ngoLabel()
                         ClearChainActionIconButton(
                             icon = Icons.AutoMirrored.Filled.Chat,
                             contentDescription = stringResource(R.string.cd_messages_with, otherName),
@@ -346,7 +346,6 @@ private fun RequestDetailContent(
                 pickup()
             }
         }
-
     }
 }
 

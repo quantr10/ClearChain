@@ -19,8 +19,8 @@ data class RequestStatusText(val headline: String, val line: String)
  */
 @Composable
 fun requestStatusText(request: PickupRequest, viewer: OrganizationType): RequestStatusText {
-    val grocery = request.groceryName.ifBlank { stringResource(R.string.label_grocery_party) }
-    val ngo = request.ngoName.ifBlank { stringResource(R.string.label_ngo_party) }
+    val grocery = request.groceryLabel()
+    val ngo = request.ngoLabel()
     val headline = when (request.status) {
         PickupRequestStatus.PENDING -> if (viewer == OrganizationType.GROCERY) {
             stringResource(R.string.request_headline_you_approve)
@@ -51,6 +51,14 @@ fun requestStatusText(request: PickupRequest, viewer: OrganizationType): Request
     }
     return RequestStatusText(headline = headline, line = requestStatusLine(request))
 }
+
+/** The grocery's name as the screens show it, or "Grocery store" when it's blank. */
+@Composable
+fun PickupRequest.groceryLabel(): String = groceryName.ifBlank { stringResource(R.string.label_grocery_party) }
+
+/** The NGO's name as the screens show it, or "NGO" when it's blank. */
+@Composable
+fun PickupRequest.ngoLabel(): String = ngoName.ifBlank { stringResource(R.string.label_ngo_party) }
 
 /** The one date the app has for the request's status. */
 @Composable

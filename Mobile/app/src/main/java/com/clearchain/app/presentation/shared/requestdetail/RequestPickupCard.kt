@@ -24,13 +24,15 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import com.clearchain.app.R
-import com.clearchain.app.data.remote.dto.PublicProfileData
+import com.clearchain.app.data.remote.api.PublicProfileData
 import com.clearchain.app.domain.model.OrganizationType
 import com.clearchain.app.domain.model.PickupRequest
 import com.clearchain.app.presentation.components.AvatarImage
 import com.clearchain.app.presentation.components.CompactDetailRow
 import com.clearchain.app.presentation.components.PartyContactRow
 import com.clearchain.app.presentation.components.SectionCard
+import com.clearchain.app.presentation.components.groceryLabel
+import com.clearchain.app.presentation.components.ngoLabel
 import com.clearchain.app.ui.theme.BorderWidth
 import com.clearchain.app.ui.theme.CardAvatarSize
 import com.clearchain.app.ui.theme.IconGap
@@ -57,7 +59,7 @@ fun RequestPickupCard(
     SectionCard(stringResource(R.string.request_pickup_title)) {
         if (viewer != OrganizationType.ADMIN) {
             val otherId = if (isNgo) request.groceryId else request.ngoId
-            val otherName = if (isNgo) request.groceryName else request.ngoName
+            val otherName = if (isNgo) request.groceryLabel() else request.ngoLabel()
             val otherPicture = if (isNgo) request.groceryProfilePictureUrl else request.ngoProfilePictureUrl
             Row(
                 modifier = Modifier
@@ -142,7 +144,7 @@ fun RequestPickupCard(
                     textColor = MaterialTheme.colorScheme.primary,
                     iconTint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.clickable(
-                        onClickLabel = stringResource(R.string.cd_call_named, request.groceryName)
+                        onClickLabel = stringResource(R.string.cd_call_named, request.groceryLabel())
                     ) { dialPhone(context, phone) }
                 )
             }
@@ -170,7 +172,7 @@ fun RequestPartiesCard(request: PickupRequest, onOpenProfile: (orgId: String) ->
     SectionCard(stringResource(R.string.request_parties_title), contentSpacing = ListGap) {
         PartyContactRow(
             role = stringResource(R.string.label_ngo_party),
-            name = request.ngoName,
+            name = request.ngoLabel(),
             avatarUrl = request.ngoProfilePictureUrl,
             email = request.ngoEmail,
             phone = request.ngoPhone,
@@ -178,7 +180,7 @@ fun RequestPartiesCard(request: PickupRequest, onOpenProfile: (orgId: String) ->
         )
         PartyContactRow(
             role = stringResource(R.string.label_grocery_party),
-            name = request.groceryName,
+            name = request.groceryLabel(),
             avatarUrl = request.groceryProfilePictureUrl,
             email = request.groceryEmail,
             phone = request.groceryPhone,

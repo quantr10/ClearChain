@@ -69,7 +69,7 @@ fun RequestCard(
     var question by rememberSaveable { mutableStateOf<CardQuestion?>(null) }
     DismissWhenFinished(pendingAction != null) { question = null }
     val status = requestStatusText(request, viewer)
-    val otherName = if (viewer == OrganizationType.NGO) request.groceryName else request.ngoName
+    val otherName = if (viewer == OrganizationType.NGO) request.groceryLabel() else request.ngoLabel()
     val otherPicture = if (viewer == OrganizationType.NGO) {
         request.groceryProfilePictureUrl
     } else {
@@ -90,7 +90,12 @@ fun RequestCard(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(ListGap)
             ) {
-                AvatarImage(imageUrl = otherPicture, name = otherName, size = CardAvatarSize)
+                AvatarImage(
+                    imageUrl = otherPicture,
+                    name = otherName,
+                    size = CardAvatarSize,
+                    modifier = Modifier.clearAndSetSemantics {}
+                )
                 Text(
                     text = otherName,
                     style = MaterialTheme.typography.titleMedium,
@@ -174,7 +179,7 @@ fun RequestCard(
         CardQuestion.REJECT -> ConfirmDialog(
             icon = Icons.Default.Cancel,
             title = stringResource(R.string.dialog_reject_title),
-            message = stringResource(R.string.dialog_reject_message, request.ngoName),
+            message = stringResource(R.string.dialog_reject_message, request.ngoLabel()),
             confirmLabel = stringResource(R.string.reject),
             isDestructive = true,
             // Stays open and spinning until the call settles (DismissWhenFinished above).
