@@ -39,7 +39,7 @@ class SettingsStore @Inject constructor(
         // paints the wrong palette and then flips. Both are mirrored here so they can be read
         // synchronously at startup; DataStore stays the source of truth for everything else.
         const val SYNC_PREFS = "settings_sync"
-        private const val SYNC_KEY_LANGUAGE = "language"
+        const val SYNC_KEY_LANGUAGE = "language"
         private const val SYNC_KEY_THEME = "theme"
     }
 

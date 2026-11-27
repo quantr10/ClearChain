@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
 import android.content.res.Configuration
+import com.clearchain.app.data.local.SettingsStore
 import java.util.Locale
 
 /**
@@ -22,6 +23,14 @@ import java.util.Locale
  * so there is no second source of truth to reconcile with.
  */
 object LocaleUtils {
+
+    /**
+     * The language chosen in Settings, read synchronously from the mirror [SettingsStore] keeps for startup, so it
+     * can be used before any resource is resolved.
+     */
+    fun storedLanguage(context: Context): String =
+        context.getSharedPreferences(SettingsStore.SYNC_PREFS, Context.MODE_PRIVATE)
+            .getString(SettingsStore.SYNC_KEY_LANGUAGE, SettingsStore.LANG_EN) ?: SettingsStore.LANG_EN
 
     /**
      * Returns [context] with its resources resolving in [language]. Call from

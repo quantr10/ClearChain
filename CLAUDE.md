@@ -164,7 +164,9 @@ The package is `com.clearchain.app`, split into `data` / `domain` / `presentatio
   user is signed out once.
 - **Strings.** Every user-visible string must exist in both `res/values/strings.xml` (en) and
   `res/values-vi/strings.xml` (vi). Counts use `<plurals>`. The language switches at runtime from
-  Settings, which is why the bundle's language split is disabled.
+  Settings, which is why the bundle's language split is disabled. `ClearChainApplication` resolves
+  resources in that language too, so a ViewModel's `context.getString` through `@ApplicationContext`
+  is translated.
 - **Theme tokens.** `ui/theme` mirrors the ClearChain design system: `Color.kt` (with `ExpiryColors`
   and `OnBrandGradient`), `Type.kt` (plus the wordmark and eyebrow styles), `Shape.kt`, `Spacing.kt`,
   `Dimens.kt` (component sizes) and `Alpha.kt` (opacities). Each declaration's KDoc names its design

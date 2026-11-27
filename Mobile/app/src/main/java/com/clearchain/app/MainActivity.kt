@@ -62,11 +62,9 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun attachBaseContext(newBase: Context) {
-        // Apply the stored locale before the Activity inflates any resources. Read straight from
+        // Apply the stored locale before the Activity inflates any resources. It's read straight from
         // SharedPreferences because DataStore is suspend-only and this runs before onCreate.
-        val lang = newBase.getSharedPreferences(SettingsStore.SYNC_PREFS, Context.MODE_PRIVATE)
-            .getString("language", SettingsStore.LANG_EN) ?: SettingsStore.LANG_EN
-        super.attachBaseContext(LocaleUtils.wrap(newBase, lang))
+        super.attachBaseContext(LocaleUtils.wrap(newBase, LocaleUtils.storedLanguage(newBase)))
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {

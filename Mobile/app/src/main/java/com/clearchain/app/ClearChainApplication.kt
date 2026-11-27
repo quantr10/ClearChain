@@ -1,11 +1,15 @@
 package com.clearchain.app
 
 import android.app.Application
+import android.content.res.Configuration
+import android.content.res.Resources
 import android.util.Log
 import com.clearchain.app.data.remote.signalr.RealtimeLifecycleObserver
 import com.clearchain.app.domain.usecase.fcm.RegisterFCMTokenUseCase
+import com.clearchain.app.util.LocaleUtils
 import com.google.firebase.FirebaseApp
 import dagger.hilt.android.HiltAndroidApp
+import java.util.Locale
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -22,6 +26,27 @@ class ClearChainApplication : Application() {
     lateinit var registerFCMTokenUseCase: RegisterFCMTokenUseCase
 
     private val applicationScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    /** The resources for the last language read, rebuilt when Settings stores another. */
+    @Volatile
+    private var localized: Pair<String, Resources>? = null
+
+    /**
+     * Resolves in the language chosen in Settings, not the phone's, so text a ViewModel builds through
+     * `@ApplicationContext` matches the screens. Settings recreates the Activity after storing a new language, and
+     * the next call here picks it up without a process restart.
+     */
+    override fun getResources(): Resources {
+        if (baseContext == null) return super.getResources()
+        val language = LocaleUtils.storedLanguage(this)
+        localized?.let { (cached, resources) -> if (cached == language) return resources }
+        val config = Configuration(super.getResources().configuration).apply {
+            setLocale(Locale.forLanguageTag(language))
+        }
+        val resources = createConfigurationContext(config).resources
+        localized = language to resources
+        return resources
+    }
 
     override fun onCreate() {
         super.onCreate()
