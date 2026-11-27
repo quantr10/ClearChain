@@ -355,7 +355,7 @@ fun NavGraph(
 
         destination(
             route = Screen.RequestDetail.route,
-            insets = SystemBarInsets.Both,
+            insets = SystemBarInsets.StatusBar,
             arguments = listOf(navArgument("requestId") { type = NavType.StringType }),
             deepLinks = listOf(navDeepLink { uriPattern = "clearchain://request/{requestId}" })
         ) { backStackEntry ->

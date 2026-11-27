@@ -542,7 +542,6 @@
 
     <!-- My Requests -->
     <string name="action_show">Show</string>
-    <string name="cd_download_receipt">Download receipt</string>
     <string name="label_expires_date">Expires %1$s</string>
 
     <!-- NGO Dashboard -->
@@ -761,6 +760,8 @@
     <string name="label_date_at_time">%1$s at %2$s</string>
     <string name="label_km_away">%1$.1f km away</string>
     <string name="cd_call_named">Call %1$s</string>
+    <string name="cd_messages_with">Messages with %1$s</string>
+    <string name="cd_share_receipt">Share receipt</string>
     <string name="label_submitted_on_at">Submitted on %1$s at %2$s</string>
     <string name="checklist_item_1">Quantity matches the requested amount</string>
     <string name="checklist_item_2">Items are correctly packaged / sealed</string>

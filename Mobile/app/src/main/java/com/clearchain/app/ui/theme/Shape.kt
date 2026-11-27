@@ -30,3 +30,9 @@ val ActionCardShape = RoundedCornerShape(16.dp)
 
 /** Design system `thumbnail-shape`: product thumbnails. */
 val ThumbnailShape = RoundedCornerShape(8.dp)
+
+/** A chat message you sent: rounded, with a tight top-end corner pointing at your side; no design-system token yet. */
+val ChatBubbleMineShape = RoundedCornerShape(topStart = 16.dp, topEnd = 4.dp, bottomStart = 16.dp, bottomEnd = 16.dp)
+
+/** A chat message the other party sent, its tight corner at the top start; no design-system token yet. */
+val ChatBubbleTheirsShape = RoundedCornerShape(topStart = 4.dp, topEnd = 16.dp, bottomStart = 16.dp, bottomEnd = 16.dp)

@@ -8,21 +8,11 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.*
 import androidx.compose.foundation.gestures.rememberTransformableState
 import androidx.compose.foundation.gestures.transformable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Chat
 import androidx.compose.material.icons.automirrored.filled.ReceiptLong
-import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -37,8 +27,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -51,16 +39,19 @@ import com.clearchain.app.domain.model.PickupRequestStatus
 import com.clearchain.app.presentation.components.*
 import com.clearchain.app.presentation.dispute.NgoDisputeReason
 import com.clearchain.app.ui.theme.CardShape
+import com.clearchain.app.ui.theme.ListGap
 import com.clearchain.app.ui.theme.ProofPhotoHeight
 import com.clearchain.app.ui.theme.ScreenHPadding
 import com.clearchain.app.ui.theme.ScreenPadding
-import com.clearchain.app.ui.theme.ShapeMedium
-import com.clearchain.app.util.DateTimeUtils
 import com.clearchain.app.util.UiEvent
 import kotlinx.coroutines.flow.*
 
 // ── Screen ───────────────────────────────────────────────────────────────────
 
+/**
+ * One pickup request, as its grocery, its NGO or an admin sees it: where it stands, who it's with, what it holds,
+ * and what to do next. Messages and the receipt sit in the title row; the next step stays in a bar at the bottom.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RequestDetailScreen(
@@ -73,20 +64,17 @@ fun RequestDetailScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     val context = LocalContext.current
     var showChatSheet by remember { mutableStateOf(false) }
+    // Hoisted, so the details come back where they were after the report form closes.
+    val detailsScroll = rememberScrollState()
 
     val req = state.request
-    val isGrocery = state.currentUserType == OrganizationType.GROCERY
-    val isNgo = state.currentUserType == OrganizationType.NGO
-    val isAdmin = state.currentUserType == OrganizationType.ADMIN
-    val isMyRequest = req != null && when {
-        isGrocery -> req.groceryId == state.currentUserId
-        isNgo -> req.ngoId == state.currentUserId
+    val viewer = state.currentUserType
+    val isMyRequest = req != null && when (viewer) {
+        OrganizationType.GROCERY -> req.groceryId == state.currentUserId
+        OrganizationType.NGO -> req.ngoId == state.currentUserId
         else -> false
     }
-    val isChatVisible = isMyRequest &&
-        req.status != PickupRequestStatus.COMPLETED &&
-        req.status != PickupRequestStatus.CANCELLED &&
-        req.status != PickupRequestStatus.REJECTED
+    val isChatVisible = req != null && isMyRequest && !req.status.isFinished
 
     var showChecklistSheet by remember { mutableStateOf(false) }
     var showPhotoPicker by remember { mutableStateOf(false) }
@@ -95,7 +83,7 @@ fun RequestDetailScreen(
     LaunchedEffect(Unit) {
         viewModel.uiEvent.collect { event ->
             when (event) {
-                is UiEvent.ShowSnackbar -> snackbarHostState.showSnackbar(event.message, duration = SnackbarDuration.Short)
+                is UiEvent.ShowSnackbar -> launchSnackbar(snackbarHostState, event.message)
                 is UiEvent.ShareFile -> {
                     val intent = Intent(Intent.ACTION_SEND).apply {
                         type = event.mimeType
@@ -110,7 +98,7 @@ fun RequestDetailScreen(
     }
 
     // Auto rating sheet on first view after completion (NGO only)
-    if (state.showAutoRatingSheet && req != null && isNgo && state.myReview == null) {
+    if (state.showAutoRatingSheet && req != null && viewer == OrganizationType.NGO && state.myReview == null) {
         RatingDialog(
             isSubmitting = state.isSubmittingReview,
             onDismiss = { viewModel.dismissAutoRatingSheet() },
@@ -118,8 +106,8 @@ fun RequestDetailScreen(
         )
     }
 
-    // Manual rating sheet from "Show" button (NGO only)
-    if (state.showRatingSheet && req != null && isNgo && state.myReview == null) {
+    // Manual rating sheet (NGO only)
+    if (state.showRatingSheet && req != null && viewer == OrganizationType.NGO && state.myReview == null) {
         RatingDialog(
             isSubmitting = state.isSubmittingReview,
             onDismiss = { viewModel.closeRatingSheet() },
@@ -182,48 +170,24 @@ fun RequestDetailScreen(
         )
     }
 
-    // Chat bottom sheet
     if (showChatSheet) {
-        ModalBottomSheet(onDismissRequest = { showChatSheet = false }) {
-            Column(
-                modifier = Modifier.padding(horizontal = 16.dp).padding(bottom = 24.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Text(
-                    stringResource(R.string.label_messages_section),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold
-                )
-                ChatSection(
-                    messages = state.messages,
-                    currentUserId = state.currentUserId ?: "",
-                    messageInput = state.messageInput,
-                    isSending = state.isSendingMessage,
-                    isLoading = state.isLoadingMessages,
-                    onInputChanged = { viewModel.onMessageInputChanged(it) },
-                    onSend = { viewModel.sendMessage(requestId) }
-                )
-            }
-        }
+        ChatSheet(
+            messages = state.messages,
+            currentUserId = state.currentUserId ?: "",
+            messageInput = state.messageInput,
+            isSending = state.isSendingMessage,
+            isLoading = state.isLoadingMessages,
+            onInputChanged = { viewModel.onMessageInputChanged(it) },
+            onSend = { viewModel.sendMessage(requestId) },
+            onDismiss = { showChatSheet = false }
+        )
     }
 
-    FabScaffold(
-        snackbarHostState = snackbarHostState,
-        floatingActionButton = {
-            if (isChatVisible) {
-                SmallFloatingActionButton(
-                    onClick = {
-                        showChatSheet = true
-                        viewModel.loadMessages(requestId)
-                    },
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary
-                ) {
-                    Icon(Icons.AutoMirrored.Filled.Chat, contentDescription = stringResource(R.string.label_messages_section))
-                }
-            }
-        },
-        containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
+    Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
+        contentWindowInsets = KeyboardOrNavigationBar,
+        snackbarHost = { ClearChainSnackbarHost(snackbarHostState) },
+        bottomBar = { }
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
             ScreenTitleRow(
@@ -232,10 +196,20 @@ fun RequestDetailScreen(
                 onBack = onNavigateBack,
                 modifier = Modifier.padding(horizontal = ScreenHPadding),
                 actions = {
-                    if (isMyRequest && req.status == PickupRequestStatus.COMPLETED) {
+                    if (req != null && isChatVisible) {
+                        val otherName = if (viewer == OrganizationType.NGO) req.groceryName else req.ngoName
+                        ClearChainActionIconButton(
+                            icon = Icons.AutoMirrored.Filled.Chat,
+                            contentDescription = stringResource(R.string.cd_messages_with, otherName),
+                            onClick = {
+                                showChatSheet = true
+                                viewModel.loadMessages(requestId)
+                            }
+                        )
+                    } else if (req != null && isMyRequest && req.status == PickupRequestStatus.COMPLETED) {
                         ClearChainActionIconButton(
                             icon = Icons.AutoMirrored.Filled.ReceiptLong,
-                            contentDescription = stringResource(R.string.cd_download_receipt),
+                            contentDescription = stringResource(R.string.cd_share_receipt),
                             onClick = { viewModel.generateReceipt() },
                             loading = state.isGeneratingReceipt
                         )
@@ -252,18 +226,14 @@ fun RequestDetailScreen(
                         actionLabel = stringResource(R.string.retry),
                         onAction = { viewModel.loadRequest(requestId) }
                     )
-                    req != null -> RequestDetailContent(
+                    // The viewer is read from storage; until it's known, which sections show isn't either.
+                    req != null && viewer == null -> LoadingState(Modifier.fillMaxSize())
+                    req != null && viewer != null -> RequestDetailContent(
                         req = req,
                         state = state,
-                        isGrocery = isGrocery,
-                        isNgo = isNgo,
-                        isAdmin = isAdmin,
+                        viewer = viewer,
                         isMyRequest = isMyRequest,
-                        // Only the NGO that owns a completed pickup can dispute it, and only once; after
-                        // that the same button opens the submitted dispute read-only.
-                        showDisputeButton = isNgo && isMyRequest &&
-                            state.disputeChecked &&
-                            req.status == PickupRequestStatus.COMPLETED,
+                        scrollState = detailsScroll,
                         onOpenDispute = { viewModel.openDisputeSheet() },
                         onCloseDispute = { viewModel.closeDisputeSheet() },
                         onSubmitDispute = { reason, statement, photo ->
@@ -276,8 +246,7 @@ fun RequestDetailScreen(
                         onCancel = { viewModel.cancel(requestId) },
                         onConfirmPickup = { showChecklistSheet = true },
                         onNavigateToPublicProfile = onNavigateToPublicProfile,
-                        onShowRatingSheet = { viewModel.openRatingSheet() },
-                        groceryProfile = state.groceryProfile
+                        onShowRatingSheet = { viewModel.openRatingSheet() }
                     )
                 }
             }
@@ -287,15 +256,18 @@ fun RequestDetailScreen(
 
 // ── Main content ─────────────────────────────────────────────────────────────
 
+/**
+ * The sections, in the order the viewer needs them. While a request is active, the grocery and the NGO see when and
+ * where (Pickup) before what (Items); once it's finished, the rating comes first and the items before the pickup. The
+ * admin sees both parties and the dispute right after the status.
+ */
 @Composable
 private fun RequestDetailContent(
     req: PickupRequest,
     state: RequestDetailState,
-    isGrocery: Boolean,
-    isNgo: Boolean,
-    isAdmin: Boolean,
+    viewer: OrganizationType,
     isMyRequest: Boolean,
-    showDisputeButton: Boolean,
+    scrollState: ScrollState,
     onOpenDispute: () -> Unit,
     onCloseDispute: () -> Unit,
     onSubmitDispute: (NgoDisputeReason, String, Uri?) -> Unit,
@@ -306,210 +278,258 @@ private fun RequestDetailContent(
     onCancel: () -> Unit,
     onConfirmPickup: () -> Unit,
     onNavigateToPublicProfile: (String) -> Unit,
-    onShowRatingSheet: () -> Unit,
-    groceryProfile: PublicProfileData? = null
+    onShowRatingSheet: () -> Unit
 ) {
+    if (state.showDisputeSheet && state.myDispute == null) {
+        DisputeDialog(
+            isSubmitting = state.isSubmittingDispute,
+            onDismiss = onCloseDispute,
+            onSubmit = onSubmitDispute
+        )
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .verticalScroll(rememberScrollState())
+            .verticalScroll(scrollState)
             .padding(ScreenPadding),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+        verticalArrangement = Arrangement.spacedBy(ListGap)
     ) {
-        if (isAdmin) RequestPartiesCard(request = req, onOpenProfile = onNavigateToPublicProfile)
-
-        if (state.showDisputeSheet && state.myDispute == null) {
-            DisputeDialog(
-                isSubmitting = state.isSubmittingDispute,
-                onDismiss = onCloseDispute,
-                onSubmit = onSubmitDispute
-            )
-        }
-
-        state.currentUserType?.let { viewer -> RequestStatusCard(request = req, viewer = viewer) }
-
-        // ── Description card ─────────────────────────────────────────────────
-        if (!req.listingDescription.isNullOrBlank()) {
-            SectionCard(stringResource(R.string.label_description)) {
-                Text(
-                    req.listingDescription.orEmpty(),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        }
-
-        RequestItemsCard(request = req)
-
-        state.currentUserType?.let { viewer ->
+        val pickup: @Composable () -> Unit = {
             RequestPickupCard(
                 request = req,
                 viewer = viewer,
-                groceryProfile = groceryProfile,
+                groceryProfile = state.groceryProfile,
                 onOpenProfile = onNavigateToPublicProfile
             )
         }
+        val items: @Composable () -> Unit = {
+            RequestItemsCard(request = req)
+            RequestDescription(req)
+        }
+        val completed = req.status == PickupRequestStatus.COMPLETED
 
-        // Admin: the dispute on this pickup, right after the request details it refers to.
-        state.adminDispute?.let { dispute ->
-            AdminDisputeSection(
-                dispute = dispute,
-                onResolve = onOpenResolveDialog
+        RequestStatusCard(request = req, viewer = viewer)
+        when {
+            viewer == OrganizationType.ADMIN -> {
+                RequestPartiesCard(request = req, onOpenProfile = onNavigateToPublicProfile)
+                state.adminDispute?.let { dispute -> AdminDisputeSection(dispute = dispute, onResolve = onOpenResolveDialog) }
+                if (completed) NgoRatingSection(state, showMissing = false)
+                items()
+                pickup()
+                ProofPhotoSection(req)
+            }
+            !req.status.isFinished -> {
+                pickup()
+                items()
+            }
+            completed && viewer == OrganizationType.NGO -> {
+                if (isMyRequest) MyRatingSection(state, onShowRatingSheet)
+                items()
+                pickup()
+                if (isMyRequest && state.disputeChecked) MyReportSection(state, onOpenDispute)
+                ProofPhotoSection(req)
+            }
+            completed -> {
+                if (isMyRequest) NgoRatingSection(state, showMissing = true)
+                items()
+                pickup()
+                ProofPhotoSection(req)
+            }
+            else -> {
+                items()
+                pickup()
+            }
+        }
+
+        LegacyActions(
+            req = req,
+            state = state,
+            viewer = viewer,
+            isMyRequest = isMyRequest,
+            onApprove = onApprove,
+            onReject = onReject,
+            onMarkReady = onMarkReady,
+            onCancel = onCancel,
+            onConfirmPickup = onConfirmPickup
+        )
+    }
+}
+
+/** The listing's own description, which only requests made before carts carry. */
+@Composable
+private fun RequestDescription(req: PickupRequest) {
+    val description = req.listingDescription?.takeIf { it.isNotBlank() } ?: return
+    SectionCard(stringResource(R.string.label_description)) {
+        Text(
+            description,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+/** The proof-of-pickup photo on a completed request, when there is one. */
+@Composable
+private fun ProofPhotoSection(req: PickupRequest) {
+    if (req.status != PickupRequestStatus.COMPLETED) return
+    val url = req.proofPhotoUrl ?: return
+    SectionCard(stringResource(R.string.proof_photo)) {
+        ZoomablePhoto(url = url)
+    }
+}
+
+/**
+ * The rating the NGO gave this pickup, for the grocery that received it ([showMissing]: or a line saying it isn't
+ * rated yet) and for an admin (only once it exists).
+ */
+@Composable
+private fun NgoRatingSection(state: RequestDetailState, showMissing: Boolean) {
+    val review = state.ngoReview
+    if (review != null) {
+        ReviewSection(
+            title = stringResource(R.string.label_ngo_rating),
+            rating = review.rating,
+            comment = review.comment,
+            createdAt = review.createdAt
+        )
+    } else if (showMissing && !state.reviewLoadFailed) {
+        SectionCard(stringResource(R.string.label_ngo_rating)) {
+            NoReviewYet(stringResource(R.string.hint_not_yet_rated))
+        }
+    }
+}
+
+/** The NGO's own rating of a completed pickup, or the way to give one. */
+@Composable
+private fun MyRatingSection(state: RequestDetailState, onShowRatingSheet: () -> Unit) {
+    val myReview = state.myReview
+    if (myReview != null) {
+        ReviewSection(
+            title = stringResource(R.string.your_rating),
+            rating = myReview.rating,
+            comment = myReview.comment,
+            createdAt = myReview.createdAt
+        )
+    } else if (!state.reviewLoadFailed) {
+        SectionCard(stringResource(R.string.label_rate_experience)) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable(onClick = onShowRatingSheet),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    stringResource(R.string.hint_pickup_experience),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.weight(1f)
+                )
+                ClearChainActionIconButton(
+                    icon = Icons.Default.Star,
+                    contentDescription = stringResource(R.string.action_show),
+                    onClick = onShowRatingSheet
+                )
+            }
+        }
+    }
+}
+
+/** The NGO's report on a completed pickup, or the way to send one. */
+@Composable
+private fun MyReportSection(state: RequestDetailState, onOpenDispute: () -> Unit) {
+    val myDispute = state.myDispute
+    if (myDispute != null) {
+        MyDisputeSection(myDispute)
+    } else {
+        SectionCard(stringResource(R.string.open_dispute)) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable(onClick = onOpenDispute),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    stringResource(R.string.hint_dispute_report),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.weight(1f)
+                )
+                ClearChainActionIconButton(
+                    icon = Icons.Default.Flag,
+                    contentDescription = stringResource(R.string.action_file_dispute),
+                    onClick = onOpenDispute
+                )
+            }
+        }
+    }
+}
+
+/** Today's in-content action buttons, until the bottom bar takes them over. */
+@Composable
+private fun LegacyActions(
+    req: PickupRequest,
+    state: RequestDetailState,
+    viewer: OrganizationType,
+    isMyRequest: Boolean,
+    onApprove: () -> Unit,
+    onReject: () -> Unit,
+    onMarkReady: () -> Unit,
+    onCancel: () -> Unit,
+    onConfirmPickup: () -> Unit
+) {
+    if (!isMyRequest) return
+    val busy = state.pendingAction != null
+    val isNgo = viewer == OrganizationType.NGO
+    val isGrocery = viewer == OrganizationType.GROCERY
+    if (isNgo && req.status == PickupRequestStatus.READY) {
+        ClearChainButton(
+            text = stringResource(R.string.action_confirm_pickup_photo),
+            onClick = onConfirmPickup,
+            enabled = !busy,
+            icon = Icons.Default.PhotoCamera
+        )
+    }
+    if (isGrocery && req.status == PickupRequestStatus.PENDING) {
+        EqualOrStackedRow {
+            ClearChainOutlinedButton(
+                text = stringResource(R.string.reject),
+                onClick = onReject,
+                enabled = !busy,
+                icon = Icons.Default.Close,
+                contentColor = MaterialTheme.colorScheme.error,
+                fillMaxWidth = true
+            )
+            ClearChainButton(
+                text = stringResource(R.string.approve),
+                onClick = onApprove,
+                enabled = !busy,
+                loading = state.pendingAction == RequestAction.APPROVE,
+                icon = Icons.Default.Check
             )
         }
-
-        // ── Action buttons ───────────────────────────────────────────────────
-        // Only the button whose call is in flight spins; its siblings are disabled.
-        val busy = state.pendingAction != null
-        if (isMyRequest) {
-            if (isNgo && req.status == PickupRequestStatus.READY) {
-                ClearChainButton(
-                    text = stringResource(R.string.action_confirm_pickup_photo),
-                    onClick = onConfirmPickup,
-                    modifier = Modifier.fillMaxWidth(),
-                    enabled = !busy,
-                    icon = Icons.Default.PhotoCamera
-                )
-            }
-
-            if (isGrocery && req.status == PickupRequestStatus.PENDING) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    ClearChainOutlinedButton(
-                        text = stringResource(R.string.reject),
-                        onClick = onReject,
-                        modifier = Modifier.weight(1f),
-                        enabled = !busy,
-                        icon = Icons.Default.Close,
-                        contentColor = MaterialTheme.colorScheme.error
-                    )
-                    ClearChainButton(
-                        text = stringResource(R.string.approve),
-                        onClick = onApprove,
-                        modifier = Modifier.weight(1f),
-                        enabled = !busy,
-                        loading = state.pendingAction == RequestAction.APPROVE,
-                        icon = Icons.Default.Check
-                    )
-                }
-            }
-
-            if (isGrocery && req.status == PickupRequestStatus.APPROVED) {
-                ClearChainButton(
-                    text = stringResource(R.string.action_mark_ready),
-                    onClick = onMarkReady,
-                    modifier = Modifier.fillMaxWidth(),
-                    enabled = !busy,
-                    loading = state.pendingAction == RequestAction.MARK_READY,
-                    icon = Icons.Default.Check
-                )
-            }
-
-            if (isNgo && req.status == PickupRequestStatus.PENDING) {
-                ClearChainOutlinedButton(
-                    text = stringResource(R.string.cancel_request),
-                    onClick = onCancel,
-                    modifier = Modifier.fillMaxWidth(),
-                    enabled = !busy,
-                    loading = state.pendingAction == RequestAction.CANCEL,
-                    icon = Icons.Default.Cancel,
-                    contentColor = MaterialTheme.colorScheme.error,
-                    fillMaxWidth = true
-                )
-            }
-        }
-
-        // ── Rating card (NGO: submit a rating; grocery and admin: view the one received) ───
-        if (req.status == PickupRequestStatus.COMPLETED && isMyRequest && isNgo) {
-            val myReview = state.myReview
-            if (myReview != null) {
-                // Already rated: the rating itself is the section, nothing to open.
-                ReviewSection(
-                    title = stringResource(R.string.your_rating),
-                    rating = myReview.rating,
-                    comment = myReview.comment,
-                    createdAt = myReview.createdAt
-                )
-            } else if (!state.reviewLoadFailed) {
-                SectionCard(stringResource(R.string.label_rate_experience)) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable(onClick = onShowRatingSheet),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            stringResource(R.string.hint_pickup_experience),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.weight(1f)
-                        )
-                        Spacer(Modifier.width(12.dp))
-                        ClearChainActionIconButton(
-                            icon = Icons.Default.Star,
-                            contentDescription = stringResource(R.string.action_show),
-                            onClick = onShowRatingSheet
-                        )
-                    }
-                }
-            }
-        }
-
-        // The NGO's rating of the grocery. The grocery sees it, or that it is still missing; an admin
-        // sees it only once it exists, so a pickup nobody rated shows no rating section at all.
-        if (req.status == PickupRequestStatus.COMPLETED && ((isMyRequest && isGrocery) || isAdmin)) {
-            val review = state.ngoReview
-            if (review != null) {
-                ReviewSection(
-                    title = stringResource(R.string.label_ngo_rating),
-                    rating = review.rating,
-                    comment = review.comment,
-                    createdAt = review.createdAt
-                )
-            } else if (isGrocery && !state.reviewLoadFailed) {
-                SectionCard(stringResource(R.string.label_ngo_rating)) {
-                    NoReviewYet(stringResource(R.string.hint_not_yet_rated))
-                }
-            }
-        }
-
-        // ── Dispute (NGO): the report already filed, or the prompt to file one ───
-        if (showDisputeButton) {
-            val myDispute = state.myDispute
-            if (myDispute != null) {
-                MyDisputeSection(myDispute)
-            } else {
-                SectionCard(stringResource(R.string.open_dispute)) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable(onClick = onOpenDispute),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            stringResource(R.string.hint_dispute_report),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.weight(1f)
-                        )
-                        Spacer(Modifier.width(12.dp))
-                        ClearChainActionIconButton(
-                            icon = Icons.Default.Flag,
-                            contentDescription = stringResource(R.string.action_file_dispute),
-                            onClick = onOpenDispute
-                        )
-                    }
-                }
-            }
-        }
-
-        // ── Proof photo card (completed) ─────────────────────────────────────
-        if (req.status == PickupRequestStatus.COMPLETED && req.proofPhotoUrl != null) {
-            SectionCard(stringResource(R.string.proof_photo)) {
-                ZoomablePhoto(url = req.proofPhotoUrl)
-            }
-        }
+    }
+    if (isGrocery && req.status == PickupRequestStatus.APPROVED) {
+        ClearChainButton(
+            text = stringResource(R.string.action_mark_ready),
+            onClick = onMarkReady,
+            enabled = !busy,
+            loading = state.pendingAction == RequestAction.MARK_READY,
+            icon = Icons.Default.Check
+        )
+    }
+    if (isNgo && req.status == PickupRequestStatus.PENDING) {
+        ClearChainOutlinedButton(
+            text = stringResource(R.string.cancel_request),
+            onClick = onCancel,
+            enabled = !busy,
+            loading = state.pendingAction == RequestAction.CANCEL,
+            icon = Icons.Default.Cancel,
+            contentColor = MaterialTheme.colorScheme.error,
+            fillMaxWidth = true
+        )
     }
 }
 
@@ -546,163 +566,6 @@ private fun ZoomablePhoto(url: String) {
                     translationY = offset.y
                 ),
             contentScale = ContentScale.Crop
-        )
-    }
-}
-
-// ── Chat section ─────────────────────────────────────────────────────────────
-
-@Composable
-private fun ChatSection(
-    messages: List<MessageData>,
-    currentUserId: String,
-    messageInput: String,
-    isSending: Boolean,
-    isLoading: Boolean,
-    onInputChanged: (String) -> Unit,
-    onSend: () -> Unit
-) {
-    val listState = rememberLazyListState()
-    LaunchedEffect(messages.size) {
-        if (messages.isNotEmpty()) listState.animateScrollToItem(messages.lastIndex)
-    }
-    val inputInteractionSource = remember { MutableInteractionSource() }
-    val inputFocused by inputInteractionSource.collectIsFocusedAsState()
-    val inputBorderColor = if (inputFocused) {
-        MaterialTheme.colorScheme.primary
-    } else {
-        MaterialTheme.colorScheme.outlineVariant
-    }
-
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        // First open: nothing yet (B). Reload after a send: thread stays, bar on top (C).
-        UpdatingBar(visible = isLoading && messages.isNotEmpty())
-
-        if (messages.isEmpty() && isLoading) {
-            LoadingState(Modifier.fillMaxWidth().height(80.dp))
-        } else if (messages.isEmpty()) {
-            Box(Modifier.fillMaxWidth().height(80.dp), contentAlignment = Alignment.Center) {
-                Text(
-                    stringResource(R.string.msg_no_messages),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        } else {
-            LazyColumn(
-                state = listState,
-                modifier = Modifier.fillMaxWidth().heightIn(max = 320.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                items(messages) { msg ->
-                    ChatBubble(message = msg, isMine = msg.senderId == currentUserId)
-                }
-            }
-        }
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            BasicTextField(
-                value = messageInput,
-                onValueChange = onInputChanged,
-                modifier = Modifier
-                    .weight(1f)
-                    .height(32.dp)
-                    .border(1.dp, inputBorderColor, ShapeMedium)
-                    .padding(horizontal = 12.dp),
-                textStyle = MaterialTheme.typography.labelSmall.copy(
-                    color = MaterialTheme.colorScheme.onSurface
-                ),
-                singleLine = true,
-                interactionSource = inputInteractionSource,
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send, keyboardType = KeyboardType.Text),
-                keyboardActions = KeyboardActions(onSend = { onSend() }),
-                enabled = !isSending,
-                decorationBox = { innerTextField ->
-                    Row(
-                        modifier = Modifier.fillMaxSize(),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Box(Modifier.weight(1f)) {
-                            if (messageInput.isEmpty()) {
-                                Text(
-                                    stringResource(R.string.hint_type_message),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
-                                )
-                            }
-                            innerTextField()
-                        }
-                    }
-                }
-            )
-            Surface(
-                onClick = onSend,
-                enabled = messageInput.isNotBlank() && !isSending,
-                modifier = Modifier.size(24.dp),
-                shape = CircleShape,
-                color = if (messageInput.isNotBlank()) {
-                    MaterialTheme.colorScheme.primary
-                } else {
-                    MaterialTheme.colorScheme.outlineVariant
-                }
-            ) {
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    if (isSending) {
-                        InlineSpinner(color = Color.White)
-                    } else {
-                        Icon(
-                            Icons.AutoMirrored.Filled.Send,
-                            stringResource(R.string.cd_send),
-                            tint = Color.White,
-                            modifier = Modifier.size(14.dp)
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun ChatBubble(message: MessageData, isMine: Boolean) {
-    val bubbleColor = if (isMine) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant
-    val textColor = if (isMine) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
-
-    Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = if (isMine) Alignment.End else Alignment.Start) {
-        if (!isMine) {
-            Text(
-                message.senderName,
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(start = 4.dp, bottom = 2.dp)
-            )
-        }
-        Surface(
-            shape = RoundedCornerShape(
-                topStart = if (isMine) 16.dp else 4.dp,
-                topEnd = if (isMine) 4.dp else 16.dp,
-                bottomStart = 16.dp,
-                bottomEnd = 16.dp
-            ),
-            color = bubbleColor,
-            modifier = Modifier.widthIn(max = 280.dp)
-        ) {
-            Text(
-                message.content,
-                style = MaterialTheme.typography.bodyMedium,
-                color = textColor,
-                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
-            )
-        }
-        Text(
-            DateTimeUtils.getTimeAgo(LocalContext.current, message.sentAt),
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(top = 2.dp, start = 8.dp, end = 8.dp)
         )
     }
 }

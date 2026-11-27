@@ -497,7 +497,6 @@
 
     <!-- My Requests -->
     <string name="action_show">Hiển thị</string>
-    <string name="cd_download_receipt">Tải biên lai</string>
     <string name="label_expires_date">Hết hạn %1$s</string>
 
     <!-- NGO Dashboard -->
@@ -701,6 +700,8 @@
     <string name="label_date_at_time">%1$s lúc %2$s</string>
     <string name="label_km_away">Cách %1$.1f km</string>
     <string name="cd_call_named">Gọi %1$s</string>
+    <string name="cd_messages_with">Tin nhắn với %1$s</string>
+    <string name="cd_share_receipt">Chia sẻ biên lai</string>
     <string name="label_submitted_on_at">Gửi vào %1$s lúc %2$s</string>
     <string name="checklist_item_1">Số lượng khớp với yêu cầu</string>
     <string name="checklist_item_2">Hàng hóa được đóng gói / niêm phong đúng cách</string>

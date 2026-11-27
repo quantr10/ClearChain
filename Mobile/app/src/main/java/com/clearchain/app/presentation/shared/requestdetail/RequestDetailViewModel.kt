@@ -132,7 +132,11 @@ class RequestDetailViewModel @Inject constructor(
                 val response = pickupRequestApi.getPickupRequestById(requestId)
                 val req = response.data.toDomain()
                 _state.update { it.copy(request = req, isLoading = false) }
-                loadMessages(requestId)
+                // Only the request's two parties can read its messages; the server refuses anyone else, and an
+                // admin's every visit would end in "Some details couldn't be loaded."
+                val myId = _state.value.currentUserId
+                    ?: getCurrentUserUseCase().first()?.id?.also { id -> _state.update { it.copy(currentUserId = id) } }
+                if (myId == req.ngoId || myId == req.groceryId) loadMessages(requestId)
                 // The user is read from storage in init, so on a fast response it may not be in the
                 // state yet; wait for it rather than skipping the role-specific loads.
                 val userType = _state.value.currentUserType

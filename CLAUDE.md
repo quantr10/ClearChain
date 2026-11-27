@@ -188,7 +188,7 @@ The package is `com.clearchain.app`, split into `data` / `domain` / `presentatio
   first-run routes (Splash, Login, Register, ForgotPassword, EmailVerification, Onboarding,
   PendingReview), which draw behind both bars; `NavigationBar` for the three dashboards and Profile,
   whose gradient runs behind the status bar; `StatusBar` for listing details, Edit listing, the location
-  picker and the pickup form, whose `BottomActionBar` runs behind the navigation bar; `Both` for
+  picker, the pickup form and request details, whose `BottomActionBar` runs behind the navigation bar; `Both` for
   everything else.
   It also provides each destination's transition as `LocalDestinationTransition`.
 - **Brand screens** (sign-in, first run, the three dashboards and Profile) are built on `BrandScaffold`

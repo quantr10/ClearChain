@@ -212,7 +212,7 @@ instead. These collectors still wait:
 - **Grocery:** `GroceryDashboardScreen`
 - **NGO:** `NgoDashboardScreen`, `InventoryScreen`, `InventoryDetailScreen`
 - **Shared:** `AnalyticsScreen`, `NotificationInboxScreen`, `AccountDetailScreen`, `ProfileScreen`,
-  `PublicProfileScreen`, `RequestDetailScreen`
+  `PublicProfileScreen`
 - **Fix:** call `launchSnackbar(snackbarHostState, event.message)` in each collector. A screen that
   navigates away after its snackbar then shows it only briefly, so post that message to
   `LandingMessages` right after navigating, as Create and Edit listing do. Check: login, register,
