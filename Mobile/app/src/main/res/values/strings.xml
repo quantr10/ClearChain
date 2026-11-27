@@ -758,6 +758,10 @@
     <string name="request_section_waiting_for_grocery">Waiting for the grocery</string>
     <string name="request_section_finished">Finished</string>
     <string name="cd_open_request_details">Open request details</string>
+    <plurals name="cd_rate_n_stars">
+        <item quantity="one">Rate %d star</item>
+        <item quantity="other">Rate %d stars</item>
+    </plurals>
     <string name="label_submitted_on_at">Submitted on %1$s at %2$s</string>
     <string name="checklist_item_1">Quantity matches the requested amount</string>
     <string name="checklist_item_2">Items are correctly packaged / sealed</string>

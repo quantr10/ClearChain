@@ -181,7 +181,8 @@ The package is `com.clearchain.app`, split into `data` / `domain` / `presentatio
   `Dimens.kt` (component sizes) and `Alpha.kt` (opacities). Each declaration's KDoc names its design
   system token. Shared components use these names rather than repeating dp, alpha or colour literals,
   so a change to a token is one edit. Code that needs to know whether the theme is dark asks
-  `MaterialTheme.colorScheme.isDark`, because Settings can override the system's theme.
+  `MaterialTheme.colorScheme.isDark`, because Settings can override the system's theme. Rating
+  stars use `RatingStar`, through `RatingStars` (showing a rating) and `RatingStarsInput` (rating).
 - **System bars.** `MainActivity`'s outer `Scaffold` applies no system-bar insets. `NavGraph` registers
   every route through `destination(…)` with a `SystemBarInsets`: `None` for the seven sign-in and
   first-run routes (Splash, Login, Register, ForgotPassword, EmailVerification, Onboarding,

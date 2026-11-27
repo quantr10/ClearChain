@@ -12,7 +12,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.pluralStringResource
@@ -23,6 +22,7 @@ import coil.compose.AsyncImage
 import com.clearchain.app.R
 import com.clearchain.app.ui.theme.BrandGreen
 import com.clearchain.app.ui.theme.CardPadding
+import com.clearchain.app.ui.theme.RatingStar
 
 /**
  * Profile summary card shown as the first section of both the account detail
@@ -130,7 +130,7 @@ fun ProfileSummaryCard(
                             imageVector = Icons.Default.Star,
                             contentDescription = null,
                             tint = if (averageRating > 0.0) {
-                                Color(0xFFFFC107)
+                                RatingStar
                             } else {
                                 MaterialTheme.colorScheme.outline
                             },

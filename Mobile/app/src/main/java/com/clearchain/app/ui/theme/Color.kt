@@ -80,6 +80,14 @@ object ExpiryColors {
     val OnBanner = Color.White
 }
 
+// ── Rating colors ────────────────────────────────────────────────────────────
+
+/**
+ * A filled rating star, the same in both themes. The design system has no token for it yet; `rating-star` is
+ * proposed.
+ */
+val RatingStar = Color(0xFFFFC107)
+
 // ── Neutral colors ───────────────────────────────────────────────────────────
 val Gray50 = Color(0xFFF9FAFB)
 val Gray100 = Color(0xFFF3F4F6)

@@ -700,6 +700,9 @@
     <string name="request_section_waiting_for_grocery">Đang chờ cửa hàng</string>
     <string name="request_section_finished">Đã kết thúc</string>
     <string name="cd_open_request_details">Mở chi tiết yêu cầu</string>
+    <plurals name="cd_rate_n_stars">
+        <item quantity="other">Đánh giá %d sao</item>
+    </plurals>
     <string name="label_submitted_on_at">Gửi vào %1$s lúc %2$s</string>
     <string name="checklist_item_1">Số lượng khớp với yêu cầu</string>
     <string name="checklist_item_2">Hàng hóa được đóng gói / niêm phong đúng cách</string>

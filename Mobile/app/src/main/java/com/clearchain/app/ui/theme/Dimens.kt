@@ -138,6 +138,9 @@ val ItemThumbnailSize = 44.dp
 /** The other party's avatar on a request card (the design system's RequestCard, 38px); no design-system token yet. */
 val CardAvatarSize = 38.dp
 
+/** A star you tap to rate a pickup, inside a `MinTouchTarget` button; no design-system token yet. */
+val RatingStarSize = 32.dp
+
 // ── Maps ─────────────────────────────────────────────────────────────────────
 
 /** Design system `map-pin`: a grocery's pin, and the location picker's. */
