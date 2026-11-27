@@ -59,7 +59,7 @@ private val StepIcons = listOf(Icons.AutoMirrored.Filled.Send, Icons.Default.Che
  * suggest progress that never happened.
  */
 @Composable
-fun RequestStatusCard(request: PickupRequest, viewer: OrganizationType, modifier: Modifier = Modifier) {
+fun RequestStatusCard(request: PickupRequest, viewer: OrganizationType) {
     val text = requestStatusText(request, viewer)
     val step = when (request.status) {
         PickupRequestStatus.PENDING -> 0
@@ -71,7 +71,7 @@ fun RequestStatusCard(request: PickupRequest, viewer: OrganizationType, modifier
 
     SectionCard(title = "") {
         Row(
-            modifier = modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(ListGap),
             verticalAlignment = Alignment.Top
         ) {

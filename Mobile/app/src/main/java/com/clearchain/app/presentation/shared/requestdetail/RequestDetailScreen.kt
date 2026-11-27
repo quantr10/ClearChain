@@ -21,8 +21,8 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Chat
+import androidx.compose.material.icons.automirrored.filled.ReceiptLong
 import androidx.compose.material.icons.automirrored.filled.Send
-import androidx.compose.material.icons.automirrored.filled.StickyNote2
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -39,7 +39,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -48,21 +47,16 @@ import com.clearchain.app.R
 import com.clearchain.app.data.remote.dto.*
 import com.clearchain.app.domain.model.OrganizationType
 import com.clearchain.app.domain.model.PickupRequest
-import com.clearchain.app.domain.model.PickupRequestItem
 import com.clearchain.app.domain.model.PickupRequestStatus
 import com.clearchain.app.presentation.components.*
 import com.clearchain.app.presentation.dispute.NgoDisputeReason
+import com.clearchain.app.ui.theme.CardShape
+import com.clearchain.app.ui.theme.ProofPhotoHeight
 import com.clearchain.app.ui.theme.ScreenHPadding
 import com.clearchain.app.ui.theme.ScreenPadding
 import com.clearchain.app.ui.theme.ShapeMedium
 import com.clearchain.app.util.DateTimeUtils
 import com.clearchain.app.util.UiEvent
-import com.clearchain.app.util.dialPhone
-import com.clearchain.app.util.mapsQuery
-import com.clearchain.app.util.openInGoogleMaps
-import java.text.SimpleDateFormat
-import java.util.*
-import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.flow.*
 
 // ── Screen ───────────────────────────────────────────────────────────────────
@@ -236,7 +230,17 @@ fun RequestDetailScreen(
                 title = stringResource(R.string.title_request_details),
                 backEnabled = state.pendingAction == null && !state.isSendingMessage,
                 onBack = onNavigateBack,
-                modifier = Modifier.padding(horizontal = ScreenHPadding)
+                modifier = Modifier.padding(horizontal = ScreenHPadding),
+                actions = {
+                    if (isMyRequest && req.status == PickupRequestStatus.COMPLETED) {
+                        ClearChainActionIconButton(
+                            icon = Icons.AutoMirrored.Filled.ReceiptLong,
+                            contentDescription = stringResource(R.string.cd_download_receipt),
+                            onClick = { viewModel.generateReceipt() },
+                            loading = state.isGeneratingReceipt
+                        )
+                    }
+                }
             )
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 when {
@@ -272,7 +276,6 @@ fun RequestDetailScreen(
                         onCancel = { viewModel.cancel(requestId) },
                         onConfirmPickup = { showChecklistSheet = true },
                         onNavigateToPublicProfile = onNavigateToPublicProfile,
-                        onGenerateReceipt = { viewModel.generateReceipt() },
                         onShowRatingSheet = { viewModel.openRatingSheet() },
                         groceryProfile = state.groceryProfile
                     )
@@ -303,59 +306,9 @@ private fun RequestDetailContent(
     onCancel: () -> Unit,
     onConfirmPickup: () -> Unit,
     onNavigateToPublicProfile: (String) -> Unit,
-    onGenerateReceipt: () -> Unit,
     onShowRatingSheet: () -> Unit,
     groceryProfile: PublicProfileData? = null
 ) {
-    val context = LocalContext.current
-    // Expiry, computed as in RequestCard
-    val daysUntilExpiry: Long? = remember(req.listingExpiryDate) {
-        val raw = req.listingExpiryDate ?: return@remember null
-        try {
-            val date = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).parse(raw)!!
-            val today = Calendar.getInstance().apply {
-                set(Calendar.HOUR_OF_DAY, 0)
-                set(Calendar.MINUTE, 0)
-                set(Calendar.SECOND, 0)
-                set(Calendar.MILLISECOND, 0)
-            }.time
-            TimeUnit.MILLISECONDS.toDays(date.time - today.time)
-        } catch (_: Exception) {
-            null
-        }
-    }
-    val expiryColor = daysUntilExpiry?.let {
-        when {
-            it <= 0L -> MaterialTheme.colorScheme.error
-            it <= 3L -> Color(0xFFE65100)
-            else -> MaterialTheme.colorScheme.onSurfaceVariant
-        }
-    } ?: MaterialTheme.colorScheme.onSurfaceVariant
-
-    val expiryText: String? = daysUntilExpiry?.let {
-        when {
-            it < 0 -> stringResource(R.string.listing_expired_label)
-            it == 0L -> stringResource(R.string.listing_expires_today)
-            it == 1L -> stringResource(R.string.listing_expires_tomorrow)
-            it in 2..3 -> stringResource(R.string.listing_expires_in_days, it.toInt())
-            else -> stringResource(R.string.listing_expires_on, DateTimeUtils.formatDate(req.listingExpiryDate!!))
-        }
-    }
-
-    // Pickup timestamp
-    val timestampText = stringResource(
-        R.string.label_pickup_on_at,
-        DateTimeUtils.formatDate(req.pickupDate),
-        req.pickupTime
-    )
-
-    val handlingParts = buildList {
-        if (req.requiresRefrigeration) add(stringResource(R.string.note_needs_refrigeration))
-        if (req.isFragile) add(stringResource(R.string.note_fragile_items))
-        if (req.isHeavy) add(stringResource(R.string.note_heavy_load))
-        req.notes?.takeIf { it.isNotBlank() }?.let { add(it) }
-    }
-
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -363,110 +316,7 @@ private fun RequestDetailContent(
             .padding(ScreenPadding),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        // ── Avatar and party name card, with action buttons top-right ────────
-        val showReceiptBtn = isMyRequest && req.status == PickupRequestStatus.COMPLETED
-        val partyName = if (isGrocery) req.ngoName else req.groceryName
-
-        // String.take, not Flow.take: Compose lint before 1.12 resolves it to the
-        // flow operator because of this file's kotlinx.coroutines.flow.* import.
-        @Suppress("FlowOperatorInvokedInComposition")
-        val partyInitial = partyName.take(1).uppercase()
-        val partyType = if (isGrocery) {
-            stringResource(R.string.label_ngo_party)
-        } else {
-            stringResource(R.string.label_grocery_party)
-        }
-        val partyId = if (isGrocery) req.ngoId else req.groceryId
-        val partyAvatar = if (isGrocery) {
-            req.ngoProfilePictureUrl
-        } else {
-            req.groceryProfilePictureUrl
-        }
-
-        if (isAdmin) {
-            // An admin is neither party, so show both with their contact details.
-            ClearChainCard {
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    PartyContactRow(
-                        role = stringResource(R.string.label_ngo_party),
-                        name = req.ngoName,
-                        avatarUrl = req.ngoProfilePictureUrl,
-                        email = req.ngoEmail,
-                        phone = req.ngoPhone,
-                        onOpenProfile = { onNavigateToPublicProfile(req.ngoId) }
-                    )
-                    PartyContactRow(
-                        role = stringResource(R.string.label_grocery_party),
-                        name = req.groceryName,
-                        avatarUrl = req.groceryProfilePictureUrl,
-                        email = req.groceryEmail,
-                        phone = req.groceryPhone,
-                        onOpenProfile = { onNavigateToPublicProfile(req.groceryId) }
-                    )
-                }
-            }
-        } else {
-            Card(
-                modifier = Modifier.fillMaxWidth().height(148.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
-            ) {
-                Box(
-                    modifier = Modifier.fillMaxSize().padding(12.dp)
-                ) {
-                    if (showReceiptBtn) {
-                        Row(
-                            modifier = Modifier.align(Alignment.TopEnd),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)
-                        ) {
-                            if (showReceiptBtn) {
-                                ImageActionButton(
-                                    icon = Icons.Default.Receipt,
-                                    label = stringResource(R.string.cd_download_receipt),
-                                    loading = state.isGeneratingReceipt,
-                                    onClick = onGenerateReceipt
-                                )
-                            }
-                        }
-                    }
-                    Column(
-                        modifier = Modifier.align(Alignment.BottomCenter),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
-                        Surface(
-                            onClick = { onNavigateToPublicProfile(partyId) },
-                            modifier = Modifier.size(64.dp),
-                            shape = CircleShape,
-                            color = MaterialTheme.colorScheme.primaryContainer
-                        ) {
-                            if (!partyAvatar.isNullOrBlank()) {
-                                AsyncImage(
-                                    model = partyAvatar,
-                                    contentDescription = partyName,
-                                    modifier = Modifier.fillMaxSize(),
-                                    contentScale = ContentScale.Crop
-                                )
-                            } else {
-                                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                                    Text(
-                                        partyInitial,
-                                        style = MaterialTheme.typography.headlineMedium,
-                                        fontWeight = FontWeight.Bold,
-                                        color = MaterialTheme.colorScheme.onPrimaryContainer
-                                    )
-                                }
-                            }
-                        }
-                        Text(partyName, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                        Text(partyType, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                }
-            }
-        }
+        if (isAdmin) RequestPartiesCard(request = req, onOpenProfile = onNavigateToPublicProfile)
 
         if (state.showDisputeSheet && state.myDispute == null) {
             DisputeDialog(
@@ -489,35 +339,15 @@ private fun RequestDetailContent(
             }
         }
 
-        // ── Request info card ────────────────────────────────────────────────
-        if (req.items.isNotEmpty()) {
-            SectionCard(
-                title = stringResource(R.string.cart_requested_items),
-                action = {
-                    Text(
-                        "${req.items.size} ${if (req.items.size == 1) "item" else "items"}",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            ) {
-                req.items.forEachIndexed { index, item ->
-                    RequestedItemRow(
-                        item = item,
-                        showDivider = index != req.items.lastIndex
-                    )
-                }
-            }
-        }
+        RequestItemsCard(request = req)
 
-        SectionCard(stringResource(R.string.label_request_information)) {
-            if (expiryText != null) {
-                CompactDetailRow(Icons.Default.CalendarToday, expiryText, textColor = expiryColor)
-            }
-            CompactDetailRow(Icons.Default.AccessTime, timestampText, textColor = MaterialTheme.colorScheme.onSurfaceVariant)
-            if (handlingParts.isNotEmpty()) {
-                CompactDetailRow(Icons.AutoMirrored.Filled.StickyNote2, handlingParts.joinToString(" \u00B7 "), textColor = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
+        state.currentUserType?.let { viewer ->
+            RequestPickupCard(
+                request = req,
+                viewer = viewer,
+                groceryProfile = groceryProfile,
+                onOpenProfile = onNavigateToPublicProfile
+            )
         }
 
         // Admin: the dispute on this pickup, right after the request details it refers to.
@@ -526,72 +356,6 @@ private fun RequestDetailContent(
                 dispute = dispute,
                 onResolve = onOpenResolveDialog
             )
-        }
-
-        // ── About us card (NGO only) ─────────────────────────────────────────
-        if (isNgo && groceryProfile != null) {
-            // Street (up to the first comma, in case the stored address already includes
-            // the city) + city + state + ZIP, on one line - matches Location & Hours.
-            val address = listOfNotNull(
-                groceryProfile.address?.substringBefore(',')?.trim()?.takeIf { it.isNotBlank() },
-                groceryProfile.location?.trim()?.takeIf { it.isNotBlank() },
-                groceryProfile.state?.trim()?.takeIf { it.isNotBlank() },
-                groceryProfile.zipCode?.trim()?.takeIf { it.isNotBlank() }
-            ).joinToString(", ").takeIf { it.isNotBlank() }
-
-            SectionCard(stringResource(R.string.section_about_us)) {
-                if (address != null) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable(onClickLabel = stringResource(R.string.action_get_directions)) {
-                                openInGoogleMaps(
-                                    context,
-                                    mapsQuery(groceryProfile.latitude, groceryProfile.longitude, address)
-                                )
-                            },
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Icon(
-                            Icons.Default.Place,
-                            null,
-                            Modifier.size(14.dp),
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        Text(
-                            address,
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.primary,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.weight(1f)
-                        )
-                    }
-                }
-
-                groceryProfile.phone?.takeIf { it.isNotBlank() }?.let { phone ->
-                    Row(
-                        modifier = Modifier.clickable { dialPhone(context, phone) },
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Icon(
-                            Icons.Default.Phone,
-                            null,
-                            Modifier.size(14.dp),
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        Text(
-                            phone,
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                    }
-                }
-            }
         }
 
         // ── Action buttons ───────────────────────────────────────────────────
@@ -749,84 +513,6 @@ private fun RequestDetailContent(
     }
 }
 
-// ── Compact section label ────────────────────────────────────────────────────
-
-@Composable
-private fun RequestedItemRow(
-    item: PickupRequestItem,
-    showDivider: Boolean
-) {
-    val quantityText = if (item.listingUnit.isNotBlank()) {
-        "${item.requestedQuantity} ${item.listingUnit}"
-    } else {
-        item.requestedQuantity.toString()
-    }
-    val expiryText = item.listingExpiryDate
-        ?.let { stringResource(R.string.label_expires_date, DateTimeUtils.formatDate(it)) }
-
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            ProductThumbnail(
-                imageUrl = item.listingPhotoUrl,
-                contentDescription = item.listingTitle,
-                size = 48.dp
-            )
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(4.dp)
-            ) {
-                Text(
-                    text = item.listingTitle,
-                    style = MaterialTheme.typography.labelSmall,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                expiryText?.let {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Icon(
-                            Icons.Default.CalendarToday,
-                            contentDescription = null,
-                            modifier = Modifier.size(14.dp),
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        Text(
-                            text = it,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                }
-            }
-            Surface(
-                shape = RoundedCornerShape(8.dp),
-                color = MaterialTheme.colorScheme.primaryContainer
-            ) {
-                Text(
-                    text = quantityText,
-                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                    style = MaterialTheme.typography.labelSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer
-                )
-            }
-        }
-        if (showDivider) {
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-        }
-    }
-}
-
 // ── Zoomable proof photo ─────────────────────────────────────────────────────
 
 @Composable
@@ -844,8 +530,8 @@ private fun ZoomablePhoto(url: String) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(220.dp)
-            .clip(RoundedCornerShape(12.dp))
+            .height(ProofPhotoHeight)
+            .clip(CardShape)
             .transformable(transformState)
     ) {
         AsyncImage(

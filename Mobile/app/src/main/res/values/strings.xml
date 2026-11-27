@@ -445,7 +445,6 @@
     <string name="distance_km_away">%1$.1f km away</string>
     <string name="label_distance_km">%1$.1fkm</string>
     <string name="section_similar_listings">Similar Listings</string>
-    <string name="section_about_us">About Us</string>
     <string name="action_get_directions">Navigate</string>
     <string name="error_failed_load_listing">Failed to load listing</string>
 
@@ -716,10 +715,9 @@
     <string name="hint_quantity_number">e.g. 10</string>
     <string name="cd_share">Share listing</string>
     <string name="error_failed_load_request">Failed to load request</string>
-    <string name="label_request_information">Request Information</string>
     <string name="label_more_from_store">More from this store</string>
     <string name="label_ngo_party">NGO</string>
-    <string name="label_grocery_party">Grocery Store</string>
+    <string name="label_grocery_party">Grocery store</string>
     <string name="label_pickup_time">Pickup Time</string>
     <string name="label_messages_section">Messages</string>
     <string name="msg_no_messages">No messages yet. Start the conversation.</string>
@@ -758,6 +756,11 @@
     <string name="request_step_ready">Ready</string>
     <string name="request_step_picked_up">Picked up</string>
     <string name="cd_request_step">Step %1$d of %2$d: %3$s</string>
+    <string name="request_pickup_title">Pickup</string>
+    <string name="request_parties_title">Parties</string>
+    <string name="label_date_at_time">%1$s at %2$s</string>
+    <string name="label_km_away">%1$.1f km away</string>
+    <string name="cd_call_named">Call %1$s</string>
     <string name="label_submitted_on_at">Submitted on %1$s at %2$s</string>
     <string name="checklist_item_1">Quantity matches the requested amount</string>
     <string name="checklist_item_2">Items are correctly packaged / sealed</string>

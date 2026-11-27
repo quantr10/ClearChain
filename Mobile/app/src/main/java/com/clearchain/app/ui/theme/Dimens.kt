@@ -150,6 +150,9 @@ val StepIconSize = 16.dp
 /** The line joining two step discs; no design-system token yet. */
 val StepLineWidth = 2.dp
 
+/** The proof-of-pickup photo on request details, which pinches to zoom; no design-system token yet. */
+val ProofPhotoHeight = 220.dp
+
 // ── Maps ─────────────────────────────────────────────────────────────────────
 
 /** Design system `map-pin`: a grocery's pin, and the location picker's. */

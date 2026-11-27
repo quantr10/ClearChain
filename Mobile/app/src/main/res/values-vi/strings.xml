@@ -404,7 +404,6 @@
     <string name="distance_km_away">Cách %1$.1f km</string>
     <string name="label_distance_km">%1$.1fkm</string>
     <string name="section_similar_listings">Niêm yết tương tự</string>
-    <string name="section_about_us">Về chúng tôi</string>
     <string name="action_get_directions">Chỉ đường</string>
     <string name="error_failed_load_listing">Không thể tải niêm yết</string>
 
@@ -658,7 +657,6 @@
     <string name="hint_quantity_number">Ví dụ: 10</string>
     <string name="cd_share">Chia sẻ niêm yết</string>
     <string name="error_failed_load_request">Không thể tải yêu cầu</string>
-    <string name="label_request_information">Thông tin yêu cầu</string>
     <string name="label_more_from_store">Thêm từ cửa hàng này</string>
     <string name="label_ngo_party">Tổ chức từ thiện</string>
     <string name="label_grocery_party">Cửa hàng thực phẩm</string>
@@ -698,6 +696,11 @@
     <string name="request_step_ready">Sẵn sàng</string>
     <string name="request_step_picked_up">Đã nhận</string>
     <string name="cd_request_step">Bước %1$d/%2$d: %3$s</string>
+    <string name="request_pickup_title">Lấy hàng</string>
+    <string name="request_parties_title">Các bên</string>
+    <string name="label_date_at_time">%1$s lúc %2$s</string>
+    <string name="label_km_away">Cách %1$.1f km</string>
+    <string name="cd_call_named">Gọi %1$s</string>
     <string name="label_submitted_on_at">Gửi vào %1$s lúc %2$s</string>
     <string name="checklist_item_1">Số lượng khớp với yêu cầu</string>
     <string name="checklist_item_2">Hàng hóa được đóng gói / niêm phong đúng cách</string>
