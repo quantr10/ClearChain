@@ -141,6 +141,15 @@ val CardAvatarSize = 38.dp
 /** A star you tap to rate a pickup, inside a `MinTouchTarget` button; no design-system token yet. */
 val RatingStarSize = 32.dp
 
+/** A step's disc in request details' progress (Requested, Approved, Ready, Picked up); no design-system token yet. */
+val StepDiscSize = 28.dp
+
+/** The icon inside a [StepDiscSize] disc; no design-system token yet. */
+val StepIconSize = 16.dp
+
+/** The line joining two step discs; no design-system token yet. */
+val StepLineWidth = 2.dp
+
 // ── Maps ─────────────────────────────────────────────────────────────────────
 
 /** Design system `map-pin`: a grocery's pin, and the location picker's. */

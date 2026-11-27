@@ -196,10 +196,6 @@
     <string name="listing_by_grocery">%1$s, %2$s</string>
 
     <!-- ── Request card ── -->
-    <string name="label_approved_on">Approved on %1$s at %2$s</string>
-    <string name="label_ready_pickup_by">Ready by %1$s at %2$s</string>
-    <string name="label_cancelled_on">Cancelled on %1$s</string>
-    <string name="label_rejected_on">Rejected on %1$s</string>
     <string name="label_category">Category</string>
     <string name="cd_wheel_hour">Hour</string>
     <string name="cd_wheel_minute">Minute</string>
@@ -728,14 +724,6 @@
     <string name="label_messages_section">Messages</string>
     <string name="msg_no_messages">No messages yet. Start the conversation.</string>
     <string name="cd_send">Send</string>
-    <string name="label_status_submitted">Your request is submitted.</string>
-    <string name="label_status_approved">Your request is approved.</string>
-    <string name="label_status_ready">Your request is ready.</string>
-    <string name="label_status_completed">Your request is completed.</string>
-    <string name="label_status_cancelled">Your request is cancelled.</string>
-    <string name="label_status_rejected">Your request is rejected.</string>
-    <string name="label_requested_on_at">Requested on %1$s at %2$s</string>
-    <string name="label_completed_on_at">Completed on %1$s at %2$s</string>
     <string name="label_pickup_on_at">Pickup on %1$s at %2$s</string>
     <string name="request_headline_wait_approve">Waiting for %1$s to approve it</string>
     <string name="request_headline_you_approve">Waiting for you to approve it</string>
@@ -765,6 +753,11 @@
         <item quantity="one">Show %d request</item>
         <item quantity="other">Show %d requests</item>
     </plurals>
+    <string name="request_step_requested">Requested</string>
+    <string name="request_step_approved">Approved</string>
+    <string name="request_step_ready">Ready</string>
+    <string name="request_step_picked_up">Picked up</string>
+    <string name="cd_request_step">Step %1$d of %2$d: %3$s</string>
     <string name="label_submitted_on_at">Submitted on %1$s at %2$s</string>
     <string name="checklist_item_1">Quantity matches the requested amount</string>
     <string name="checklist_item_2">Items are correctly packaged / sealed</string>

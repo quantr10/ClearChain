@@ -50,12 +50,6 @@ object DateTimeUtils {
     fun formatTime(isoDate: String): String =
         toLocal(isoDate)?.format(DateTimeFormatter.ofPattern(DISPLAY_TIME_FORMAT, Locale.getDefault())) ?: isoDate
 
-    /** Writes an ISO date-time as its local date and 24-hour time. Anything else comes back as it is. */
-    fun formatDateTime(isoDate: String): String {
-        if (toLocal(isoDate) == null) return isoDate
-        return "${formatDate(isoDate)} ${formatTime(isoDate)}"
-    }
-
     /**
      * How long ago an ISO date-time was ("Just now", "3 hours ago"), or its date once a week has passed. A time in
      * the future, from a clock that runs behind the server's, counts as just now.

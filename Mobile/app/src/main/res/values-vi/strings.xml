@@ -182,10 +182,6 @@
     <string name="listing_by_grocery">%1$s, %2$s</string>
 
     <!-- ── Request card ── -->
-    <string name="label_approved_on">Đã duyệt vào %1$s lúc %2$s</string>
-    <string name="label_ready_pickup_by">Sẵn sàng trước %1$s lúc %2$s</string>
-    <string name="label_cancelled_on">Đã hủy vào %1$s</string>
-    <string name="label_rejected_on">Đã từ chối vào %1$s</string>
     <string name="label_category">Danh mục</string>
     <string name="cd_wheel_hour">Giờ</string>
     <string name="cd_wheel_minute">Phút</string>
@@ -670,14 +666,6 @@
     <string name="label_messages_section">Tin nhắn</string>
     <string name="msg_no_messages">Chưa có tin nhắn. Hãy bắt đầu cuộc trò chuyện.</string>
     <string name="cd_send">Gửi</string>
-    <string name="label_status_submitted">Yêu cầu của bạn đã được gửi.</string>
-    <string name="label_status_approved">Yêu cầu của bạn đã được duyệt.</string>
-    <string name="label_status_ready">Yêu cầu của bạn sẵn sàng.</string>
-    <string name="label_status_completed">Yêu cầu của bạn đã hoàn thành.</string>
-    <string name="label_status_cancelled">Yêu cầu của bạn đã bị hủy.</string>
-    <string name="label_status_rejected">Yêu cầu của bạn đã bị từ chối.</string>
-    <string name="label_requested_on_at">Được yêu cầu vào %1$s lúc %2$s</string>
-    <string name="label_completed_on_at">Hoàn thành vào %1$s lúc %2$s</string>
     <string name="label_pickup_on_at">Lấy hàng vào %1$s lúc %2$s</string>
     <string name="request_headline_wait_approve">Đang chờ %1$s chấp nhận</string>
     <string name="request_headline_you_approve">Đang chờ bạn chấp nhận</string>
@@ -705,6 +693,11 @@
     <plurals name="filters_show_requests">
         <item quantity="other">Hiện %d yêu cầu</item>
     </plurals>
+    <string name="request_step_requested">Đã gửi</string>
+    <string name="request_step_approved">Đã chấp nhận</string>
+    <string name="request_step_ready">Sẵn sàng</string>
+    <string name="request_step_picked_up">Đã nhận</string>
+    <string name="cd_request_step">Bước %1$d/%2$d: %3$s</string>
     <string name="label_submitted_on_at">Gửi vào %1$s lúc %2$s</string>
     <string name="checklist_item_1">Số lượng khớp với yêu cầu</string>
     <string name="checklist_item_2">Hàng hóa được đóng gói / niêm phong đúng cách</string>

@@ -476,8 +476,7 @@ private fun RequestDetailContent(
             )
         }
 
-        // ── Lifecycle timeline ───────────────────────────────────────────────
-        LifecycleTimeline(request = req)
+        state.currentUserType?.let { viewer -> RequestStatusCard(request = req, viewer = viewer) }
 
         // ── Description card ─────────────────────────────────────────────────
         if (!req.listingDescription.isNullOrBlank()) {
@@ -862,137 +861,6 @@ private fun ZoomablePhoto(url: String) {
                 ),
             contentScale = ContentScale.Crop
         )
-    }
-}
-
-// ── Lifecycle timeline ───────────────────────────────────────────────────────
-
-@Composable
-private fun LifecycleTimeline(request: PickupRequest) {
-    val icons = listOf(
-        Icons.AutoMirrored.Filled.Send,
-        Icons.Default.CheckCircle,
-        Icons.Default.Inventory2,
-        Icons.Default.TaskAlt
-    )
-
-    val currentIndex = when (request.status) {
-        PickupRequestStatus.PENDING -> 0
-        PickupRequestStatus.APPROVED -> 1
-        PickupRequestStatus.READY -> 2
-        PickupRequestStatus.COMPLETED -> 3
-        PickupRequestStatus.CANCELLED,
-        PickupRequestStatus.REJECTED -> -1
-    }
-
-    val green = MaterialTheme.colorScheme.primary
-    val muted = MaterialTheme.colorScheme.outlineVariant
-    val isNegativeStatus = request.status == PickupRequestStatus.CANCELLED ||
-        request.status == PickupRequestStatus.REJECTED
-
-    // Current-stage text
-    val statusTitle = when (request.status) {
-        PickupRequestStatus.PENDING -> stringResource(R.string.label_status_submitted)
-        PickupRequestStatus.APPROVED -> stringResource(R.string.label_status_approved)
-        PickupRequestStatus.READY -> stringResource(R.string.label_status_ready)
-        PickupRequestStatus.COMPLETED -> stringResource(R.string.label_status_completed)
-        PickupRequestStatus.CANCELLED -> stringResource(R.string.label_status_cancelled)
-        PickupRequestStatus.REJECTED -> stringResource(R.string.label_status_rejected)
-    }
-    val statusSub = when (request.status) {
-        PickupRequestStatus.PENDING -> stringResource(
-            R.string.label_requested_on_at,
-            DateTimeUtils.formatDate(request.createdAt),
-            DateTimeUtils.formatTime(request.createdAt)
-        )
-        PickupRequestStatus.APPROVED -> stringResource(
-            R.string.label_approved_on,
-            DateTimeUtils.formatDate(request.pickupDate),
-            request.pickupTime
-        )
-        PickupRequestStatus.READY -> stringResource(
-            R.string.label_ready_pickup_by,
-            DateTimeUtils.formatDate(request.pickupDate),
-            request.pickupTime
-        )
-        PickupRequestStatus.COMPLETED -> {
-            val ts = request.confirmedReceivedAt ?: request.markedPickedUpAt ?: request.createdAt
-            stringResource(
-                R.string.label_completed_on_at,
-                DateTimeUtils.formatDate(ts),
-                DateTimeUtils.formatTime(ts)
-            )
-        }
-        PickupRequestStatus.CANCELLED -> stringResource(
-            R.string.label_cancelled_on,
-            DateTimeUtils.formatDateTime(request.createdAt)
-        )
-        PickupRequestStatus.REJECTED -> stringResource(
-            R.string.label_rejected_on,
-            DateTimeUtils.formatDateTime(request.createdAt)
-        )
-    }
-
-    Card(
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
-    ) {
-        Column(
-            modifier = Modifier.padding(12.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp)
-        ) {
-            // Status sentence block
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(
-                    statusTitle,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = if (isNegativeStatus) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
-                )
-                Text(
-                    statusSub,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = if (isNegativeStatus) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-
-            // Horizontal icon bar
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                icons.forEachIndexed { index, icon ->
-                    val isReached = currentIndex >= 0 && index <= currentIndex
-                    val iconTint = if (isReached) green else muted
-                    val iconBg = if (isReached) green.copy(alpha = 0.15f) else muted.copy(alpha = 0.15f)
-
-                    Surface(
-                        modifier = Modifier.size(36.dp),
-                        shape = CircleShape,
-                        color = iconBg
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(
-                                imageVector = icon,
-                                contentDescription = null,
-                                modifier = Modifier.size(20.dp),
-                                tint = iconTint
-                            )
-                        }
-                    }
-
-                    if (index < icons.lastIndex) {
-                        Box(
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(2.dp)
-                                .background(if (currentIndex >= 0 && index < currentIndex) green else muted)
-                        )
-                    }
-                }
-            }
-        }
     }
 }
 
