@@ -87,7 +87,6 @@
     <!-- ── Disputes ── -->
     <string name="open_dispute">Report an issue</string>
     <string name="dispute_reason">What went wrong?</string>
-    <string name="dispute_photo">Add photo evidence</string>
     <string name="dispute_status_open">Open</string>
     <string name="dispute_status_resolved">Resolved</string>
     <string name="dispute_status_dismissed">Dismissed</string>
@@ -390,7 +389,6 @@
     <string name="dispute_reason_other">Other</string>
     <string name="dispute_statement_label">Description</string>
     <string name="dispute_statement_hint">Describe what happened in detail…</string>
-    <string name="dispute_submit">Submit Dispute</string>
 
     <!-- Create Listing -->
     <string name="label_title">Title</string>
@@ -551,8 +549,6 @@
     <!-- Request Detail -->
     <string name="action_mark_ready">Mark as ready</string>
     <string name="action_confirm_pickup_photo">Confirm pickup with photo</string>
-    <string name="action_file_dispute">File a Dispute</string>
-    <string name="msg_dispute_report">Tell us what went wrong with this pickup. An admin will review your report.</string>
     <string name="hint_dispute_report">Something wrong with this pickup?</string>
     <string name="advanced_filters">Filters</string>
     <string name="label_analyzing_food">Analyzing your food…</string>
@@ -758,6 +754,16 @@
     <string name="rate_pickup_hint">Tap a star to rate it</string>
     <string name="rate_pickup_from">Rate your pickup from %1$s</string>
     <string name="hint_rating_comment">What went well, or what could be better?</string>
+    <string name="report_intro">Tell us what went wrong with your pickup from %1$s. An admin will review your report.</string>
+    <string name="report_send">Send report</string>
+    <string name="report_yours">Your report</string>
+    <string name="report_error_reason">Choose what went wrong</string>
+    <string name="report_error_description">Describe what happened</string>
+    <string name="report_discard_title">Discard this report?</string>
+    <plurals name="form_fix_fields_report">
+        <item quantity="one">Fix %d field to send your report</item>
+        <item quantity="other">Fix %d fields to send your report</item>
+    </plurals>
     <string name="label_submitted_on_at">Submitted on %1$s at %2$s</string>
     <string name="checklist_item_1">Quantity matches the requested amount</string>
     <string name="checklist_item_2">Items are correctly packaged / sealed</string>
@@ -847,7 +853,7 @@
     <string name="snack_pdf_saved">PDF saved to Downloads</string>
     <string name="snack_pdf_failed">Failed to save PDF</string>
     <string name="snack_welcome_back">Welcome back, %1$s!</string>
-    <string name="snack_dispute_submitted">Dispute submitted. Our team will review within 24 hours.</string>
+    <string name="snack_dispute_submitted">Report sent. An admin will review it within 24 hours.</string>
     <string name="snack_cannot_retry">Cannot retry: Maximum attempts reached</string>
     <string name="snack_email_verified">Email verified! Welcome to ClearChain.</string>
     <string name="snack_code_resent">Verification code resent to %1$s</string>
@@ -1179,7 +1185,7 @@
 
     <string name="error_save_location_failed">Failed to save location</string>
     <string name="label_selected_location">Selected location</string>
-    <string name="error_submit_dispute_failed">Failed to submit dispute</string>
+    <string name="error_submit_dispute_failed">Couldn\'t send your report. Try again.</string>
     <string name="error_distribute_item_failed">Failed to distribute item</string>
     <string name="error_load_listings">Failed to load listings</string>
     <string name="error_update_quantity_failed">Failed to update quantity</string>

@@ -229,7 +229,9 @@ The package is `com.clearchain.app`, split into `data` / `domain` / `presentatio
     carries an "AI" mark there until it changes.
   - **Submitting a form.** The submit button in the bar stays enabled. A press with problems marks the
     fields, shows `FixFieldsLine` (a shared component: "Fix 2 fields to …") above the button and
-    scrolls to the first (`ListingFormScroll.showFirst` on the listing form). Leaving a form with unsaved input asks first ("Discard this
+    scrolls to the first (`ListingFormScroll.showFirst` on the listing form). The NGO's report form on
+    request details (`ReportIssueScreen`) works the same way, and swaps in for the details while it's
+    open, as Create swaps in its preview. Leaving a form with unsaved input asks first ("Discard this
     listing?" on Create, "Discard changes?" on Edit).
   - **Optional fields** set `isOptional`, which adds the translated "(optional)" after the label
     (`OptionalFieldLabel`). The label's own string leaves it out.

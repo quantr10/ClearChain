@@ -2,7 +2,6 @@ package com.clearchain.app.presentation.shared.requestdetail
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Gavel
@@ -22,6 +21,11 @@ import com.clearchain.app.data.remote.dto.MyDisputeData
 import com.clearchain.app.presentation.components.*
 import com.clearchain.app.presentation.dispute.DisputeStatusBadge
 import com.clearchain.app.presentation.dispute.NgoDisputeReason
+import com.clearchain.app.ui.theme.CardPadding
+import com.clearchain.app.ui.theme.CardShape
+import com.clearchain.app.ui.theme.ControlPadding
+import com.clearchain.app.ui.theme.DisputePhotoHeight
+import com.clearchain.app.ui.theme.LabelGap
 
 /**
  * The dispute on a pickup, as the admin sees it: where it stands (open or one of the outcomes),
@@ -34,6 +38,7 @@ internal fun AdminDisputeSection(
     onResolve: () -> Unit
 ) {
     DisputeSummaryCard(
+        title = stringResource(R.string.disputes),
         status = dispute.status,
         reason = dispute.reason,
         description = dispute.ngoStatement,
@@ -56,6 +61,7 @@ internal fun AdminDisputeSection(
 @Composable
 internal fun MyDisputeSection(dispute: MyDisputeData) {
     DisputeSummaryCard(
+        title = stringResource(R.string.report_yours),
         status = dispute.status,
         reason = dispute.reason,
         description = dispute.ngoStatement,
@@ -67,6 +73,7 @@ internal fun MyDisputeSection(dispute: MyDisputeData) {
 
 @Composable
 private fun DisputeSummaryCard(
+    title: String,
     status: String,
     reason: String,
     description: String?,
@@ -76,7 +83,7 @@ private fun DisputeSummaryCard(
     actions: @Composable ColumnScope.() -> Unit = {}
 ) {
     SectionCard(
-        title = stringResource(R.string.disputes),
+        title = title,
         action = { DisputeStatusBadge(status) }
     ) {
         // Reasons are stored as keys; older rows may hold free text, which is shown as-is.
@@ -100,8 +107,8 @@ private fun DisputeSummaryCard(
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(160.dp)
-                    .clip(RoundedCornerShape(12.dp))
+                    .height(DisputePhotoHeight)
+                    .clip(CardShape)
             )
         }
 
@@ -111,7 +118,7 @@ private fun DisputeSummaryCard(
 
 @Composable
 private fun DisputeField(label: String, value: String) {
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(LabelGap)) {
         Text(
             label,
             style = MaterialTheme.typography.labelSmall,
@@ -124,7 +131,7 @@ private fun DisputeField(label: String, value: String) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = ClearChainButtonDefaults.Height)
-                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                    .padding(horizontal = CardPadding, vertical = ControlPadding),
                 contentAlignment = Alignment.CenterStart
             ) {
                 Text(

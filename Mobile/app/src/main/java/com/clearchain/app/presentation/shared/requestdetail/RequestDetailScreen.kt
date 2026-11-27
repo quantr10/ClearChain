@@ -1,15 +1,10 @@
 package com.clearchain.app.presentation.shared.requestdetail
 
 import android.content.Intent
-import android.net.Uri
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.PickVisualMediaRequest
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.*
 import androidx.compose.foundation.gestures.rememberTransformableState
 import androidx.compose.foundation.gestures.transformable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Chat
 import androidx.compose.material.icons.automirrored.filled.ReceiptLong
@@ -17,7 +12,6 @@ import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
@@ -25,9 +19,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import coil.compose.AsyncImage
 import com.clearchain.app.R
@@ -36,7 +27,6 @@ import com.clearchain.app.domain.model.OrganizationType
 import com.clearchain.app.domain.model.PickupRequest
 import com.clearchain.app.domain.model.PickupRequestStatus
 import com.clearchain.app.presentation.components.*
-import com.clearchain.app.presentation.dispute.NgoDisputeReason
 import com.clearchain.app.ui.theme.CardShape
 import com.clearchain.app.ui.theme.ListGap
 import com.clearchain.app.ui.theme.ProofPhotoHeight
@@ -192,6 +182,19 @@ fun RequestDetailScreen(
         )
     }
 
+    // The NGO's report replaces the details while it's open, as Create listing swaps in its preview; the details
+    // keep their scroll position for when it closes.
+    if (req != null && state.showDisputeSheet && state.myDispute == null) {
+        ReportIssueScreen(
+            groceryName = req.groceryName,
+            isSubmitting = state.isSubmittingDispute,
+            snackbarHostState = snackbarHostState,
+            onSubmit = { reason, statement, photo -> viewModel.submitDispute(requestId, reason, statement, photo) },
+            onClose = { viewModel.closeDisputeSheet() }
+        )
+        return
+    }
+
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         contentWindowInsets = KeyboardOrNavigationBar,
@@ -258,10 +261,6 @@ fun RequestDetailScreen(
                         isMyRequest = isMyRequest,
                         scrollState = detailsScroll,
                         onOpenDispute = { viewModel.openDisputeSheet() },
-                        onCloseDispute = { viewModel.closeDisputeSheet() },
-                        onSubmitDispute = { reason, statement, photo ->
-                            viewModel.submitDispute(requestId, reason, statement, photo)
-                        },
                         onOpenResolveDialog = { viewModel.openResolveDialog() },
                         onNavigateToPublicProfile = onNavigateToPublicProfile,
                         onRate = { stars ->
@@ -290,20 +289,10 @@ private fun RequestDetailContent(
     isMyRequest: Boolean,
     scrollState: ScrollState,
     onOpenDispute: () -> Unit,
-    onCloseDispute: () -> Unit,
-    onSubmitDispute: (NgoDisputeReason, String, Uri?) -> Unit,
     onOpenResolveDialog: () -> Unit,
     onNavigateToPublicProfile: (String) -> Unit,
     onRate: (stars: Int) -> Unit
 ) {
-    if (state.showDisputeSheet && state.myDispute == null) {
-        DisputeDialog(
-            isSubmitting = state.isSubmittingDispute,
-            onDismiss = onCloseDispute,
-            onSubmit = onSubmitDispute
-        )
-    }
-
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -428,26 +417,18 @@ private fun MyReportSection(state: RequestDetailState, onOpenDispute: () -> Unit
     if (myDispute != null) {
         MyDisputeSection(myDispute)
     } else {
-        SectionCard(stringResource(R.string.open_dispute)) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable(onClick = onOpenDispute),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    stringResource(R.string.hint_dispute_report),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.weight(1f)
-                )
-                ClearChainActionIconButton(
-                    icon = Icons.Default.Flag,
-                    contentDescription = stringResource(R.string.action_file_dispute),
-                    onClick = onOpenDispute
-                )
-            }
+        SectionCard(title = "") {
+            Text(
+                stringResource(R.string.hint_dispute_report),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            ClearChainOutlinedButton(
+                text = stringResource(R.string.open_dispute),
+                onClick = onOpenDispute,
+                icon = Icons.Default.Flag,
+                fillMaxWidth = true
+            )
         }
     }
 }
@@ -486,120 +467,5 @@ private fun ZoomablePhoto(url: String) {
                 ),
             contentScale = ContentScale.Crop
         )
-    }
-}
-
-// ── Dispute dialog ───────────────────────────────────────────────────────────
-
-@Composable
-private fun DisputeDialog(
-    isSubmitting: Boolean,
-    onDismiss: () -> Unit,
-    onSubmit: (NgoDisputeReason, String, Uri?) -> Unit
-) {
-    var selectedReason by remember { mutableStateOf<NgoDisputeReason?>(null) }
-    var statement by remember { mutableStateOf("") }
-    var photoUri by remember { mutableStateOf<Uri?>(null) }
-
-    val photoPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-        if (uri != null) photoUri = uri
-    }
-
-    // The description is required, matching the server's check.
-    ConfirmDialog(
-        onDismiss = onDismiss,
-        icon = Icons.Default.Flag,
-        title = stringResource(R.string.open_dispute),
-        message = stringResource(R.string.msg_dispute_report),
-        confirmLabel = stringResource(R.string.dispute_submit),
-        dismissLabel = stringResource(R.string.cancel),
-        confirmEnabled = selectedReason != null && statement.isNotBlank() && !isSubmitting,
-        confirmLoading = isSubmitting,
-        dismissEnabled = !isSubmitting,
-        dismissible = !isSubmitting,
-        onConfirm = { selectedReason?.let { onSubmit(it, statement.trim(), photoUri) } }
-    ) {
-        // The form is taller than a dialog on a small screen, so it scrolls inside the dialog.
-        Column(
-            modifier = Modifier.verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            // Same label style as the text field titles below it (ClearChainTextField).
-            Text(
-                stringResource(R.string.dispute_reason),
-                style = MaterialTheme.typography.labelSmall,
-                fontWeight = FontWeight.Medium,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-            // The radio's 48dp minimum touch target is switched off here so the rows can sit close together;
-            // the whole row stays clickable.
-            CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
-                Column {
-                    NgoDisputeReason.entries.forEach { reason ->
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable(enabled = !isSubmitting) { selectedReason = reason }
-                                .padding(vertical = 4.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            RadioButton(
-                                selected = selectedReason == reason,
-                                onClick = { selectedReason = reason },
-                                enabled = !isSubmitting
-                            )
-                            Text(
-                                stringResource(reason.labelRes),
-                                style = MaterialTheme.typography.bodySmall,
-                                modifier = Modifier.disabledIf(isSubmitting)
-                            )
-                        }
-                    }
-                }
-            }
-
-            ClearChainTextField(
-                value = statement,
-                onValueChange = { statement = it },
-                label = stringResource(R.string.dispute_statement_label),
-                placeholder = stringResource(R.string.dispute_statement_hint),
-                singleLine = false,
-                minLines = 3,
-                maxLines = 6,
-                enabled = !isSubmitting,
-                modifier = Modifier.fillMaxWidth()
-            )
-
-            // Photo evidence (optional)
-            val photo = photoUri
-            if (photo == null) {
-                ClearChainOutlinedButton(
-                    text = stringResource(R.string.dispute_photo),
-                    onClick = {
-                        photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                    enabled = !isSubmitting,
-                    icon = Icons.Default.Image
-                )
-            } else {
-                Box(Modifier.fillMaxWidth().height(160.dp).clip(RoundedCornerShape(12.dp))) {
-                    AsyncImage(
-                        model = photo,
-                        contentDescription = stringResource(R.string.dispute_photo_evidence),
-                        modifier = Modifier.fillMaxSize(),
-                        contentScale = ContentScale.Crop
-                    )
-                    IconButton(
-                        onClick = { photoUri = null },
-                        modifier = Modifier.align(Alignment.TopEnd),
-                        enabled = !isSubmitting
-                    ) {
-                        Icon(Icons.Default.Close, contentDescription = stringResource(R.string.close))
-                    }
-                }
-            }
-        }
     }
 }

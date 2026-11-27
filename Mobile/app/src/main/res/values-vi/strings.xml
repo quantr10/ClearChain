@@ -82,7 +82,6 @@
     <!-- ── Disputes ── -->
     <string name="open_dispute">Báo cáo sự cố</string>
     <string name="dispute_reason">Vấn đề gì đã xảy ra?</string>
-    <string name="dispute_photo">Thêm ảnh bằng chứng</string>
     <string name="dispute_status_open">Đang mở</string>
     <string name="dispute_status_resolved">Đã giải quyết</string>
     <string name="dispute_status_dismissed">Đã đóng</string>
@@ -350,7 +349,6 @@
     <string name="dispute_reason_other">Khác</string>
     <string name="dispute_statement_label">Mô tả</string>
     <string name="dispute_statement_hint">Mô tả chi tiết những gì đã xảy ra…</string>
-    <string name="dispute_submit">Gửi tranh chấp</string>
 
     <!-- Create Listing -->
     <string name="label_title">Tiêu đề</string>
@@ -506,8 +504,6 @@
     <!-- Request Detail -->
     <string name="action_mark_ready">Đánh dấu sẵn sàng</string>
     <string name="action_confirm_pickup_photo">Xác nhận lấy hàng bằng ảnh</string>
-    <string name="action_file_dispute">Gửi khiếu nại</string>
-    <string name="msg_dispute_report">Hãy cho chúng tôi biết đã xảy ra vấn đề gì với lần nhận hàng này. Quản trị viên sẽ xem xét báo cáo của bạn.</string>
     <string name="hint_dispute_report">Có vấn đề với lần nhận hàng này?</string>
     <string name="advanced_filters">Bộ lọc</string>
     <string name="label_analyzing_food">Đang phân tích thực phẩm…</string>
@@ -699,6 +695,15 @@
     <string name="rate_pickup_hint">Chạm vào một ngôi sao để đánh giá</string>
     <string name="rate_pickup_from">Đánh giá lần nhận hàng từ %1$s</string>
     <string name="hint_rating_comment">Điều gì tốt, điều gì cần cải thiện?</string>
+    <string name="report_intro">Hãy cho chúng tôi biết lần nhận hàng từ %1$s đã gặp vấn đề gì. Quản trị viên sẽ xem xét báo cáo của bạn.</string>
+    <string name="report_send">Gửi báo cáo</string>
+    <string name="report_yours">Báo cáo của bạn</string>
+    <string name="report_error_reason">Chọn vấn đề đã xảy ra</string>
+    <string name="report_error_description">Mô tả những gì đã xảy ra</string>
+    <string name="report_discard_title">Bỏ báo cáo này?</string>
+    <plurals name="form_fix_fields_report">
+        <item quantity="other">Sửa %d mục để gửi báo cáo</item>
+    </plurals>
     <string name="label_submitted_on_at">Gửi vào %1$s lúc %2$s</string>
     <string name="checklist_item_1">Số lượng khớp với yêu cầu</string>
     <string name="checklist_item_2">Hàng hóa được đóng gói / niêm phong đúng cách</string>
@@ -779,7 +784,7 @@
     <string name="snack_pdf_saved">PDF đã lưu vào Tải xuống</string>
     <string name="snack_pdf_failed">Lưu PDF thất bại</string>
     <string name="snack_welcome_back">Chào mừng trở lại, %1$s!</string>
-    <string name="snack_dispute_submitted">Đã gửi khiếu nại. Nhóm chúng tôi sẽ xem xét trong 24 giờ.</string>
+    <string name="snack_dispute_submitted">Đã gửi báo cáo. Quản trị viên sẽ xem xét trong 24 giờ.</string>
     <string name="snack_cannot_retry">Không thể thử lại: Đã đạt số lần tối đa</string>
     <string name="snack_email_verified">Email đã xác minh! Chào mừng đến ClearChain.</string>
     <string name="snack_code_resent">Đã gửi lại mã xác minh đến %1$s</string>
@@ -1091,7 +1096,7 @@
 
     <string name="error_save_location_failed">Không thể lưu vị trí</string>
     <string name="label_selected_location">Vị trí đã chọn</string>
-    <string name="error_submit_dispute_failed">Không thể gửi báo cáo sự cố</string>
+    <string name="error_submit_dispute_failed">Không gửi được báo cáo. Hãy thử lại.</string>
     <string name="error_distribute_item_failed">Không thể phân phát mặt hàng</string>
     <string name="error_load_listings">Không thể tải danh sách</string>
     <string name="error_update_quantity_failed">Không thể cập nhật số lượng</string>

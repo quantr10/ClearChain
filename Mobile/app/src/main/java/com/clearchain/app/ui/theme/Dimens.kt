@@ -159,6 +159,12 @@ val ChatMaxHeight = 320.dp
 /** The widest a chat message grows before it wraps; no design-system token yet. */
 val ChatBubbleMaxWidth = 280.dp
 
+/** The photo on a dispute card, the NGO's evidence; no design-system token yet. */
+val DisputePhotoHeight = 160.dp
+
+/** The photo an NGO picked for its report, before sending; no design-system token yet. */
+val EvidenceThumbnailSize = 72.dp
+
 // ── Maps ─────────────────────────────────────────────────────────────────────
 
 /** Design system `map-pin`: a grocery's pin, and the location picker's. */
