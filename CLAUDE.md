@@ -105,11 +105,15 @@ The package is `com.clearchain.app`, split into `data` / `domain` / `presentatio
     Stats, Create listing (a tab with no search row, so its title row has no back button) and every
     screen opened from a tab start with `ScreenTitleRow`, padded by `ScreenHPadding`. Its title wraps and
     is a heading. A screen's extra actions are icon buttons (`ClearChainActionIconButton`) at the end of
-    that row, like Create's Preview and the pencil on listing details.
+    that row, like Create's Preview, the pencil on listing details, and request details' Messages
+    ("Messages with Walmart") or Share receipt.
   - **List states.** A list screen's states go through `ListArea`/`ListAreaState`, which keeps loading,
     error and empty states inside the pull area. Pull is off during the first load and on errors;
     `HapticPullToRefreshBox(enabled = …)` and `BrandScaffold(refreshEnabled = …)` do the same elsewhere.
     A sectioned list (My listings, both request lists) heads each section with `ListSectionHeading`.
+    The request lists group by whose turn it is through `requestSectionItems` (`RequestSections.kt`):
+    the grocery's needs your action, waiting for pickup, finished; the NGO's ready to pick up,
+    waiting for the grocery, finished. Each section keeps the list's sort.
   - **Loading and empty.** `LoadingIndicators.kt` holds the three kinds of waiting. The area spinner
     stays invisible for its first 300ms, so a load from the cache doesn't flash it. `EmptyState`
     scrolls in an area of bounded height and keeps its natural height inside a parent that scrolls.
@@ -120,11 +124,13 @@ The package is `com.clearchain.app`, split into `data` / `domain` / `presentatio
     collectors still wait. A screen that closes after a success posts its message to `LandingMessages`
     right after navigating, and the next resumed snackbar host shows it.
   - **Bottom action bars.** A screen that keeps its main action at the bottom (listing details, the
-    location picker, the pickup form, Create and Edit listing, My listings' bulk actions) puts it in a
+    location picker, the pickup form, Create and Edit listing, My listings' bulk actions, request
+    details and its report form) puts it in a
     `BottomActionBar`, whose KDoc gives the `Scaffold` to use. The bar rides above the keyboard and
     wraps. Two buttons side by side go in an `EqualOrStackedRow`, so they stack when either doesn't
     fit. On a tab screen the bar sits above the tab bar. A grocery's own listing gets a bar that follows
     its status (archive or restore beside delete, delete alone, or the way to Requests when reserved).
+    Request details' bar (`RequestDetailBar`) follows the viewer and status the same way.
   - **Cart controls.** On Browse's cards and map pop-up, the cart control is `ListingCartAction`: a
     labelled Add, then a quantity chip that opens into `ClearChainQuantityStepper` and a bin. Listing
     details and Cart show the stepper and the bin themselves. "−" stops at 1, and every bin opens
@@ -155,11 +161,22 @@ The package is `com.clearchain.app`, split into `data` / `domain` / `presentatio
   - **Request status.** `requestStatusText(request, viewer)` gives a request's headline and the line
     under it, and both the request card and request details use it. While someone has to act, it
     says "Waiting for {who} to {step} it" ("you" on the viewer's turn); once finished, the outcome,
-    plus "by {party}" when the other party caused it. The line shows only a date the app has.
+    plus "by {party}" when the other party caused it. The line shows only a date the app has. A
+    party's name is shown or announced through `groceryLabel()` / `ngoLabel()`, which fall back to
+    "Grocery store" / "NGO" when it's blank.
   - **Request cards.** `RequestCard` names the food on one line under its thumbnails. An active
     request shows its pickup time, expiry and handling notes; a finished one shows only its status
     line's date, with no expiry colour. While it's the other side's turn, a grey waiting line uses
     the headline. Its actions follow the viewer and status, and Reject and Cancel request ask first.
+    The whole card opens details. A clickable `ClearChainCard` takes `onClickLabel` to say what it
+    opens ("Open request details").
+  - **Request details** (`shared/requestdetail`) start with `RequestStatusCard`: the headline, its
+    line and four labelled steps, read as one ("Step 3 of 4: Ready"), or a cancel mark once a request
+    is cancelled or rejected. It's a `SectionCard` with a blank title, which leaves out the title
+    row. The sections follow the viewer and status (`RequestDetailContent`): when and where
+    (`RequestPickupCard`, which opens the other party's profile) before what (`RequestItemsCard`)
+    while a request is active, and the rating first once it's done. The NGO rates from the stars on
+    `RateYourPickupCard`, which open `RatingDialog` at the star tapped; nothing pops up by itself.
 - **Realtime.** `data/remote/signalr/SignalRService.kt` is a singleton that holds connections to all five
   hubs and exposes one `SharedFlow` per server event. ViewModels collect those flows.
   `RealtimeLifecycleObserver` connects when the app comes to the foreground and disconnects when it goes
@@ -188,8 +205,8 @@ The package is `com.clearchain.app`, split into `data` / `domain` / `presentatio
   first-run routes (Splash, Login, Register, ForgotPassword, EmailVerification, Onboarding,
   PendingReview), which draw behind both bars; `NavigationBar` for the three dashboards and Profile,
   whose gradient runs behind the status bar; `StatusBar` for listing details, Edit listing, the location
-  picker, the pickup form and request details, whose `BottomActionBar` runs behind the navigation bar; `Both` for
-  everything else.
+  picker, the pickup form and request details, whose `BottomActionBar` runs behind the navigation
+  bar; `Both` for everything else.
   It also provides each destination's transition as `LocalDestinationTransition`.
 - **Brand screens** (sign-in, first run, the three dashboards and Profile) are built on `BrandScaffold`
   (`presentation/components`). It takes either `BrandHeader.Hero(content)` or `BrandHeader.Compact`: a
@@ -235,6 +252,9 @@ The package is `com.clearchain.app`, split into `data` / `domain` / `presentatio
     listing?" on Create, "Discard changes?" on Edit).
   - **Optional fields** set `isOptional`, which adds the translated "(optional)" after the label
     (`OptionalFieldLabel`). The label's own string leaves it out.
+  - **Radio groups** are `RadioOptionRow`s in a `Modifier.selectableGroup()` column. The whole row
+    is one radio button with a full touch target, and its label wraps (the report form's reasons,
+    the admin's dispute outcomes).
   - **The status picture** (the icon in a disc inside two rings) is `StatusDisc`. `EmptyState` uses it.
   - **Address entry.** `AddressSuggestionField` shows its suggestions in the layout under the field,
     only while the field has focus, and only US addresses.
@@ -254,7 +274,8 @@ The package is `com.clearchain.app`, split into `data` / `domain` / `presentatio
   handler in `SignalRService`. Rename or add them on both sides and in the README's hub table.
 - Dispute reason keys in `Backend/.../DTOs/Disputes/DisputeReasons.cs` must match `NgoDisputeReason` in
   `Mobile/.../presentation/dispute/DisputeComponents.kt`. The server stores and returns keys and the app
-  translates them. Nothing checks that the two lists match.
+  translates them through `NgoDisputeReason.label(key)`, which shows the stored text for a value
+  saved before keys existed. Nothing checks that the two lists match.
 - `CartItemData.note()` in the app repeats the rules of `CartService.ValidateItems`, so that the notes are
   in the app's language. A new rule on the server needs a note in the app. Until it has one, the app
   shows the server's English `InvalidReason`.

@@ -200,8 +200,8 @@ fetching inside the lock.
 Each screen collects its ViewModel's `uiEvent` channel and calls `showSnackbar(…)` inside the
 collector, which suspends until the snackbar goes. The channels have no buffer, so the ViewModel's
 next `send` waits too: a navigation, a share or the code after the `send` runs about four seconds
-late. Browse, the location picker, listing details, Cart, the pickup form, My listings, Create listing
-and Edit listing use
+late. Browse, the location picker, listing details, Cart, the pickup form, My listings, Create listing,
+Edit listing, both request lists and request details use
 [`launchSnackbar`](Mobile/app/src/main/java/com/clearchain/app/presentation/components/ClearChainSnackbarHost.kt)
 instead. These collectors still wait:
 
