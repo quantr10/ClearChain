@@ -9,6 +9,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -19,6 +21,11 @@ import com.clearchain.app.ui.theme.DetailIconSize
 import com.clearchain.app.ui.theme.IconGap
 import com.clearchain.app.ui.theme.SectionElevation
 
+/**
+ * A card on a dashboard (or a block like one elsewhere): a [title] read as a heading, an
+ * optional [action] at the end of the title row, then [content]. A blank title with no action
+ * leaves out the title row.
+ */
 @Composable
 fun DashboardSection(
     title: String,
@@ -33,11 +40,11 @@ fun DashboardSection(
         color = containerColor,
         contentColor = resolvedContentColor,
         shape = ActionCardShape,
-        shadowElevation = 1.dp
+        shadowElevation = SectionElevation
     ) {
         Column(
             modifier = Modifier.padding(CardPadding),
-            verticalArrangement = Arrangement.spacedBy(6.dp)
+            verticalArrangement = Arrangement.spacedBy(IconGap)
         ) {
             if (title.isNotBlank() || action != null) {
                 Row(
@@ -50,7 +57,11 @@ fun DashboardSection(
                             text = title,
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
-                            color = resolvedContentColor
+                            color = resolvedContentColor,
+                            // Wraps beside the action rather than pushing it off the row.
+                            modifier = Modifier
+                                .weight(1f, fill = false)
+                                .semantics { heading() }
                         )
                     }
                     action?.invoke()
