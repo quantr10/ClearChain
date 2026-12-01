@@ -209,7 +209,6 @@ instead. These collectors still wait:
   `VerificationQueueScreen`
 - **Sign-in and first run:** `ForgotPasswordScreen`, `LoginScreen`, `RegisterScreen`,
   `EmailVerificationScreen`, `OnboardingScreen`, `PendingReviewScreen`
-- **Grocery:** `GroceryDashboardScreen`
 - **NGO:** `NgoDashboardScreen`, `InventoryScreen`, `InventoryDetailScreen`
 - **Shared:** `AnalyticsScreen`, `NotificationInboxScreen`, `AccountDetailScreen`, `ProfileScreen`,
   `PublicProfileScreen`
@@ -265,6 +264,15 @@ A listing's unit is stored as the text picked from
   dropdown).
 - **Why deferred:** it touches every screen that shows a quantity, well beyond the grocery listings
   screens.
+
+### Request lists load only the newest 20 requests
+
+`ManageRequestsViewModel` and `MyRequestsViewModel` call their use cases with the default
+`pageSize = 20`, while the dashboards' "Waiting on you" counts cover every request. A store with more than
+20 can see "3 requests to approve" over a "Needs your action" section that lists fewer.
+
+- **Fix:** page the lists until `total`, as My listings does up to 100.
+- **Why deferred:** the request lists' loading, outside the dashboards redesign.
 
 ### Today's pickups use the server's UTC date
 

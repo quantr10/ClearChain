@@ -161,12 +161,6 @@
     <string name="action_my_requests_subtitle">View and track your pickup requests</string>
     <string name="action_inventory">Inventory</string>
     <string name="action_inventory_subtitle">Manage collected food items</string>
-    <string name="action_create_listing">Create listing</string>
-    <string name="action_create_listing_subtitle">Add new surplus food items</string>
-    <string name="action_my_listings">My Listings</string>
-    <string name="action_my_listings_subtitle">View and manage your listings</string>
-    <string name="action_pickup_requests">Pickup Requests</string>
-    <string name="action_pickup_requests_subtitle">Manage pickup requests from NGOs</string>
     <string name="impact_food_saved">Food Saved</string>
     <string name="impact_meals">Meals Saved</string>
     <string name="impact_co2">CO₂ Reduced</string>
@@ -1294,4 +1288,12 @@
     <string name="section_waiting_on_you">Waiting on you</string>
     <string name="waiting_nothing">Nothing is waiting on you</string>
     <string name="cd_open_tab">Open %1$s</string>
+    <plurals name="waiting_requests_to_approve">
+        <item quantity="one">%d request to approve</item>
+        <item quantity="other">%d requests to approve</item>
+    </plurals>
+    <plurals name="waiting_requests_to_prepare">
+        <item quantity="one">%d request to prepare</item>
+        <item quantity="other">%d requests to prepare</item>
+    </plurals>
 </resources>

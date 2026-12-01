@@ -148,12 +148,6 @@
     <string name="action_my_requests_subtitle">Xem và theo dõi yêu cầu lấy hàng</string>
     <string name="action_inventory">Kho hàng</string>
     <string name="action_inventory_subtitle">Quản lý các mặt hàng đã nhận</string>
-    <string name="action_create_listing">Tạo niêm yết</string>
-    <string name="action_create_listing_subtitle">Thêm thực phẩm dư thừa mới</string>
-    <string name="action_my_listings">Danh mục của tôi</string>
-    <string name="action_my_listings_subtitle">Xem và quản lý danh mục của bạn</string>
-    <string name="action_pickup_requests">Yêu cầu lấy hàng</string>
-    <string name="action_pickup_requests_subtitle">Quản lý yêu cầu lấy hàng từ NGO</string>
     <string name="impact_food_saved">Thực phẩm đã tiết kiệm</string>
     <string name="impact_meals">Bữa ăn tiết kiệm</string>
     <string name="impact_co2">Giảm CO₂</string>
@@ -1242,4 +1236,10 @@
     <string name="section_waiting_on_you">Đang chờ bạn</string>
     <string name="waiting_nothing">Không có gì đang chờ bạn</string>
     <string name="cd_open_tab">Mở %1$s</string>
+    <plurals name="waiting_requests_to_approve">
+        <item quantity="other">%d yêu cầu đang chờ bạn chấp nhận</item>
+    </plurals>
+    <plurals name="waiting_requests_to_prepare">
+        <item quantity="other">%d yêu cầu đang chờ bạn chuẩn bị</item>
+    </plurals>
 </resources>

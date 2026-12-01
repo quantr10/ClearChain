@@ -3,17 +3,15 @@ package com.clearchain.app.presentation.grocery
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -23,6 +21,7 @@ import com.clearchain.app.domain.model.OrganizationType
 import com.clearchain.app.presentation.components.*
 import com.clearchain.app.presentation.navigation.Screen
 import com.clearchain.app.presentation.navigation.navigateToTab
+import com.clearchain.app.ui.theme.StatusColors
 import com.clearchain.app.util.UiEvent
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -38,6 +37,8 @@ fun GroceryDashboardScreen(
     var reopenActivitySheet by rememberSaveable { mutableStateOf(false) }
     val activitySheetListState = rememberLazyListState()
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        // Back from what the user acted on: the counts and rows may have moved.
+        viewModel.reloadOnReturn()
         if (reopenActivitySheet) {
             reopenActivitySheet = false
             showActivitySheet = true
@@ -46,9 +47,10 @@ fun GroceryDashboardScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     LaunchedEffect(Unit) {
         viewModel.uiEvent.collect { event ->
-            if (event is UiEvent.ShowSnackbar) snackbarHostState.showSnackbar(event.message)
+            if (event is UiEvent.ShowSnackbar) launchSnackbar(snackbarHostState, event.message)
         }
     }
+    val requestsTab = stringResource(R.string.nav_requests)
 
     val homeTitle = stringResource(R.string.nav_home)
     BrandScaffold(
@@ -75,10 +77,55 @@ fun GroceryDashboardScreen(
         if (state.isLoading) {
             LoadingState(Modifier.fillMaxWidth())
         } else {
-            // ── Impact ───────────────────────────────────────────────────────
-            // First card on the page: what the store has actually rescued leads,
-            // before today's workload.
             state.stats?.let { stats ->
+                // ── Waiting on you ───────────────────────────────────────────
+                // The store's turn, as the Requests tab's "Needs your action" counts it.
+                val openRequests = { navController.navigateToTab(Screen.PickupRequests.route) }
+                WaitingOnYouCard(
+                    items = listOf(
+                        WaitingItem(
+                            count = stats.requestStatus.pending,
+                            text = pluralStringResource(
+                                R.plurals.waiting_requests_to_approve,
+                                stats.requestStatus.pending,
+                                stats.requestStatus.pending
+                            ),
+                            icon = Icons.Default.Schedule,
+                            background = StatusColors.PendingBg,
+                            content = StatusColors.PendingOnBg,
+                            clickLabel = stringResource(R.string.cd_open_tab, requestsTab),
+                            onClick = openRequests
+                        ),
+                        WaitingItem(
+                            count = stats.requestStatus.approved,
+                            text = pluralStringResource(
+                                R.plurals.waiting_requests_to_prepare,
+                                stats.requestStatus.approved,
+                                stats.requestStatus.approved
+                            ),
+                            icon = Icons.Default.ThumbUp,
+                            background = StatusColors.ApprovedBg,
+                            content = StatusColors.ApprovedOnBg,
+                            clickLabel = stringResource(R.string.cd_open_tab, requestsTab),
+                            onClick = openRequests
+                        )
+                    )
+                )
+            }
+
+            // ── Today's pickups ──────────────────────────────────────────────
+            val todaysPickups = state.todaySummary?.upcomingPickups.orEmpty()
+            if (todaysPickups.isNotEmpty()) {
+                TodaysPickupsCard(
+                    pickups = todaysPickups,
+                    viewer = OrganizationType.GROCERY,
+                    onOpenRequest = { navController.navigate(Screen.RequestDetail.createRoute(it)) },
+                    onViewAll = { navController.navigateToTab(Screen.PickupRequests.route) }
+                )
+            }
+
+            state.stats?.let { stats ->
+                // ── Impact ───────────────────────────────────────────────────
                 DashboardSection(title = stringResource(R.string.analytics_impact)) {
                     ImpactSummaryRow(
                         kgSaved = stats.foodSaved,
@@ -103,23 +150,12 @@ fun GroceryDashboardScreen(
 
             // ── Weekly pickups ───────────────────────────────────────────────
             // The same card the NGO home shows: both sides of a hand-over count
-            // the same completed pickup.
+            // the same completed pickup. The card titles itself.
             DashboardSection(title = "") {
                 WeeklyGoalCard(
                     completed = state.weeklyCompleted,
                     goal = state.weeklyGoal,
                     progress = state.weeklyProgress
-                )
-            }
-
-            // ── Today's pickups ──────────────────────────────────────────────
-            val todaysPickups = state.todaySummary?.upcomingPickups.orEmpty()
-            if (todaysPickups.isNotEmpty()) {
-                TodaysPickupsCard(
-                    pickups = todaysPickups,
-                    viewer = OrganizationType.GROCERY,
-                    onOpenRequest = { navController.navigate(Screen.RequestDetail.createRoute(it)) },
-                    onViewAll = { navController.navigateToTab(Screen.PickupRequests.route) }
                 )
             }
 
@@ -131,28 +167,6 @@ fun GroceryDashboardScreen(
                 onOpen = { navController.navigate(it) },
                 onViewAll = { showActivitySheet = true }
             )
-
-            // ── Quick actions ────────────────────────────────────────────────
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                DashboardActionCard(
-                    icon = Icons.Default.AddCircle,
-                    title = stringResource(R.string.action_create_listing),
-                    subtitle = stringResource(R.string.action_create_listing_subtitle),
-                    onClick = { navController.navigate(Screen.CreateListing.route) }
-                )
-                DashboardActionCard(
-                    icon = Icons.AutoMirrored.Filled.List,
-                    title = stringResource(R.string.action_my_listings),
-                    subtitle = stringResource(R.string.action_my_listings_subtitle),
-                    onClick = { navController.navigate(Screen.MyListings.route) }
-                )
-                DashboardActionCard(
-                    icon = Icons.Default.LocalShipping,
-                    title = stringResource(R.string.action_pickup_requests),
-                    subtitle = stringResource(R.string.action_pickup_requests_subtitle),
-                    onClick = { navController.navigate(Screen.PickupRequests.route) }
-                )
-            }
         }
     }
 
