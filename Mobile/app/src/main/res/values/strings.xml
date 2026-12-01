@@ -1276,4 +1276,8 @@
     <string name="ai_failed_message">It will still be posted with the listing. Fill in the details, or try again.</string>
     <string name="title_preview">Preview</string>
     <string name="preview_no_description">No description yet</string>
+
+    <!-- Dashboards -->
+    <string name="sheet_open_disputes">Open disputes</string>
+    <string name="disputes_none_open">No open disputes</string>
 </resources>

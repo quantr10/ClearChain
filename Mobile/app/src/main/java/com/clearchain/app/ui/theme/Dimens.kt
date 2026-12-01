@@ -167,6 +167,9 @@ val EvidenceThumbnailSize = 72.dp
 
 // ── Dashboards ───────────────────────────────────────────────────────────────
 
+/** The disc holding an activity or dispute row's icon (the mockup's 32px); no design-system token yet. */
+val ActivityDiscSize = 32.dp
+
 /** The divider between the impact row's three figures; no design-system token yet. */
 val ImpactDividerHeight = 64.dp
 

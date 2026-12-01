@@ -2,9 +2,6 @@ package com.clearchain.app.presentation.admin.dashboard
 
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.TrendingUp
@@ -24,16 +21,13 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.clearchain.app.R
-import com.clearchain.app.data.remote.dto.ActivityItemData
 import com.clearchain.app.data.remote.dto.AdminAlertItem
 import com.clearchain.app.presentation.admin.analytics.AnalyticsSection
 import com.clearchain.app.presentation.components.*
-import com.clearchain.app.presentation.dispute.NgoDisputeReason
 import com.clearchain.app.presentation.navigation.Screen
-import com.clearchain.app.presentation.ngo.ActivityFeedItem
+import com.clearchain.app.ui.theme.BorderWidth
 import com.clearchain.app.ui.theme.BrandGreen
 import com.clearchain.app.ui.theme.StatusColors
-import com.clearchain.app.util.PagedFeed
 import com.clearchain.app.util.UiEvent
 import kotlinx.coroutines.launch
 
@@ -235,7 +229,12 @@ fun AdminDashboardScreen(
             ) {
                 // Same pattern as the NGO and grocery activity feeds: five here, the
                 // rest in a sheet.
-                AlertList(alerts = alertFeed.items.take(5), onOpenRequest = openRequest)
+                alertFeed.items.take(5).forEachIndexed { index, alert ->
+                    if (index > 0) {
+                        HorizontalDivider(thickness = BorderWidth, color = MaterialTheme.colorScheme.outlineVariant)
+                    }
+                    DisputeRow(alert = alert, onOpenRequest = openRequest)
+                }
                 if (alertFeed.total > 5) {
                     Spacer(Modifier.height(8.dp))
                     ClearChainOutlinedButton(
@@ -271,7 +270,7 @@ fun AdminDashboardScreen(
     }
 
     if (showAlertSheet) {
-        AlertFeedSheet(
+        DisputesSheet(
             feed = alertFeed,
             onLoadMore = { viewModel.onEvent(AdminDashboardEvent.LoadMoreAlerts) },
             onOpenRequest = openRequest,
@@ -302,139 +301,4 @@ private fun DrillDownSection(
         },
         content = content
     )
-}
-
-// ── Alert feed ───────────────────────────────────────────────────────────────
-
-/** Same layout as the NGO and grocery [ActivityFeedList], one row per dispute. */
-@Composable
-private fun AlertList(alerts: List<AdminAlertItem>, onOpenRequest: (String) -> Unit) {
-    Column(modifier = Modifier.fillMaxWidth()) {
-        alerts.forEachIndexed { index, alert ->
-            AlertRowWithDivider(alert, onOpenRequest, showDivider = index < alerts.lastIndex)
-        }
-    }
-}
-
-/**
- * Every open dispute, a page at a time, laid out like the NGO and grocery activity history
- * sheet.
- */
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun AlertFeedSheet(
-    feed: PagedFeed<AdminAlertItem>,
-    onLoadMore: () -> Unit,
-    onOpenRequest: (String) -> Unit,
-    onDismiss: () -> Unit
-) {
-    val alerts = feed.items
-    ModalBottomSheet(onDismissRequest = onDismiss) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp)
-                .padding(bottom = 24.dp)
-        ) {
-            Row(
-                Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Text(
-                        stringResource(R.string.section_alert_feed),
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.Bold
-                    )
-                    AlertCountPill(feed.total)
-                }
-                IconButton(
-                    onClick = onDismiss,
-                    modifier = Modifier.size(32.dp)
-                ) {
-                    Icon(
-                        Icons.Default.Close,
-                        stringResource(R.string.close),
-                        modifier = Modifier.size(18.dp)
-                    )
-                }
-            }
-            Spacer(Modifier.height(8.dp))
-            LazyColumn {
-                itemsIndexed(alerts, key = { _, alert -> alert.id }) { index, alert ->
-                    AlertRowWithDivider(alert, onOpenRequest, showDivider = index < alerts.lastIndex)
-                }
-                item { PagedFeedFooter(feed, onLoadMore) }
-            }
-        }
-    }
-}
-
-/** Opens the pickup request the dispute belongs to; null when the feed didn't send one. */
-private fun AdminAlertItem.openAction(onOpenRequest: (String) -> Unit): (() -> Unit)? =
-    pickupRequestId?.takeIf { it.isNotBlank() }?.let { requestId -> { onOpenRequest(requestId) } }
-
-@Composable
-private fun AlertCountPill(count: Int) {
-    Surface(
-        color = MaterialTheme.colorScheme.errorContainer,
-        contentColor = MaterialTheme.colorScheme.onErrorContainer,
-        shape = CircleShape
-    ) {
-        Text(
-            text = count.toString(),
-            style = MaterialTheme.typography.labelSmall,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
-        )
-    }
-}
-
-/**
- * One open dispute, drawn by the same [ActivityFeedItem] as the NGO and grocery feeds: the
- * reason as the title, its status and the NGO's own words underneath. Tapping opens the
- * pickup request, where the admin resolves it.
- */
-@Composable
-private fun AlertRowWithDivider(
-    alert: AdminAlertItem,
-    onOpenRequest: (String) -> Unit,
-    showDivider: Boolean
-) {
-    val title = alert.reason?.let(NgoDisputeReason::fromKey)?.let { stringResource(it.labelRes) }
-        ?: alert.title
-    val status = when (alert.status) {
-        "open" -> stringResource(R.string.dispute_status_open)
-        else -> alert.status
-    }
-    val item = ActivityItemData(
-        id = alert.id,
-        type = "dispute_opened",
-        title = title,
-        subtitle = if (alert.body.isBlank()) status else "$status · ${alert.body}",
-        timestamp = alert.createdAt,
-        relatedId = alert.pickupRequestId
-    )
-    val onClick = alert.openAction(onOpenRequest)
-
-    Column(modifier = Modifier.fillMaxWidth()) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(8.dp))
-                .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
-        ) {
-            ActivityFeedItem(item = item)
-        }
-        if (showDivider) {
-            HorizontalDivider(
-                modifier = Modifier.padding(start = 38.dp, top = 8.dp, bottom = 8.dp),
-                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f)
-            )
-        }
-    }
 }

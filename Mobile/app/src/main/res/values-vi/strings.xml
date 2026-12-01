@@ -1225,4 +1225,8 @@
     <string name="ai_failed_message">Ảnh vẫn được đăng kèm niêm yết. Hãy tự điền thông tin hoặc thử lại.</string>
     <string name="title_preview">Xem trước</string>
     <string name="preview_no_description">Chưa có mô tả</string>
+
+    <!-- Dashboards -->
+    <string name="sheet_open_disputes">Tranh chấp đang mở</string>
+    <string name="disputes_none_open">Không có tranh chấp nào đang mở</string>
 </resources>
