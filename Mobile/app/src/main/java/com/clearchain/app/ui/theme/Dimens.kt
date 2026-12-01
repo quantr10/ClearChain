@@ -165,6 +165,17 @@ val DisputePhotoHeight = 160.dp
 /** The photo an NGO picked for its report, before sending; no design-system token yet. */
 val EvidenceThumbnailSize = 72.dp
 
+// ── Dashboards ───────────────────────────────────────────────────────────────
+
+/** The divider between the impact row's three figures; no design-system token yet. */
+val ImpactDividerHeight = 64.dp
+
+/** The weekly goal's progress bar; no design-system token yet. */
+val GoalBarHeight = 8.dp
+
+/** The trophy beside the weekly goal's title; no design-system token yet. */
+val GoalIconSize = 16.dp
+
 // ── Maps ─────────────────────────────────────────────────────────────────────
 
 /** Design system `map-pin`: a grocery's pin, and the location picker's. */

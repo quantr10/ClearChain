@@ -170,9 +170,12 @@
     <string name="impact_food_saved">Food Saved</string>
     <string name="impact_meals">Meals Saved</string>
     <string name="impact_co2">CO₂ Reduced</string>
-    <string name="weekly_pickups">Weekly Pickups</string>
+    <string name="weekly_pickups">Weekly pickups</string>
     <string name="goal_reached">Goal reached! Great work this week.</string>
-    <string name="goal_remaining" tools:ignore="PluralsCandidate">%1$d more to reach your weekly goal</string>
+    <plurals name="goal_remaining">
+        <item quantity="one">%d more pickup to reach your weekly goal</item>
+        <item quantity="other">%d more pickups to reach your weekly goal</item>
+    </plurals>
     <plurals name="view_all_pickups">
         <item quantity="one">View %1$d pickup</item>
         <item quantity="other">View all %1$d pickups</item>

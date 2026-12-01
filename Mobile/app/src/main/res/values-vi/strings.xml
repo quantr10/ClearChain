@@ -159,7 +159,9 @@
     <string name="impact_co2">Giảm CO₂</string>
     <string name="weekly_pickups">Lần lấy hàng trong tuần</string>
     <string name="goal_reached">Đạt mục tiêu! Làm tốt lắm tuần này.</string>
-    <string name="goal_remaining">Còn %1$d lần nữa để đạt mục tiêu tuần</string>
+    <plurals name="goal_remaining">
+        <item quantity="other">Còn %d lần nữa để đạt mục tiêu tuần</item>
+    </plurals>
     <plurals name="view_all_pickups">
         <item quantity="other">Xem tất cả %1$d lần lấy hàng</item>
     </plurals>

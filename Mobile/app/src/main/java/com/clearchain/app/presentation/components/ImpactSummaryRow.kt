@@ -14,10 +14,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import com.clearchain.app.R
 import com.clearchain.app.ui.theme.BrandGreen
 import com.clearchain.app.ui.theme.BrandTeal
+import com.clearchain.app.ui.theme.ImpactDividerHeight
 
 /**
  * The three-column impact row: food saved, the meals it stands for, and the CO2e it kept
@@ -49,7 +49,7 @@ fun ImpactSummaryRow(
             color = BrandGreen,
             modifier = Modifier.weight(1f)
         )
-        VerticalDivider(modifier = Modifier.height(64.dp))
+        VerticalDivider(modifier = Modifier.height(ImpactDividerHeight))
         ImpactStatCell(
             icon = Icons.Default.Restaurant,
             label = stringResource(R.string.impact_meals),
@@ -57,7 +57,7 @@ fun ImpactSummaryRow(
             color = MaterialTheme.colorScheme.tertiary,
             modifier = Modifier.weight(1f)
         )
-        VerticalDivider(modifier = Modifier.height(64.dp))
+        VerticalDivider(modifier = Modifier.height(ImpactDividerHeight))
         ImpactStatCell(
             icon = Icons.Default.EnergySavingsLeaf,
             label = stringResource(R.string.impact_co2),

@@ -1,7 +1,7 @@
 package com.clearchain.app.presentation.components
 
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material3.Icon
@@ -12,11 +12,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import com.clearchain.app.R
 import com.clearchain.app.ui.theme.BrandGreen
+import com.clearchain.app.ui.theme.CardPadding
+import com.clearchain.app.ui.theme.GoalBarHeight
+import com.clearchain.app.ui.theme.GoalIconSize
 import com.clearchain.app.ui.theme.IconGap
 
 /**
@@ -31,7 +34,7 @@ import com.clearchain.app.ui.theme.IconGap
 fun WeeklyGoalCard(completed: Int, goal: Int, progress: Float) {
     Column(
         modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        verticalArrangement = Arrangement.spacedBy(CardPadding)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -46,7 +49,7 @@ fun WeeklyGoalCard(completed: Int, goal: Int, progress: Float) {
                     imageVector = Icons.Default.EmojiEvents,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(16.dp)
+                    modifier = Modifier.size(GoalIconSize)
                 )
                 Text(
                     text = stringResource(R.string.weekly_pickups),
@@ -65,8 +68,8 @@ fun WeeklyGoalCard(completed: Int, goal: Int, progress: Float) {
             progress = { progress },
             modifier = Modifier
                 .fillMaxWidth()
-                .height(8.dp)
-                .clip(RoundedCornerShape(4.dp)),
+                .height(GoalBarHeight)
+                .clip(CircleShape),
             trackColor = MaterialTheme.colorScheme.surfaceVariant,
             color = if (progress >= 1f) BrandGreen else MaterialTheme.colorScheme.primary,
             drawStopIndicator = {}
@@ -75,7 +78,7 @@ fun WeeklyGoalCard(completed: Int, goal: Int, progress: Float) {
             text = if (progress >= 1f) {
                 stringResource(R.string.goal_reached)
             } else {
-                stringResource(R.string.goal_remaining, goal - completed)
+                pluralStringResource(R.plurals.goal_remaining, goal - completed, goal - completed)
             },
             style = MaterialTheme.typography.bodySmall,
             color = if (progress >= 1f) BrandGreen else MaterialTheme.colorScheme.onSurfaceVariant
