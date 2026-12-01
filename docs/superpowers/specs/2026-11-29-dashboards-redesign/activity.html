@@ -1,0 +1,187 @@
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons|Material+Icons+Outlined" rel="stylesheet">
+<style>
+  .light { --bg:#fafafa; --surf:#fff; --on:#111827; --var:#6b7280; --ov:#e5e7eb; --pri:#0d9488; --pc:#f0fdfa; --opc:#0f766e; --err:#dc2626; --ec:#fee2e2; --oec:#991b1b; }
+  .dark  { --bg:#0f172a; --surf:#1e293b; --on:#f1f5f9; --var:#94a3b8; --ov:#334155; --pri:#2dd4bf; --pc:#0f766e; --opc:#a7f3d0; --err:#fca5a5; --ec:#7f1d1d; --oec:#fecaca; }
+  .row { display:flex; gap:14px; flex-wrap:wrap; align-items:flex-start; margin-top:10px; }
+  .cap { font-size:12px; color:var(--text-secondary); margin:4px 0 0 2px; max-width:230px; }
+  .ph { width:360px; height:640px; zoom:.62; overflow:hidden; border:1px solid #d1d5db; border-radius:22px;
+        font-family:Roboto, system-ui, sans-serif; background:var(--bg); color:var(--on); display:flex; flex-direction:column; position:relative; }
+  .ph .material-icons { font-size:18px; line-height:1; }
+  .sb { height:24px; display:flex; justify-content:space-between; align-items:center; padding:0 14px; font-size:12px; flex:none; }
+  .sb .material-icons { font-size:13px !important; }
+  .body { padding:8px 16px 0; display:flex; flex-direction:column; gap:8px; }
+  .card { background:var(--surf); border-radius:16px; box-shadow:0 1px 2px rgba(0,0,0,.25), 0 1px 3px 1px rgba(0,0,0,.08); padding:12px; display:flex; flex-direction:column; gap:6px; }
+  .dark .card { box-shadow:none; }
+  .ct { font-size:14px; line-height:20px; font-weight:600; }
+  /* sparkline */
+  .spark { height:64px; }
+  .days { display:flex; justify-content:space-between; font-size:12px; color:var(--var); }
+  /* activity rows, A */
+  .ar { display:flex; align-items:flex-start; gap:12px; padding:8px 0; }
+  .ar + .ar { border-top:1px solid var(--ov); }
+  .ic { width:32px; height:32px; border-radius:50%; background:color-mix(in srgb, var(--pri) 12%, var(--surf)); color:var(--pri); display:flex; align-items:center; justify-content:center; flex:none; }
+  .ic .material-icons { font-size:18px; }
+  .ic.err { background:var(--ec); color:var(--oec); }
+  .tx { flex:1; min-width:0; }
+  .tx .a { font-size:14px; line-height:20px; font-weight:500; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .tx .b { font-size:12px; line-height:16px; color:var(--var); }
+  .tx .q { font-size:12px; line-height:16px; color:var(--on); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+  .sbadge { font-size:12px; line-height:16px; font-weight:600; padding:4px 8px; border-radius:6px; display:flex; align-items:center; gap:4px; flex:none; margin-top:2px; }
+  .sbadge .material-icons { font-size:12px; }
+  .pend { background:#fef3c7; color:#92400e; } .appr { background:#dbeafe; color:#1e40af; } .ready { background:#ede9fe; color:#5b21b6; }
+  .done { background:#ccfbf1; color:#115e59; } .rej { background:#fee2e2; color:#991b1b; }
+  /* activity rows, B */
+  .br { display:flex; align-items:flex-start; gap:10px; padding:8px 0; }
+  .br + .br { border-top:1px solid var(--ov); }
+  .br .tm { font-size:12px; color:var(--var); white-space:nowrap; flex:none; margin-top:2px; }
+  .btn { border:1px solid var(--ov); border-radius:10px; min-height:32px; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:500; color:var(--pri); margin-top:4px; }
+  .empty { display:flex; align-items:center; gap:10px; font-size:14px; color:var(--var); padding:4px 0; }
+  .empty .material-icons { color:var(--var); font-size:20px; }
+  /* sheet */
+  .scrim { position:absolute; inset:0; background:rgba(0,0,0,.32); }
+  .sheet { position:absolute; left:0; right:0; bottom:0; top:96px; background:var(--surf); border-radius:28px 28px 0 0; padding:0 16px; display:flex; flex-direction:column; }
+  .handle { width:32px; height:4px; border-radius:2px; background:var(--var); opacity:.4; margin:16px auto 6px; }
+  .sh { display:flex; align-items:center; gap:8px; min-height:48px; }
+  .sh .t { flex:1; min-width:0; font-size:22px; line-height:28px; font-weight:600; }
+  .sh .x { width:48px; height:48px; display:flex; align-items:center; justify-content:center; margin-right:-12px; color:var(--var); }
+  .sh .x .material-icons { font-size:24px; }
+  .pill { font-size:12px; font-weight:700; padding:2px 8px; border-radius:10px; background:var(--ec); color:var(--oec); }
+  .ssub { font-size:14px; color:var(--var); margin:-4px 0 4px; }
+  ul.notes { font-size:13px; line-height:19px; color:var(--text-secondary); margin:6px 0 0 18px; }
+  ul.notes li { margin-bottom:3px; }
+</style>
+
+<h2>Activity rows: what's happened, or where things stand?</h2>
+<p class="subtitle">Today the server writes each activity row in English. Once the app writes them itself, they follow the chosen language and finding 23 goes away. One thing about the data decides how they should read: a request's row is dated when the request was made, but it shows the request's <i>current</i> status. That's why today a row says "Pickup completed · Oct 6, 11:25" when 11:25 was the time someone asked for the food.</p>
+
+<div class="options">
+  <!-- ── A ──────────────────────────────────────────────────────────── -->
+  <div class="option" data-choice="a" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>Where things stand (my pick)</h3>
+      <p>A row names the food, says what happened and how long ago, and a request also gets its status badge for where it is now. The time and the badge each tell the truth. Each row opens what it's about: the request, the listing or the inventory item.</p>
+      <div class="row">
+        <div>
+          <div class="ph light">
+            <div class="sb"><span>10:39</span><span><span class="material-icons">wifi</span><span class="material-icons">battery_full</span></span></div>
+            <div class="body">
+              <div class="card"><div class="ct">Activity this week</div>
+                <svg class="spark" viewBox="0 0 300 64" preserveAspectRatio="none"><path d="M0,56 C25,56 25,40 50,40 C75,40 75,52 100,52 C125,52 125,20 150,20 C175,20 175,44 200,44 C225,44 225,12 250,12 C275,12 275,30 300,30 L300,64 L0,64 Z" fill="#0d9488" fill-opacity=".12"/><path d="M0,56 C25,56 25,40 50,40 C75,40 75,52 100,52 C125,52 125,20 150,20 C175,20 175,44 200,44 C225,44 225,12 250,12 C275,12 275,30 300,30" fill="none" stroke="#0d9488" stroke-width="2"/></svg>
+                <div class="days"><span>Sat</span><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span></div>
+                <div class="ar"><div class="ic"><span class="material-icons">local_shipping</span></div><div class="tx"><div class="a">Chicken sausages</div><div class="b">Requested by AmericanRedCross · 3 hours ago</div></div><span class="sbadge pend"><span class="material-icons">schedule</span>Pending</span></div>
+                <div class="ar"><div class="ic"><span class="material-icons">add_circle</span></div><div class="tx"><div class="a">Bread rolls</div><div class="b">12 pieces listed · 5 hours ago</div></div></div>
+                <div class="ar"><div class="ic"><span class="material-icons">local_shipping</span></div><div class="tx"><div class="a">Apples, Bananas, Yogurt</div><div class="b">Requested by City Food Bank · 2 days ago</div></div><span class="sbadge done"><span class="material-icons">done</span>Completed</span></div>
+                <div class="ar"><div class="ic"><span class="material-icons">local_shipping</span></div><div class="tx"><div class="a">Milk</div><div class="b">Requested by Hope Kitchen · 4 days ago</div></div><span class="sbadge rej"><span class="material-icons">cancel</span>Cancelled</span></div>
+                <div class="btn">View all 12</div>
+              </div>
+            </div>
+          </div>
+          <div class="cap">Grocery · light · en, on the dashboard. Five rows, then "View all 12" opens the sheet.</div>
+        </div>
+        <div>
+          <div class="ph light">
+            <div class="sb"><span>11:14</span><span><span class="material-icons">wifi</span><span class="material-icons">battery_full</span></span></div>
+            <div class="body" style="opacity:.5"><div class="card"><div class="ct">Hoạt động tuần này</div><div style="height:120px"></div></div></div>
+            <div class="scrim"></div>
+            <div class="sheet">
+              <div class="handle"></div>
+              <div class="sh"><div class="t">Hoạt động tuần này</div><div class="x"><span class="material-icons">close</span></div></div>
+              <div class="ar"><div class="ic"><span class="material-icons">inventory</span></div><div class="tx"><div class="a">Chicken sausages</div><div class="b">Đã thêm 5 kg vào kho hàng · 2 giờ trước</div></div></div>
+              <div class="ar"><div class="ic"><span class="material-icons">local_shipping</span></div><div class="tx"><div class="a">Chicken sausages</div><div class="b">Đã gửi yêu cầu đến Walmart · 1 ngày trước</div></div><span class="sbadge done"><span class="material-icons">done</span>Hoàn thành</span></div>
+              <div class="ar"><div class="ic"><span class="material-icons">local_shipping</span></div><div class="tx"><div class="a">Bread rolls, Milk</div><div class="b">Đã gửi yêu cầu đến Kroger · 3 ngày trước</div></div><span class="sbadge ready"><span class="material-icons">check_circle</span>Sẵn sàng</span></div>
+              <div class="ar"><div class="ic"><span class="material-icons">local_shipping</span></div><div class="tx"><div class="a">Apples</div><div class="b">Đã gửi yêu cầu đến Walmart · 5 ngày trước</div></div><span class="sbadge appr"><span class="material-icons">thumb_up</span>Đã chấp nhận</span></div>
+              <div class="btn">Xem thêm</div>
+            </div>
+          </div>
+          <div class="cap">NGO · light · vi, the sheet. The title is the size of a sheet title, the close button is a full 48dp, and View more loads the next page.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── B ──────────────────────────────────────────────────────────── -->
+  <div class="option" data-choice="b" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>What's happened, as today</h3>
+      <p>Rows stay as event sentences, translated, with plurals and the real unit. They read naturally, but the time beside "Pickup completed" is still when the request was made, and the API doesn't keep approve, cancel or reject times, so it can't send the right ones. Sentences that name the other party and the food also wrap onto three lines in Vietnamese.</p>
+      <div class="row">
+        <div>
+          <div class="ph light">
+            <div class="sb"><span>10:39</span><span><span class="material-icons">wifi</span><span class="material-icons">battery_full</span></span></div>
+            <div class="body">
+              <div class="card"><div class="ct">Activity this week</div>
+                <svg class="spark" viewBox="0 0 300 64" preserveAspectRatio="none"><path d="M0,56 C25,56 25,40 50,40 C75,40 75,52 100,52 C125,52 125,20 150,20 C175,20 175,44 200,44 C225,44 225,12 250,12 C275,12 275,30 300,30" fill="none" stroke="#0d9488" stroke-width="2"/></svg>
+                <div class="days"><span>Sat</span><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span></div>
+                <div class="br"><div class="ic"><span class="material-icons">local_shipping</span></div><div class="tx"><div class="a">New pickup request</div><div class="b">AmericanRedCross requested Chicken sausages</div></div><span class="tm">3 hours ago</span></div>
+                <div class="br"><div class="ic"><span class="material-icons">add_circle</span></div><div class="tx"><div class="a">Bread rolls</div><div class="b">12 pieces listed for pickup</div></div><span class="tm">5 hours ago</span></div>
+                <div class="br"><div class="ic"><span class="material-icons">done</span></div><div class="tx"><div class="a">Pickup completed</div><div class="b">City Food Bank collected Apples, Bananas, Yogurt</div></div><span class="tm">2 days ago</span></div>
+                <div class="br"><div class="ic err"><span class="material-icons">cancel</span></div><div class="tx"><div class="a">Pickup cancelled</div><div class="b">Hope Kitchen · Milk</div></div><span class="tm">4 days ago</span></div>
+                <div class="btn">View all 12</div>
+              </div>
+            </div>
+          </div>
+          <div class="cap">Grocery · light · en. "2 days ago" is when the request was made, not when the food was collected.</div>
+        </div>
+        <div>
+          <div class="ph light">
+            <div class="sb"><span>11:14</span><span><span class="material-icons">wifi</span><span class="material-icons">battery_full</span></span></div>
+            <div class="body" style="opacity:.5"><div class="card"><div class="ct">Hoạt động tuần này</div><div style="height:120px"></div></div></div>
+            <div class="scrim"></div>
+            <div class="sheet">
+              <div class="handle"></div>
+              <div class="sh"><div class="t">Hoạt động tuần này</div><div class="x"><span class="material-icons">close</span></div></div>
+              <div class="br"><div class="ic"><span class="material-icons">inventory</span></div><div class="tx"><div class="a">Đã nhận Chicken sausages</div><div class="b">Đã thêm 5 kg vào kho hàng</div></div><span class="tm">2 giờ trước</span></div>
+              <div class="br"><div class="ic"><span class="material-icons">done</span></div><div class="tx"><div class="a">Đã nhận hàng</div><div class="b">Đã nhận 5 kg Chicken sausages từ Walmart</div></div><span class="tm">1 ngày trước</span></div>
+              <div class="br"><div class="ic"><span class="material-icons">check_circle</span></div><div class="tx"><div class="a">Sẵn sàng</div><div class="b">Kroger · Bread rolls, Milk</div></div><span class="tm">3 ngày trước</span></div>
+              <div class="br"><div class="ic"><span class="material-icons">thumb_up</span></div><div class="tx"><div class="a">Đã chấp nhận</div><div class="b">Walmart đã chấp nhận yêu cầu của bạn</div></div><span class="tm">5 ngày trước</span></div>
+              <div class="btn">Xem thêm</div>
+            </div>
+          </div>
+          <div class="cap">NGO · light · vi, the sheet</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section" style="margin-top:2rem">
+  <h3>The same in both options</h3>
+  <div class="row">
+    <div>
+      <div class="ph dark">
+        <div class="sb"><span>10:02</span><span><span class="material-icons">wifi</span><span class="material-icons">battery_full</span></span></div>
+        <div class="body" style="opacity:.5"><div class="card"><div class="ct">Waiting on you</div><div style="height:96px"></div></div></div>
+        <div class="scrim"></div>
+        <div class="sheet">
+          <div class="handle"></div>
+          <div class="sh"><div class="t">Open disputes</div><span class="pill">3</span><div class="x"><span class="material-icons">close</span></div></div>
+          <div class="ar"><div class="ic err"><span class="material-icons">report_problem</span></div><div class="tx"><div class="a">Quantity mismatch</div><div class="q">Great</div><div class="b">2 days ago</div></div></div>
+          <div class="ar"><div class="ic err"><span class="material-icons">report_problem</span></div><div class="tx"><div class="a">Wrong items received</div><div class="q">Ordered 5 kg of apples, got 3 kg of pears and a crate of milk that was already open when it arrived.</div><div class="b">Oct 5, 2026</div></div></div>
+          <div class="ar"><div class="ic err"><span class="material-icons">report_problem</span></div><div class="tx"><div class="a">Poor food condition</div><div class="q">cccccc</div><div class="b">Oct 5, 2026</div></div></div>
+        </div>
+      </div>
+      <div class="cap">Admin · dark: the disputes sheet that "3 open disputes" opens. Each row opens the request, where the dispute is resolved. "Open ·" goes, since every row is open.</div>
+    </div>
+    <div>
+      <div class="ph light">
+        <div class="sb"><span>11:14</span><span><span class="material-icons">wifi</span><span class="material-icons">battery_full</span></span></div>
+        <div class="body">
+          <div class="card"><div class="ct">Hoạt động tuần này</div>
+            <div class="empty"><span class="material-icons">history</span>Chưa có hoạt động nào trong tuần này</div>
+          </div>
+          <div class="card"><div class="ct">Lần lấy hàng trong tuần</div><div style="height:8px;border-radius:4px;background:var(--ov)"></div><div style="font-size:12px;color:var(--var)">Còn 10 lần nữa để đạt mục tiêu tuần</div></div>
+        </div>
+      </div>
+      <div class="cap">An empty week: one line instead of a flat chart and "Nothing here yet."</div>
+    </div>
+  </div>
+  <ul class="notes" style="max-width:860px;margin-top:12px">
+    <li><b>Times</b> follow the phone's time zone and the app's language: "3 hours ago", "3 giờ trước", then the date once a week has passed. Today they're in UTC, and Vietnamese gets "thg 10 6".</li>
+    <li><b>"Last 7 days"</b> goes. It was English-only and repeated the card's title.</li>
+    <li><b>Food names</b> for a request with several items are listed one after another, as on the request cards, rather than the server's English "3 items".</li>
+    <li><b>Screen readers</b> hear each row as one item, ending with what it opens: "Chicken sausages, requested by AmericanRedCross, 3 hours ago, Pending. Open request details."</li>
+  </ul>
+</div>

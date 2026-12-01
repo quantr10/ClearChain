@@ -1,0 +1,251 @@
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons|Material+Icons+Outlined" rel="stylesheet">
+<style>
+  .light { --bg:#fafafa; --surf:#fff; --on:#111827; --var:#6b7280; --ov:#e5e7eb; --pri:#0d9488; --pc:#f0fdfa; --opc:#0f766e; --err:#dc2626; }
+  .dark  { --bg:#0f172a; --surf:#1e293b; --on:#f1f5f9; --var:#94a3b8; --ov:#334155; --pri:#2dd4bf; --pc:#0f766e; --opc:#a7f3d0; --err:#fca5a5; }
+  .row { display:flex; gap:14px; flex-wrap:wrap; align-items:flex-start; margin-top:10px; }
+  .cap { font-size:12px; color:var(--text-secondary); margin:4px 0 0 2px; max-width:230px; }
+  .ph { width:360px; height:660px; zoom:.62; overflow:hidden; border:1px solid #d1d5db; border-bottom:none; border-radius:22px 22px 0 0;
+        font-family:Roboto, system-ui, sans-serif; background:var(--bg); color:var(--on); display:flex; flex-direction:column;
+        -webkit-mask-image:linear-gradient(#000 88%, transparent); mask-image:linear-gradient(#000 88%, transparent); }
+  .ph .material-icons, .ph .material-icons-outlined { font-size:18px; line-height:1; }
+  .grad { background:linear-gradient(#0d9488, #16a34a); color:#fff; flex:none; padding-bottom:16px; }
+  .grad .pad { height:16px; }
+  .sb { height:24px; display:flex; justify-content:space-between; align-items:center; padding:0 14px; font-size:12px; color:#fff; }
+  .sb .material-icons { font-size:13px !important; }
+  .hdr { display:flex; align-items:center; gap:12px; padding:8px 16px 0; }
+  .greet { flex:1; min-width:0; font-size:24px; line-height:32px; font-weight:700; overflow-wrap:anywhere; }
+  .bell { width:36px; height:36px; border-radius:50%; background:rgba(255,255,255,.2); display:flex; align-items:center; justify-content:center; position:relative; flex:none; }
+  .bell .material-icons { font-size:20px; }
+  .badge { position:absolute; top:-2px; right:-4px; min-width:16px; height:16px; border-radius:8px; background:#dc2626; color:#fff; font-size:11px; line-height:16px; text-align:center; font-weight:500; padding:0 4px; box-sizing:border-box; }
+  .av { width:40px; height:40px; border-radius:50%; border:2px solid #fff; background:var(--pc); color:var(--opc); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:16px; flex:none; box-sizing:border-box; }
+  .sheet { background:var(--bg); border-radius:28px 28px 0 0; margin-top:-16px; flex:1; padding:16px 16px 0; display:flex; flex-direction:column; gap:8px; }
+  .eb { font-size:12px; line-height:16px; font-weight:500; letter-spacing:.8px; color:var(--var); }
+  .sub { font-size:14px; line-height:20px; color:var(--var); margin-top:-4px; }
+  .card { background:var(--surf); border-radius:16px; box-shadow:0 1px 2px rgba(0,0,0,.25), 0 1px 3px 1px rgba(0,0,0,.08); padding:12px; display:flex; flex-direction:column; gap:6px; }
+  .dark .card { box-shadow:none; }
+  .ct { font-size:14px; line-height:20px; font-weight:600; }
+  /* waiting rows (A) */
+  .wr { display:flex; align-items:center; gap:12px; min-height:48px; }
+  .wr + .wr { border-top:1px solid var(--ov); }
+  .disc { width:36px; height:36px; border-radius:50%; display:flex; align-items:center; justify-content:center; flex:none; }
+  .disc .material-icons { font-size:20px; }
+  .wt { flex:1; min-width:0; font-size:14px; line-height:20px; }
+  .wt b { font-weight:700; }
+  .chev { color:var(--var); }
+  /* waiting tiles (B) */
+  .wtiles { display:flex; gap:10px; }
+  .wtile { flex:1; min-width:0; border-radius:10px; padding:10px; display:flex; flex-direction:column; gap:2px; position:relative; }
+  .wtile .material-icons { font-size:20px; }
+  .wtile b { font-size:28px; line-height:34px; font-weight:700; }
+  .wtile span.l { font-size:12px; line-height:16px; font-weight:500; }
+  .wtile .go { position:absolute; top:10px; right:8px; font-size:18px; opacity:.7; }
+  /* status colours (same in both themes) */
+  .pend { background:#fef3c7; color:#92400e; }
+  .appr { background:#dbeafe; color:#1e40af; }
+  .ready { background:#ede9fe; color:#5b21b6; }
+  .rej { background:#fee2e2; color:#991b1b; }
+  .avail { background:#dcfce7; color:#166534; }
+  /* today's pickups */
+  .pr { display:flex; align-items:center; gap:12px; min-height:48px; padding:4px 0; }
+  .pr + .pr { border-top:1px solid var(--ov); }
+  .tm { font-size:14px; line-height:20px; font-weight:600; width:44px; flex:none; }
+  .pt { flex:1; min-width:0; }
+  .pt .a { font-size:14px; line-height:20px; font-weight:500; }
+  .pt .b { font-size:12px; line-height:16px; color:var(--var); }
+  .sbadge { font-size:12px; line-height:16px; font-weight:600; padding:4px 10px; border-radius:6px; display:flex; align-items:center; gap:4px; flex:none; }
+  .sbadge .material-icons { font-size:12px; }
+  .imp { display:flex; justify-content:space-around; text-align:center; font-size:12px; color:var(--var); }
+  .imp .c { width:40px; height:40px; border-radius:50%; margin:0 auto 4px; display:flex; align-items:center; justify-content:center; }
+  .tiles { display:flex; gap:10px; }
+  .tile { flex:1; border-radius:10px; background:color-mix(in srgb, var(--pri) 10%, var(--surf)); padding:10px; color:var(--var); font-size:12px; }
+  .tile b { display:block; color:var(--pri); font-size:28px; line-height:34px; }
+  ul.notes { font-size:13px; line-height:19px; color:var(--text-secondary); margin:6px 0 0 18px; }
+  ul.notes li { margin-bottom:3px; }
+  .strip { display:inline-flex; align-items:center; gap:10px; font-family:Roboto, system-ui, sans-serif; font-size:14px; padding:12px; border-radius:16px; margin:6px 10px 0 0; }
+  .strip .material-icons { font-size:20px; color:#0d9488; }
+</style>
+
+<h2>"Waiting on you": rows or tiles?</h2>
+<p class="subtitle">A card under the greeting shows the work only you can move on, using counts the app already loads. Each entry opens the tab where that work is. The shortcut cards at the bottom go. Below: the grocery in light English, the NGO in light Vietnamese, the admin in dark. Cropped, at 62%.</p>
+
+<div class="options">
+  <!-- ── A: rows ───────────────────────────────────────────────────── -->
+  <div class="option" data-choice="a" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>Rows (my pick)</h3>
+      <p>Each row is the count and what to do with it, written as a sentence, with a chevron. Long Vietnamese and large text just wrap onto another line. The rows don't look like the stat tiles further down, so tappable and read-only stay easy to tell apart.</p>
+      <div class="row">
+        <div>
+          <div class="ph light">
+            <div class="grad">
+              <div class="sb"><span>10:39</span><span><span class="material-icons">wifi</span><span class="material-icons">battery_full</span></span></div>
+              <div class="hdr"><div class="greet">Hi, Walmart</div><div class="bell"><span class="material-icons">notifications</span><b class="badge">9</b></div><div class="av">W</div></div>
+              <div class="pad"></div>
+            </div>
+            <div class="sheet">
+              <div class="eb">GROCERY</div>
+              <div class="sub">Manage your surplus food listings</div>
+              <div class="card"><div class="ct">Waiting on you</div>
+                <div class="wr"><div class="disc pend"><span class="material-icons">schedule</span></div><div class="wt"><b>3</b> requests to approve</div><span class="material-icons chev">chevron_right</span></div>
+                <div class="wr"><div class="disc appr"><span class="material-icons">thumb_up</span></div><div class="wt"><b>1</b> request to prepare</div><span class="material-icons chev">chevron_right</span></div>
+              </div>
+              <div class="card"><div class="ct">Today's pickups</div>
+                <div class="pr"><div class="tm">14:00</div><div class="pt"><div class="a">Chicken sausages</div><div class="b">AmericanRedCross</div></div><span class="sbadge appr"><span class="material-icons">thumb_up</span>Approved</span></div>
+                <div class="pr"><div class="tm">16:30</div><div class="pt"><div class="a">Bread rolls</div><div class="b">City Food Bank</div></div><span class="sbadge ready"><span class="material-icons">check_circle</span>Ready</span></div>
+              </div>
+              <div class="card"><div class="ct">Impact</div>
+                <div class="imp"><div><div class="c" style="background:#dcfce7;color:#16a34a"><span class="material-icons">scale</span></div>9kg</div><div><div class="c" style="background:#ede9fe;color:#8b5cf6"><span class="material-icons">restaurant</span></div>22</div><div><div class="c" style="background:#ccfbf1;color:#0d9488"><span class="material-icons">eco</span></div>22kg</div></div></div>
+            </div>
+          </div>
+          <div class="cap">Grocery · light · en. Both rows open Requests, where "Needs your action" is the first section.</div>
+        </div>
+        <div>
+          <div class="ph light">
+            <div class="grad">
+              <div class="sb"><span>11:14</span><span><span class="material-icons">wifi</span><span class="material-icons">battery_full</span></span></div>
+              <div class="hdr"><div class="greet">Xin chào, AmericanRedCross</div><div class="bell"><span class="material-icons">notifications</span><b class="badge">5</b></div><div class="av">A</div></div>
+              <div class="pad"></div>
+            </div>
+            <div class="sheet">
+              <div class="eb">TỔ CHỨC</div>
+              <div class="sub">Giúp giảm lãng phí thực phẩm trong cộng đồng của bạn</div>
+              <div class="card"><div class="ct">Đang chờ bạn</div>
+                <div class="wr"><div class="disc ready"><span class="material-icons">check_circle</span></div><div class="wt"><b>2</b> yêu cầu đang chờ bạn đến nhận</div><span class="material-icons chev">chevron_right</span></div>
+              </div>
+              <div class="card"><div class="ct">Lấy hàng hôm nay</div>
+                <div class="pr"><div class="tm">10:00</div><div class="pt"><div class="a">Chicken sausages</div><div class="b">Walmart</div></div><span class="sbadge ready"><span class="material-icons">check_circle</span>Sẵn sàng</span></div>
+              </div>
+              <div class="card"><div class="ct">Tác động</div>
+                <div class="imp"><div><div class="c" style="background:#dcfce7;color:#16a34a"><span class="material-icons">scale</span></div>0kg</div><div><div class="c" style="background:#ede9fe;color:#8b5cf6"><span class="material-icons">restaurant</span></div>0</div><div><div class="c" style="background:#ccfbf1;color:#0d9488"><span class="material-icons">eco</span></div>0kg</div></div></div>
+            </div>
+          </div>
+          <div class="cap">NGO · light · vi. Its only turn is the pickup. The row opens Requests at "Ready to pick up".</div>
+        </div>
+        <div>
+          <div class="ph dark">
+            <div class="grad">
+              <div class="sb"><span>10:02</span><span><span class="material-icons">wifi</span><span class="material-icons">battery_full</span></span></div>
+              <div class="hdr"><div class="greet">Hi, ClearChain Admin</div><div class="bell"><span class="material-icons">notifications</span></div><div class="av">C</div></div>
+              <div class="pad"></div>
+            </div>
+            <div class="sheet">
+              <div class="eb">ADMIN</div>
+              <div class="sub">System health</div>
+              <div class="card"><div class="ct">Waiting on you</div>
+                <div class="wr"><div class="disc pend"><span class="material-icons">verified_user</span></div><div class="wt"><b>2</b> organizations to verify</div><span class="material-icons chev">chevron_right</span></div>
+                <div class="wr"><div class="disc rej"><span class="material-icons">report_problem</span></div><div class="wt"><b>3</b> open disputes</div><span class="material-icons chev">chevron_right</span></div>
+              </div>
+              <div class="card"><div class="ct">Listings</div><div class="tiles"><div class="tile"><b>0</b>Active</div><div class="tile"><b>10</b>Expired</div></div></div>
+              <div class="card"><div class="ct">Completion rate</div><div style="height:8px;border-radius:4px;background:var(--ov)"><div style="width:60%;height:8px;border-radius:4px;background:var(--pri)"></div></div></div>
+            </div>
+          </div>
+          <div class="cap">Admin · dark. Verify opens the Verify tab. Disputes opens the disputes sheet, which replaces the "Alert Feed" card.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── B: tiles ──────────────────────────────────────────────────── -->
+  <div class="option" data-choice="b" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>Tiles</h3>
+      <p>Each entry is a tile with a large count, like the stat tiles but in its status colour, and two tiles share a row. The count stands out more. But Vietnamese labels wrap inside half the width, at large text a tile grows tall, and these tappable tiles look like the read-only stat tiles below them.</p>
+      <div class="row">
+        <div>
+          <div class="ph light">
+            <div class="grad">
+              <div class="sb"><span>10:39</span><span><span class="material-icons">wifi</span><span class="material-icons">battery_full</span></span></div>
+              <div class="hdr"><div class="greet">Hi, Walmart</div><div class="bell"><span class="material-icons">notifications</span><b class="badge">9</b></div><div class="av">W</div></div>
+              <div class="pad"></div>
+            </div>
+            <div class="sheet">
+              <div class="eb">GROCERY</div>
+              <div class="sub">Manage your surplus food listings</div>
+              <div class="card"><div class="ct">Waiting on you</div>
+                <div class="wtiles">
+                  <div class="wtile pend"><span class="material-icons">schedule</span><b>3</b><span class="l">Requests to approve</span><span class="material-icons go">chevron_right</span></div>
+                  <div class="wtile appr"><span class="material-icons">thumb_up</span><b>1</b><span class="l">Request to prepare</span><span class="material-icons go">chevron_right</span></div>
+                </div>
+              </div>
+              <div class="card"><div class="ct">Today's pickups</div>
+                <div class="pr"><div class="tm">14:00</div><div class="pt"><div class="a">Chicken sausages</div><div class="b">AmericanRedCross</div></div><span class="sbadge appr"><span class="material-icons">thumb_up</span>Approved</span></div>
+                <div class="pr"><div class="tm">16:30</div><div class="pt"><div class="a">Bread rolls</div><div class="b">City Food Bank</div></div><span class="sbadge ready"><span class="material-icons">check_circle</span>Ready</span></div>
+              </div>
+              <div class="card"><div class="ct">Impact</div>
+                <div class="imp"><div><div class="c" style="background:#dcfce7;color:#16a34a"><span class="material-icons">scale</span></div>9kg</div><div><div class="c" style="background:#ede9fe;color:#8b5cf6"><span class="material-icons">restaurant</span></div>22</div><div><div class="c" style="background:#ccfbf1;color:#0d9488"><span class="material-icons">eco</span></div>22kg</div></div></div>
+            </div>
+          </div>
+          <div class="cap">Grocery · light · en</div>
+        </div>
+        <div>
+          <div class="ph light">
+            <div class="grad">
+              <div class="sb"><span>11:14</span><span><span class="material-icons">wifi</span><span class="material-icons">battery_full</span></span></div>
+              <div class="hdr"><div class="greet">Xin chào, AmericanRedCross</div><div class="bell"><span class="material-icons">notifications</span><b class="badge">5</b></div><div class="av">A</div></div>
+              <div class="pad"></div>
+            </div>
+            <div class="sheet">
+              <div class="eb">TỔ CHỨC</div>
+              <div class="sub">Giúp giảm lãng phí thực phẩm trong cộng đồng của bạn</div>
+              <div class="card"><div class="ct">Đang chờ bạn</div>
+                <div class="wtiles">
+                  <div class="wtile ready"><span class="material-icons">check_circle</span><b>2</b><span class="l">Yêu cầu đang chờ bạn đến nhận</span><span class="material-icons go">chevron_right</span></div>
+                </div>
+              </div>
+              <div class="card"><div class="ct">Lấy hàng hôm nay</div>
+                <div class="pr"><div class="tm">10:00</div><div class="pt"><div class="a">Chicken sausages</div><div class="b">Walmart</div></div><span class="sbadge ready"><span class="material-icons">check_circle</span>Sẵn sàng</span></div>
+              </div>
+              <div class="card"><div class="ct">Tác động</div>
+                <div class="imp"><div><div class="c" style="background:#dcfce7;color:#16a34a"><span class="material-icons">scale</span></div>0kg</div><div><div class="c" style="background:#ede9fe;color:#8b5cf6"><span class="material-icons">restaurant</span></div>0</div><div><div class="c" style="background:#ccfbf1;color:#0d9488"><span class="material-icons">eco</span></div>0kg</div></div></div>
+            </div>
+          </div>
+          <div class="cap">NGO · light · vi. One tile takes the full width.</div>
+        </div>
+        <div>
+          <div class="ph dark">
+            <div class="grad">
+              <div class="sb"><span>10:02</span><span><span class="material-icons">wifi</span><span class="material-icons">battery_full</span></span></div>
+              <div class="hdr"><div class="greet">Hi, ClearChain Admin</div><div class="bell"><span class="material-icons">notifications</span></div><div class="av">C</div></div>
+              <div class="pad"></div>
+            </div>
+            <div class="sheet">
+              <div class="eb">ADMIN</div>
+              <div class="sub">System health</div>
+              <div class="card"><div class="ct">Waiting on you</div>
+                <div class="wtiles">
+                  <div class="wtile pend"><span class="material-icons">verified_user</span><b>2</b><span class="l">Organizations to verify</span><span class="material-icons go">chevron_right</span></div>
+                  <div class="wtile rej"><span class="material-icons">report_problem</span><b>3</b><span class="l">Open disputes</span><span class="material-icons go">chevron_right</span></div>
+                </div>
+              </div>
+              <div class="card"><div class="ct">Listings</div><div class="tiles"><div class="tile"><b>0</b>Active</div><div class="tile"><b>10</b>Expired</div></div></div>
+              <div class="card"><div class="ct">Completion rate</div><div style="height:8px;border-radius:4px;background:var(--ov)"><div style="width:60%;height:8px;border-radius:4px;background:var(--pri)"></div></div></div>
+            </div>
+          </div>
+          <div class="cap">Admin · dark</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section" style="margin-top:2rem">
+  <h3>When nothing is waiting (both options)</h3>
+  <p class="subtitle">The card stays, as one line, so the page doesn't jump around and you can see you're clear.</p>
+  <div class="strip light" style="background:#fff;color:#111827;border:1px solid #e5e7eb"><span class="material-icons">check_circle</span>Nothing is waiting on you</div>
+  <div class="strip light" style="background:#fff;color:#111827;border:1px solid #e5e7eb"><span class="material-icons">check_circle</span>Không có gì đang chờ bạn</div>
+</div>
+
+<div class="section" style="margin-top:1.5rem">
+  <h3>What's under it, top to bottom (my proposal, the same in both options)</h3>
+  <ul class="notes" style="max-width:860px">
+    <li><b>Grocery:</b> Waiting on you · Today's pickups · Impact · Listings · Weekly pickups · Activity this week.</li>
+    <li><b>NGO:</b> Waiting on you · Today's pickups · Impact · Inventory · Food near you (the map, which opens Browse) · Weekly pickups · Activity this week.</li>
+    <li><b>Admin:</b> Waiting on you · Listings · Completion rate · Request status · Organizations. Each chart card opens its Stats section, and screen readers hear which one.</li>
+    <li><b>What counts as waiting</b> is the same rule the request lists use for "whose turn": the grocery approves and prepares, the NGO picks up, the admin verifies organizations and settles disputes.</li>
+    <li><b>Today's pickups</b> rows open the request. Each uses the app's status badge (icon and word) instead of coloured text.</li>
+    <li><b>Screen readers</b> hear each row as one item: "3 requests to approve. Open Requests."</li>
+  </ul>
+</div>
