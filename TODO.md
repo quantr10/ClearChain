@@ -16,7 +16,7 @@ sends it every hour,
 [`PickupRequestService.MarkPickedUpAsync`](Backend/ClearChain.API/Services/PickupRequestService.cs#L486)
 after every pickup, and [`AuthController`](Backend/ClearChain.API/Controllers/AuthController.cs#L91)
 after every registration.
-[`AdminDashboardViewModel.kt:90`](Mobile/app/src/main/java/com/clearchain/app/presentation/admin/dashboard/AdminDashboardViewModel.kt#L90)
+[`AdminDashboardViewModel.kt:97`](Mobile/app/src/main/java/com/clearchain/app/presentation/admin/dashboard/AdminDashboardViewModel.kt#L97)
 merges it into the stats loaded from
 [`AdminController.GetStatisticsOverview`](Backend/ClearChain.API/Controllers/AdminController.cs#L130),
 but two of its figures count something different:
@@ -277,14 +277,14 @@ local midnight reaches UTC: in Vietnam (UTC+7), until 07:00.
 
 ### Merge the activity feed in SQL
 
-[`OrganizationsController.GetMyActivity`](Backend/ClearChain.API/Controllers/OrganizationsController.cs#L231)
+[`OrganizationsController.GetMyActivity`](Backend/ClearChain.API/Controllers/OrganizationsController.cs#L233)
 reads `skip + size` rows from each of its two sources and merges and pages them in memory. So
 page N reads N × size rows per source, and the tie-break has to copy Postgres's uuid ordering by
 hand.
 
 - **Main change:** project both sources to one row shape, `Concat` them (EF translates this to
-  `UNION ALL`), order, skip and take in SQL, then map to `ActivityDto`. That also folds the
-  duplicated status `switch`.
+  `UNION ALL`), order, skip and take in SQL, then map to `ActivityDto`. Request rows carry their
+  items' names (`ItemNamesOf`), so the request side still loads `Items` for the page it returns.
 - **Smaller fixes in the same method:**
   - read the organization type from the role claim instead of a tracked `FindAsync`;
   - get both counts in one query;
@@ -330,12 +330,12 @@ backend DTO, and `AdminExtDto.kt`.
 
 ### Admin dashboard reloads alerts on events that can't change them
 
-In [`AdminDashboardViewModel.kt`](Mobile/app/src/main/java/com/clearchain/app/presentation/admin/dashboard/AdminDashboardViewModel.kt#L66),
-`newOrganizationRegistered` and `transactionCompleted` reload both the statistics and the alert
-feed. The alert feed holds only open disputes, which neither event changes.
+In [`AdminDashboardViewModel.kt`](Mobile/app/src/main/java/com/clearchain/app/presentation/admin/dashboard/AdminDashboardViewModel.kt#L74),
+`newOrganizationRegistered` and `transactionCompleted` reload both the statistics and the open
+disputes, which neither event changes.
 
-- **Fix:** reload only the statistics on those two events, but keep the spinner and the
-  partial-failure snackbar that `loadAll` provides.
+- **Fix:** reload only the statistics on those two events, but keep the spinner, the one-load-at-a-time
+  lock and the partial-failure snackbar that `loadAndReport` provides.
 
 ## Design decisions
 
