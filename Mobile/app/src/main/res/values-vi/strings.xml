@@ -1239,4 +1239,7 @@
         <item quantity="other">Xem tất cả %d</item>
     </plurals>
     <string name="section_todays_pickups">Lấy hàng hôm nay</string>
+    <string name="section_waiting_on_you">Đang chờ bạn</string>
+    <string name="waiting_nothing">Không có gì đang chờ bạn</string>
+    <string name="cd_open_tab">Mở %1$s</string>
 </resources>

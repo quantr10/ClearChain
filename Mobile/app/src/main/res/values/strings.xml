@@ -1291,4 +1291,7 @@
         <item quantity="other">View all %d</item>
     </plurals>
     <string name="section_todays_pickups">Today\'s pickups</string>
+    <string name="section_waiting_on_you">Waiting on you</string>
+    <string name="waiting_nothing">Nothing is waiting on you</string>
+    <string name="cd_open_tab">Open %1$s</string>
 </resources>
