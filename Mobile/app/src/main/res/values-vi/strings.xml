@@ -1235,4 +1235,8 @@
     <string name="activity_added_to_inventory">Đã thêm %1$s vào kho hàng · %2$s</string>
     <string name="cd_open_listing_details">Mở chi tiết niêm yết</string>
     <string name="cd_open_inventory_item">Mở mặt hàng trong kho</string>
+    <string name="activity_empty_week">Chưa có hoạt động nào trong tuần này</string>
+    <plurals name="activity_view_all">
+        <item quantity="other">Xem tất cả %d</item>
+    </plurals>
 </resources>

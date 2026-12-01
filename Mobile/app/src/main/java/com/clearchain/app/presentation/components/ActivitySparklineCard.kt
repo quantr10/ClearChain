@@ -12,9 +12,11 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import com.clearchain.app.R
 import com.clearchain.app.data.remote.dto.ActivityItemData
+import com.clearchain.app.ui.theme.Alpha
+import com.clearchain.app.ui.theme.SparklineHeight
+import com.clearchain.app.ui.theme.TileGap
 import java.time.LocalDate
 import java.time.OffsetDateTime
 import java.time.ZoneId
@@ -76,63 +78,63 @@ private fun parseActivityDate(timestamp: String): LocalDate? {
     }
 }
 
+/**
+ * A smoothed line of daily counts with the days under it. [title] and [periodLabel] form an
+ * optional header row; a dashboard leaves both out and titles its section instead. With empty
+ * [data] there's nothing to draw; with only zeros the card says there's no data yet.
+ */
 @Composable
 fun ActivitySparklineCard(
-    title: String,
     data: List<Pair<String, Int>>,
     modifier: Modifier = Modifier,
-    periodLabel: String = "Last 7 days",
+    title: String? = null,
+    periodLabel: String? = null,
     maxLabels: Int = 7
 ) {
+    if (data.isEmpty()) return
     val lineColor = MaterialTheme.colorScheme.primary
-    val fillColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)
+    val fillColor = MaterialTheme.colorScheme.primary.copy(alpha = Alpha.SparklineFill)
     val dotColor = MaterialTheme.colorScheme.primary
-    val hasData = data.isNotEmpty() && data.any { it.second > 0 }
-    val chartData = if (data.isNotEmpty()) {
-        data
-    } else {
-        listOf(
-            "Sun" to 0,
-            "Mon" to 0,
-            "Tue" to 0,
-            "Wed" to 0,
-            "Thu" to 0,
-            "Fri" to 0,
-            "Sat" to 0
-        )
-    }
-    val maxVal = chartData.maxOf { it.second }.coerceAtLeast(1).toFloat()
+    val dotFill = MaterialTheme.colorScheme.surface
+    val hasData = data.any { it.second > 0 }
+    val maxVal = data.maxOf { it.second }.coerceAtLeast(1).toFloat()
 
     Column(
         modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
+        verticalArrangement = Arrangement.spacedBy(TileGap)
     ) {
-        Row(
-            Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.labelSmall,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-            Text(
-                text = periodLabel,
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
-            )
+        if (title != null || periodLabel != null) {
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                title?.let {
+                    Text(
+                        text = it,
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+                periodLabel?.let {
+                    Text(
+                        text = it,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
         }
 
         Canvas(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(76.dp)
+                .height(SparklineHeight)
         ) {
             val w = size.width
             val h = size.height
-            val n = chartData.size
+            val n = data.size
             if (n < 2) return@Canvas
 
             val stepX = w / (n - 1).toFloat()
@@ -145,10 +147,10 @@ fun ActivitySparklineCard(
 
             val fillPath = Path().apply {
                 moveTo(xAt(0), h)
-                lineTo(xAt(0), yAt(chartData[0].second))
+                lineTo(xAt(0), yAt(data[0].second))
                 for (i in 1 until n) {
                     val cpX = xAt(i - 1) + stepX / 2f
-                    cubicTo(cpX, yAt(chartData[i - 1].second), cpX, yAt(chartData[i].second), xAt(i), yAt(chartData[i].second))
+                    cubicTo(cpX, yAt(data[i - 1].second), cpX, yAt(data[i].second), xAt(i), yAt(data[i].second))
                 }
                 lineTo(xAt(n - 1), h)
                 close()
@@ -157,32 +159,32 @@ fun ActivitySparklineCard(
                 fillPath,
                 brush = Brush.verticalGradient(
                     listOf(
-                        if (hasData) fillColor else fillColor.copy(alpha = 0.05f),
+                        if (hasData) fillColor else fillColor.copy(alpha = Alpha.SparklineFill * Alpha.SparklineMuted),
                         fillColor.copy(alpha = 0f)
                     )
                 )
             )
 
             val linePath = Path().apply {
-                moveTo(xAt(0), yAt(chartData[0].second))
+                moveTo(xAt(0), yAt(data[0].second))
                 for (i in 1 until n) {
                     val cpX = xAt(i - 1) + stepX / 2f
-                    cubicTo(cpX, yAt(chartData[i - 1].second), cpX, yAt(chartData[i].second), xAt(i), yAt(chartData[i].second))
+                    cubicTo(cpX, yAt(data[i - 1].second), cpX, yAt(data[i].second), xAt(i), yAt(data[i].second))
                 }
             }
             drawPath(
                 linePath,
-                color = if (hasData) lineColor else lineColor.copy(alpha = 0.35f),
+                color = if (hasData) lineColor else lineColor.copy(alpha = Alpha.SparklineMuted),
                 style = Stroke(width = 3f)
             )
 
-            chartData.forEachIndexed { i, (_, v) ->
+            data.forEachIndexed { i, (_, v) ->
                 drawCircle(
-                    color = if (hasData) dotColor else dotColor.copy(alpha = 0.35f),
+                    color = if (hasData) dotColor else dotColor.copy(alpha = Alpha.SparklineMuted),
                     radius = 5f,
                     center = Offset(xAt(i), yAt(v))
                 )
-                drawCircle(color = androidx.compose.ui.graphics.Color.White, radius = 3f, center = Offset(xAt(i), yAt(v)))
+                drawCircle(color = dotFill, radius = 3f, center = Offset(xAt(i), yAt(v)))
             }
         }
 
@@ -200,9 +202,9 @@ fun ActivitySparklineCard(
         // across the full width (not one box per raw data point) so a longer label like
         // "Aug 11" always has room to sit on a single line instead of wrapping into a
         // slot as narrow as 1/30th of the card.
-        val n = chartData.size
+        val n = data.size
         val stride = (n / maxLabels.coerceAtLeast(1)).coerceAtLeast(1)
-        val visibleLabels = chartData.filterIndexed { i, _ -> i % stride == 0 || i == n - 1 }.map { it.first }
+        val visibleLabels = data.filterIndexed { i, _ -> i % stride == 0 || i == n - 1 }.map { it.first }
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween
@@ -211,7 +213,7 @@ fun ActivitySparklineCard(
                 Text(
                     text = label,
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     softWrap = false
                 )

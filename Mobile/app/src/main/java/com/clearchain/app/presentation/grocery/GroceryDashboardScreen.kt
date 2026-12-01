@@ -118,26 +118,14 @@ fun GroceryDashboardScreen(
                 }
             }
 
-            // ── Activity trend and recent activity ───────────────────────────
-            val sparklineData = buildDailyActivityCounts(state.activities)
-            DashboardSection(title = "") {
-                ActivitySparklineCard(
-                    title = stringResource(R.string.label_actions_this_week),
-                    data = sparklineData
-                )
-                if (activityFeed.items.isNotEmpty()) {
-                    Spacer(Modifier.height(12.dp))
-                    ActivityRows(activityFeed.items.take(5), OrganizationType.GROCERY, onOpen = { navController.navigate(it) })
-                    if (activityFeed.total > 5) {
-                        Spacer(Modifier.height(8.dp))
-                        ClearChainOutlinedButton(
-                            text = stringResource(R.string.action_view_more),
-                            onClick = { showActivitySheet = true },
-                            modifier = Modifier.fillMaxWidth()
-                        )
-                    }
-                }
-            }
+            // ── Activity this week ───────────────────────────────────────────
+            ActivityWeekSection(
+                week = state.activities,
+                feed = activityFeed,
+                viewer = OrganizationType.GROCERY,
+                onOpen = { navController.navigate(it) },
+                onViewAll = { showActivitySheet = true }
+            )
 
             // ── Quick actions ────────────────────────────────────────────────
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {

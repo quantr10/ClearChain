@@ -40,4 +40,10 @@ object Alpha {
 
     /** `scrim`: the dark wash over a picture while it uploads, as the theme's scrim at this alpha. */
     val Scrim = 0.35f
+
+    /** The area under the activity sparkline, as primary at this alpha; no design-system token yet. */
+    val SparklineFill = 0.15f
+
+    /** The activity sparkline's line and dots when every day is zero; no design-system token yet. */
+    val SparklineMuted = 0.35f
 }

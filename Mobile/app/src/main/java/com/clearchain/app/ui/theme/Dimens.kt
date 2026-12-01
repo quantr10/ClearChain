@@ -170,6 +170,9 @@ val EvidenceThumbnailSize = 72.dp
 /** The disc holding an activity or dispute row's icon (the mockup's 32px); no design-system token yet. */
 val ActivityDiscSize = 32.dp
 
+/** The activity sparkline's chart (the mockup's 64px); no design-system token yet. */
+val SparklineHeight = 64.dp
+
 /** The divider between the impact row's three figures; no design-system token yet. */
 val ImpactDividerHeight = 64.dp
 

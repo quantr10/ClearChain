@@ -353,7 +353,7 @@
 
     <!-- Dashboard shared -->
     <string name="section_activity_trend">Activity Trend</string>
-    <string name="label_actions_this_week">Actions this week</string>
+    <string name="label_actions_this_week">Activity this week</string>
 
     <!-- Admin Dashboard -->
     <string name="stat_completion_rate">Completion Rate</string>
@@ -1286,4 +1286,9 @@
     <string name="activity_added_to_inventory">%1$s added to inventory · %2$s</string>
     <string name="cd_open_listing_details">Open listing details</string>
     <string name="cd_open_inventory_item">Open inventory item</string>
+    <string name="activity_empty_week">No activity this week yet</string>
+    <plurals name="activity_view_all">
+        <item quantity="one">View all %d</item>
+        <item quantity="other">View all %d</item>
+    </plurals>
 </resources>
