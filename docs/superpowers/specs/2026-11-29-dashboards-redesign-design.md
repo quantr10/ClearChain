@@ -1,6 +1,6 @@
 # Dashboards redesign
 
-**Date:** 2026-11-29 · **Branch:** `ui/dashboards` · **Status:** awaiting approval
+**Date:** 2026-11-29 · **Branch:** `ui/dashboards` · **Status:** approved 2026-12-01
 
 Covers the Home tab of each role in the Android app (`Mobile/`):
 
