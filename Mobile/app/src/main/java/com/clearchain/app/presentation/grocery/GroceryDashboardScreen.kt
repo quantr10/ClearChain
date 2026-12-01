@@ -1,10 +1,7 @@
 package com.clearchain.app.presentation.grocery
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.*
@@ -13,23 +10,19 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.navigation.NavController
 import com.clearchain.app.R
-import com.clearchain.app.data.remote.dto.UpcomingPickupData
 import com.clearchain.app.domain.model.OrganizationType
 import com.clearchain.app.presentation.components.*
 import com.clearchain.app.presentation.navigation.Screen
-import com.clearchain.app.ui.theme.BrandGreen
+import com.clearchain.app.presentation.navigation.navigateToTab
 import com.clearchain.app.util.UiEvent
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -120,14 +113,14 @@ fun GroceryDashboardScreen(
             }
 
             // ── Today's pickups ──────────────────────────────────────────────
-            val upcomingPickups = state.todaySummary?.upcomingPickups.orEmpty()
-            if (upcomingPickups.isNotEmpty()) {
-                DashboardSection(title = "") {
-                    GroceryUpcomingPickupsTimeline(
-                        pickups = upcomingPickups,
-                        onViewAll = { navController.navigate(Screen.PickupRequests.route) }
-                    )
-                }
+            val todaysPickups = state.todaySummary?.upcomingPickups.orEmpty()
+            if (todaysPickups.isNotEmpty()) {
+                TodaysPickupsCard(
+                    pickups = todaysPickups,
+                    viewer = OrganizationType.GROCERY,
+                    onOpenRequest = { navController.navigate(Screen.RequestDetail.createRoute(it)) },
+                    onViewAll = { navController.navigateToTab(Screen.PickupRequests.route) }
+                )
             }
 
             // ── Activity this week ───────────────────────────────────────────
@@ -177,109 +170,5 @@ fun GroceryDashboardScreen(
             onDismiss = { showActivitySheet = false },
             listState = activitySheetListState
         )
-    }
-}
-
-// ── Today's pickups timeline: incoming NGO pickups ───────────────────────────
-
-@Composable
-private fun GroceryUpcomingPickupsTimeline(
-    pickups: List<UpcomingPickupData>,
-    onViewAll: () -> Unit
-) {
-    // Rendered straight onto the DashboardSection that hosts it — a Card here would
-    // put a second rounded, elevated surface inside the section's own.
-    Column(modifier = Modifier.fillMaxWidth()) {
-        pickups.take(3).forEachIndexed { index, pickup ->
-            GroceryPickupTimelineItem(
-                pickup = pickup,
-                isLast = index == minOf(pickups.size, 3) - 1
-            )
-        }
-        if (pickups.size > 3) {
-            ClearChainOutlinedButton(
-                text = pluralStringResource(R.plurals.view_all_pickups, pickups.size, pickups.size),
-                onClick = onViewAll,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 8.dp, vertical = 4.dp)
-            )
-        }
-    }
-}
-
-@Composable
-private fun GroceryPickupTimelineItem(pickup: UpcomingPickupData, isLast: Boolean) {
-    val statusColor = when (pickup.status.uppercase()) {
-        "APPROVED" -> BrandGreen
-        "READY" -> MaterialTheme.colorScheme.tertiary
-        else -> MaterialTheme.colorScheme.outline
-    }
-    val approvedLabel = stringResource(R.string.status_approved)
-    val readyLabel = stringResource(R.string.status_ready)
-    val statusLabel = when (pickup.status.uppercase()) {
-        "APPROVED" -> approvedLabel
-        "READY" -> readyLabel
-        else -> pickup.status
-    }
-
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Box(
-                modifier = Modifier
-                    .size(10.dp)
-                    .clip(CircleShape)
-                    .background(statusColor)
-            )
-            if (!isLast) {
-                Box(
-                    modifier = Modifier
-                        .width(2.dp)
-                        .height(36.dp)
-                        .background(MaterialTheme.colorScheme.outlineVariant)
-                )
-            }
-        }
-
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = pickup.listingTitle,
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.Medium
-            )
-            Text(
-                text = pickup.ngoName,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-
-        Column(horizontalAlignment = Alignment.End) {
-            Text(
-                text = pickup.pickupTime,
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.Medium
-            )
-            Surface(
-                shape = RoundedCornerShape(4.dp),
-                color = statusColor.copy(alpha = 0.15f)
-            ) {
-                Text(
-                    text = statusLabel,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = statusColor,
-                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                )
-            }
-        }
-    }
-
-    if (!isLast) {
-        HorizontalDivider(modifier = Modifier.padding(start = 38.dp), thickness = 0.5.dp)
     }
 }

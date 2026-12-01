@@ -1238,4 +1238,5 @@
     <plurals name="activity_view_all">
         <item quantity="other">Xem tất cả %d</item>
     </plurals>
+    <string name="section_todays_pickups">Lấy hàng hôm nay</string>
 </resources>

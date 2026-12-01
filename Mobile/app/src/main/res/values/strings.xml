@@ -1290,4 +1290,5 @@
         <item quantity="one">View all %d</item>
         <item quantity="other">View all %d</item>
     </plurals>
+    <string name="section_todays_pickups">Today\'s pickups</string>
 </resources>

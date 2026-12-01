@@ -109,14 +109,15 @@ data class TodaySummaryData(
     val upcomingPickups: List<UpcomingPickupData> = emptyList()
 )
 
+/** One of today's approved or ready pickups. [itemNames] is the food; [status] is lowercase. */
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable
 data class UpcomingPickupData(
     val id: String,
-    val listingTitle: String,
+    val itemNames: List<String> = emptyList(),
     val groceryName: String = "",
     val ngoName: String = "",
-    val pickupTime: String,
+    val pickupTime: String? = null,
     val status: String
 )
 

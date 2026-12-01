@@ -266,6 +266,15 @@ A listing's unit is stored as the text picked from
 - **Why deferred:** it touches every screen that shows a quantity, well beyond the grocery listings
   screens.
 
+### Today's pickups use the server's UTC date
+
+[`GetTodaySummary`](Backend/ClearChain.API/Controllers/OrganizationsController.cs) compares a request's
+`PickupDate` with `DateTime.UtcNow.Date`. East of UTC, "today" on the dashboards is still yesterday until
+local midnight reaches UTC: in Vietnam (UTC+7), until 07:00.
+
+- **Fix:** send the phone's date as a query parameter and compare with that.
+- **Why deferred:** an API change outside the dashboards redesign.
+
 ## Deferred cleanups
 
 ### Merge the activity feed in SQL
