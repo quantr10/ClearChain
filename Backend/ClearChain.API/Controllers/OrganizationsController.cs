@@ -226,6 +226,8 @@ public class OrganizationsController : ControllerBase
     /// walks the same window in smaller pages.
     /// Grocery: listings created + pickup requests received.
     /// NGO: pickup requests made + inventory received.
+    /// Each row carries facts (kind, food names, quantity, party, status); the app writes the
+    /// text in its own language.
     /// </summary>
     [HttpGet("my/activity")]
     public async Task<IActionResult> GetMyActivity(
@@ -254,8 +256,11 @@ public class OrganizationsController : ControllerBase
 
         if (org.Type == "grocery")
         {
+            // Only what the grocery posted: reserving part of a listing splits off a new row in
+            // its group, which isn't a listing of its own.
             var listingsQuery = _context.ClearanceListings
-                .Where(l => l.GroceryId == userGuid && l.CreatedAt >= cutoff);
+                .Where(l => l.GroceryId == userGuid && l.CreatedAt >= cutoff)
+                .Where(l => l.GroupId == null || l.Group!.OriginalListingId == l.Id);
             var requestsQuery = _context.PickupRequests
                 .Where(pr => pr.GroceryId == userGuid && pr.RequestedAt >= cutoff);
             total = await listingsQuery.CountAsync() + await requestsQuery.CountAsync();
@@ -272,9 +277,10 @@ public class OrganizationsController : ControllerBase
                 activities.Add((l.CreatedAt, new ActivityDto
                 {
                     Id = l.Id.ToString(),
-                    Type = "listing_created",
-                    Title = l.ProductName,
-                    Subtitle = $"{l.Quantity} {l.Unit} listed for pickup",
+                    Kind = "listing",
+                    ItemNames = [l.ProductName],
+                    Quantity = l.Quantity,
+                    Unit = l.Unit,
                     Timestamp = l.CreatedAt.ToString("o"),
                     RelatedId = l.Id.ToString()
                 }));
@@ -282,6 +288,7 @@ public class OrganizationsController : ControllerBase
 
             var requests = await requestsQuery
                 .Include(pr => pr.Ngo)
+                .Include(pr => pr.Items)
                 .OrderByDescending(pr => pr.RequestedAt)
                 .ThenBy(pr => pr.Id)
                 .Take(depth)
@@ -289,46 +296,7 @@ public class OrganizationsController : ControllerBase
 
             foreach (var r in requests)
             {
-                var ngoName = r.Ngo?.Name ?? "An NGO";
-                var (type, title, subtitle) = r.Status switch
-                {
-                    PickupRequestStatus.Completed => (
-                        "pickup_completed",
-                        "Pickup completed",
-                        $"{ngoName} collected {r.RequestedQuantity ?? 0} items of {r.ListingTitle}"),
-                    PickupRequestStatus.Pending => (
-                        "pickup_request",
-                        "New pickup request",
-                        $"{ngoName} requested {r.ListingTitle}"),
-                    PickupRequestStatus.Approved => (
-                        "pickup_approved",
-                        "Pickup approved",
-                        $"Approved pickup for {ngoName}"),
-                    PickupRequestStatus.Ready => (
-                        "pickup_ready",
-                        "Marked ready",
-                        r.ListingTitle),
-                    PickupRequestStatus.Cancelled => (
-                        "pickup_cancelled",
-                        "Pickup cancelled",
-                        $"{ngoName} · {r.ListingTitle}"),
-                    // The app has no rejected type of its own; it styles this like a cancellation.
-                    PickupRequestStatus.Rejected => (
-                        "pickup_cancelled",
-                        "Request rejected",
-                        $"{ngoName} · {r.ListingTitle}"),
-                    _ => ("pickup_request", "Pickup request", r.ListingTitle)
-                };
-
-                activities.Add((r.RequestedAt, new ActivityDto
-                {
-                    Id = r.Id.ToString(),
-                    Type = type,
-                    Title = title,
-                    Subtitle = subtitle,
-                    Timestamp = r.RequestedAt.ToString("o"),
-                    RelatedId = r.Id.ToString()
-                }));
+                activities.Add((r.RequestedAt, RequestActivity(r, r.Ngo?.Name)));
             }
         }
         else if (org.Type == "ngo")
@@ -342,6 +310,7 @@ public class OrganizationsController : ControllerBase
 
             var requests = await requestsQuery
                 .Include(pr => pr.Grocery)
+                .Include(pr => pr.Items)
                 .OrderByDescending(pr => pr.RequestedAt)
                 .ThenBy(pr => pr.Id)
                 .Take(depth)
@@ -349,45 +318,7 @@ public class OrganizationsController : ControllerBase
 
             foreach (var r in requests)
             {
-                var groceryName = r.Grocery?.Name ?? "the grocery";
-                var (type, title, subtitle) = r.Status switch
-                {
-                    PickupRequestStatus.Completed => (
-                        "pickup_completed",
-                        "Pickup completed",
-                        $"Received {r.RequestedQuantity ?? 0} items of {r.ListingTitle}"),
-                    PickupRequestStatus.Pending => (
-                        "pickup_request",
-                        "Awaiting approval",
-                        $"Request sent to {groceryName} for {r.ListingTitle}"),
-                    PickupRequestStatus.Approved => (
-                        "pickup_approved",
-                        "Pickup approved",
-                        $"{groceryName} approved your request"),
-                    PickupRequestStatus.Ready => (
-                        "pickup_ready",
-                        "Ready",
-                        $"{groceryName} · {r.ListingTitle}"),
-                    PickupRequestStatus.Cancelled => (
-                        "pickup_cancelled",
-                        "Pickup cancelled",
-                        r.ListingTitle),
-                    PickupRequestStatus.Rejected => (
-                        "pickup_cancelled",
-                        "Request rejected",
-                        $"{groceryName} · {r.ListingTitle}"),
-                    _ => ("pickup_request", "Pickup request", r.ListingTitle)
-                };
-
-                activities.Add((r.RequestedAt, new ActivityDto
-                {
-                    Id = r.Id.ToString(),
-                    Type = type,
-                    Title = title,
-                    Subtitle = subtitle,
-                    Timestamp = r.RequestedAt.ToString("o"),
-                    RelatedId = r.Id.ToString()
-                }));
+                activities.Add((r.RequestedAt, RequestActivity(r, r.Grocery?.Name)));
             }
 
             var inventory = await inventoryQuery
@@ -401,9 +332,10 @@ public class OrganizationsController : ControllerBase
                 activities.Add((i.ReceivedAt, new ActivityDto
                 {
                     Id = i.Id.ToString(),
-                    Type = "inventory_received",
-                    Title = $"{i.ProductName} received",
-                    Subtitle = $"{i.Quantity} {i.Unit} added to inventory",
+                    Kind = "inventory",
+                    ItemNames = [i.ProductName],
+                    Quantity = i.Quantity,
+                    Unit = i.Unit,
                     Timestamp = i.ReceivedAt.ToString("o"),
                     RelatedId = i.Id.ToString()
                 }));
@@ -428,6 +360,38 @@ public class OrganizationsController : ControllerBase
             pageSize = paging.Size,
             totalPages = paging.TotalPages(total)
         });
+    }
+
+    /// <summary>
+    /// A pickup request as an activity row: its food, the other side's name as stored (or null,
+    /// for the app to name) and its status now. The row is dated when the request was made.
+    /// </summary>
+    private static ActivityDto RequestActivity(PickupRequest request, string? partyName) => new()
+    {
+        Id = request.Id.ToString(),
+        Kind = "request",
+        ItemNames = ItemNamesOf(request),
+        PartyName = partyName,
+        Status = request.Status.ToString().ToLowerInvariant(),
+        Timestamp = request.RequestedAt.ToString("o"),
+        RelatedId = request.Id.ToString()
+    };
+
+    /// <summary>
+    /// The food a request moves, from its line items, skipping blank names. A request made before
+    /// items existed falls back to its summary title; an empty list when that's blank too.
+    /// </summary>
+    private static List<string> ItemNamesOf(PickupRequest request)
+    {
+        if (request.Items.Count > 0)
+        {
+            return request.Items
+                .Select(i => i.ListingTitle)
+                .Where(t => !string.IsNullOrWhiteSpace(t))
+                .ToList();
+        }
+
+        return string.IsNullOrWhiteSpace(request.ListingTitle) ? [] : [request.ListingTitle];
     }
 
     /// <summary>
@@ -545,43 +509,49 @@ public class OrganizationsController : ControllerBase
 
         var today = DateTime.UtcNow.Date;
 
+        // Loaded, then shaped in memory: the food names come from ItemNamesOf, which SQL can't run.
         if (org.Type == "grocery")
         {
-            var groceryUpcomingPickups = await _context.PickupRequests
+            var groceryRequests = await _context.PickupRequests
                 .Include(pr => pr.Ngo)
+                .Include(pr => pr.Items)
                 .Where(pr => pr.GroceryId == userGuid
                     && pr.PickupDate.Date == today
                     && (pr.Status == Domain.Enums.PickupRequestStatus.Approved
                         || pr.Status == Domain.Enums.PickupRequestStatus.Ready))
                 .OrderBy(pr => pr.PickupTime)
-                .Select(pr => new
-                {
-                    id = pr.Id,
-                    listingTitle = pr.ListingTitle,
-                    ngoName = pr.Ngo!.Name,
-                    pickupTime = pr.PickupTime,
-                    status = pr.Status.ToString().ToLower()
-                })
                 .ToListAsync();
+
+            var groceryUpcomingPickups = groceryRequests.Select(pr => new
+            {
+                id = pr.Id,
+                itemNames = ItemNamesOf(pr),
+                ngoName = pr.Ngo?.Name ?? string.Empty,
+                pickupTime = pr.PickupTime,
+                status = pr.Status.ToString().ToLower()
+            });
 
             return Ok(new { data = new { upcomingPickups = groceryUpcomingPickups } });
         }
 
-        var upcomingPickups = await _context.PickupRequests
+        var ngoRequests = await _context.PickupRequests
             .Include(pr => pr.Grocery)
+            .Include(pr => pr.Items)
             .Where(pr => pr.NgoId == userGuid
                 && pr.PickupDate.Date == today
                 && (pr.Status == Domain.Enums.PickupRequestStatus.Approved
                     || pr.Status == Domain.Enums.PickupRequestStatus.Ready))
-            .Select(pr => new
-            {
-                id = pr.Id,
-                listingTitle = pr.ListingTitle,
-                groceryName = pr.Grocery!.Name,
-                pickupTime = pr.PickupTime,
-                status = pr.Status.ToString().ToLower()
-            })
+            .OrderBy(pr => pr.PickupTime)
             .ToListAsync();
+
+        var upcomingPickups = ngoRequests.Select(pr => new
+        {
+            id = pr.Id,
+            itemNames = ItemNamesOf(pr),
+            groceryName = pr.Grocery?.Name ?? string.Empty,
+            pickupTime = pr.PickupTime,
+            status = pr.Status.ToString().ToLower()
+        });
 
         return Ok(new { data = new { upcomingPickups } });
     }
