@@ -352,7 +352,6 @@
     <string name="onboarding_upload_document">Upload Document</string>
 
     <!-- Dashboard shared -->
-    <string name="section_activity_trend">Activity Trend</string>
     <string name="label_actions_this_week">Activity this week</string>
 
     <!-- Admin Dashboard -->

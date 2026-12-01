@@ -2,14 +2,14 @@ package com.clearchain.app.presentation.ngo
 
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -21,20 +21,19 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.navigation.NavController
 import coil.compose.AsyncImagePainter
 import coil.compose.rememberAsyncImagePainter
 import coil.request.ImageRequest
 import com.clearchain.app.R
-import com.clearchain.app.data.remote.dto.ActivityItemData
 import com.clearchain.app.data.remote.dto.UpcomingPickupData
 import com.clearchain.app.domain.model.OrganizationType
 import com.clearchain.app.domain.model.Listing
 import com.clearchain.app.presentation.components.*
 import com.clearchain.app.presentation.navigation.Screen
-import com.clearchain.app.ui.theme.BorderWidth
 import com.clearchain.app.ui.theme.BrandGreen
-import com.clearchain.app.util.PagedFeed
 import com.clearchain.app.util.UiEvent
 import com.google.android.gms.maps.model.BitmapDescriptorFactory
 import com.google.android.gms.maps.model.CameraPosition
@@ -49,7 +48,16 @@ fun NgoDashboardScreen(
 ) {
     val state by viewModel.state.collectAsState()
     val activityFeed by viewModel.activityFeed.collectAsState()
-    var showActivitySheet by remember { mutableStateOf(false) }
+    // Saved, with the list's place, so the sheet comes back after Back from a row it opened.
+    var showActivitySheet by rememberSaveable { mutableStateOf(false) }
+    var reopenActivitySheet by rememberSaveable { mutableStateOf(false) }
+    val activitySheetListState = rememberLazyListState()
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        if (reopenActivitySheet) {
+            reopenActivitySheet = false
+            showActivitySheet = true
+        }
+    }
     val snackbarHostState = remember { SnackbarHostState() }
     LaunchedEffect(Unit) {
         viewModel.uiEvent.collect { event ->
@@ -181,71 +189,18 @@ fun NgoDashboardScreen(
 
     // ── Activity bottom sheet ────────────────────────────────────────────────
     if (showActivitySheet) {
-        ActivityHistorySheet(
+        ActivitySheet(
             feed = activityFeed,
             viewer = OrganizationType.NGO,
             onLoadMore = viewModel::loadMoreActivity,
-            onOpen = { navController.navigate(it) },
-            onDismiss = { showActivitySheet = false }
+            onOpen = { route ->
+                showActivitySheet = false
+                reopenActivitySheet = true
+                navController.navigate(route)
+            },
+            onDismiss = { showActivitySheet = false },
+            listState = activitySheetListState
         )
-    }
-}
-
-// ── Activity history bottom sheet, shared by NGO and grocery ─────────────────
-
-/** The week's activity a page at a time: what the dashboard list has loaded, and View more for the rest. */
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-internal fun ActivityHistorySheet(
-    feed: PagedFeed<ActivityItemData>,
-    viewer: OrganizationType,
-    onLoadMore: () -> Unit,
-    onOpen: (String) -> Unit,
-    onDismiss: () -> Unit
-) {
-    val activities = feed.items
-
-    ModalBottomSheet(onDismissRequest = onDismiss) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp)
-                .padding(bottom = 24.dp)
-        ) {
-            Row(
-                Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    stringResource(R.string.section_activity_trend),
-                    style = MaterialTheme.typography.labelSmall,
-                    fontWeight = FontWeight.Bold
-                )
-                IconButton(
-                    onClick = onDismiss,
-                    modifier = Modifier.size(32.dp)
-                ) {
-                    Icon(
-                        Icons.Default.Close,
-                        stringResource(R.string.close),
-                        modifier = Modifier.size(18.dp)
-                    )
-                }
-            }
-            Spacer(Modifier.height(8.dp))
-            LazyColumn(
-                verticalArrangement = Arrangement.spacedBy(0.dp)
-            ) {
-                itemsIndexed(activities, key = { _, item -> item.id }) { index, item ->
-                    if (index > 0) {
-                        HorizontalDivider(thickness = BorderWidth, color = MaterialTheme.colorScheme.outlineVariant)
-                    }
-                    ActivityRow(item = item, viewer = viewer, onOpen = onOpen)
-                }
-                item { PagedFeedFooter(feed, onLoadMore) }
-            }
-        }
     }
 }
 

@@ -2,6 +2,7 @@ package com.clearchain.app.presentation.grocery
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -9,6 +10,7 @@ import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -19,13 +21,14 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.navigation.NavController
 import com.clearchain.app.R
 import com.clearchain.app.data.remote.dto.UpcomingPickupData
 import com.clearchain.app.domain.model.OrganizationType
 import com.clearchain.app.presentation.components.*
 import com.clearchain.app.presentation.navigation.Screen
-import com.clearchain.app.presentation.ngo.ActivityHistorySheet
 import com.clearchain.app.ui.theme.BrandGreen
 import com.clearchain.app.util.UiEvent
 
@@ -37,7 +40,16 @@ fun GroceryDashboardScreen(
 ) {
     val state by viewModel.state.collectAsState()
     val activityFeed by viewModel.activityFeed.collectAsState()
-    var showActivitySheet by remember { mutableStateOf(false) }
+    // Saved, with the list's place, so the sheet comes back after Back from a row it opened.
+    var showActivitySheet by rememberSaveable { mutableStateOf(false) }
+    var reopenActivitySheet by rememberSaveable { mutableStateOf(false) }
+    val activitySheetListState = rememberLazyListState()
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        if (reopenActivitySheet) {
+            reopenActivitySheet = false
+            showActivitySheet = true
+        }
+    }
     val snackbarHostState = remember { SnackbarHostState() }
     LaunchedEffect(Unit) {
         viewModel.uiEvent.collect { event ->
@@ -153,12 +165,17 @@ fun GroceryDashboardScreen(
 
     // ── Activity bottom sheet ────────────────────────────────────────────────
     if (showActivitySheet) {
-        ActivityHistorySheet(
+        ActivitySheet(
             feed = activityFeed,
             viewer = OrganizationType.GROCERY,
             onLoadMore = viewModel::loadMoreActivity,
-            onOpen = { navController.navigate(it) },
-            onDismiss = { showActivitySheet = false }
+            onOpen = { route ->
+                showActivitySheet = false
+                reopenActivitySheet = true
+                navController.navigate(route)
+            },
+            onDismiss = { showActivitySheet = false },
+            listState = activitySheetListState
         )
     }
 }
