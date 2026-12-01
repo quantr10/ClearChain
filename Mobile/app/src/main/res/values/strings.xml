@@ -138,9 +138,6 @@
     <string name="account_detail">Account details</string>
 
     <!-- ── Admin ── -->
-    <string name="verification_queue">Verification queue</string>
-    <string name="transactions">Transactions</string>
-    <string name="statistics">Statistics</string>
     <string name="system_health">System health</string>
 
     <!-- ── Help ── -->
@@ -351,7 +348,6 @@
     <string name="section_request_status_breakdown">Request Status Breakdown</string>
     <string name="org_type_groceries">Grocery Stores</string>
     <string name="org_type_ngos">NGOs</string>
-    <string name="section_alert_feed">Alert Feed</string>
 
     <!-- Analytics -->
     <string name="analytics_listings_overview">Listings Overview</string>
@@ -546,8 +542,6 @@
     <string name="role_admin">Admin</string>
 
     <!-- Admin dashboard subtitles -->
-    <string name="admin_review_organizations">Review new organizations</string>
-    <string name="admin_view_transactions">View pickup requests</string>
 
     <!-- Shared empty state -->
     <string name="empty_try_filters">Try adjusting your search or filters</string>
@@ -1297,4 +1291,16 @@
         <item quantity="one">%d request to pick up</item>
         <item quantity="other">%d requests to pick up</item>
     </plurals>
+    <plurals name="waiting_orgs_to_verify">
+        <item quantity="one">%d organization to verify</item>
+        <item quantity="other">%d organizations to verify</item>
+    </plurals>
+    <plurals name="waiting_open_disputes">
+        <item quantity="one">%d open dispute</item>
+        <item quantity="other">%d open disputes</item>
+    </plurals>
+    <string name="cd_show_open_disputes">Show open disputes</string>
+    <string name="cd_open_request_statistics">Open request statistics</string>
+    <string name="cd_open_organization_statistics">Open organization statistics</string>
+    <string name="label_percent">%1$d%%</string>
 </resources>

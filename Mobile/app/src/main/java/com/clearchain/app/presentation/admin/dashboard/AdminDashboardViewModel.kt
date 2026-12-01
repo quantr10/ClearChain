@@ -24,6 +24,8 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 @HiltViewModel
 class AdminDashboardViewModel @Inject constructor(
@@ -53,6 +55,12 @@ class AdminDashboardViewModel @Inject constructor(
         FeedPage(response.data, response.total, response.totalPages)
     }
     val alertFeed: StateFlow<PagedFeed<AdminAlertItem>> = alertPager.state
+
+    /**
+     * One load at a time, so the first load, a pull, a SignalR reload and a reload on return never
+     * overlap.
+     */
+    private val loadMutex = Mutex()
 
     init {
         loadStats()
@@ -133,13 +141,14 @@ class AdminDashboardViewModel @Inject constructor(
         when (event) {
             AdminDashboardEvent.RefreshStats -> refreshStats()
             AdminDashboardEvent.LoadMoreAlerts -> alertPager.loadMore()
+            AdminDashboardEvent.ReloadOnReturn -> reloadOnReturn()
         }
     }
 
     private fun loadStats() {
         viewModelScope.launch {
             _state.update { it.copy(isLoading = true) }
-            loadAll()
+            loadAndReport()
             _state.update { it.copy(isLoading = false) }
         }
     }
@@ -147,33 +156,54 @@ class AdminDashboardViewModel @Inject constructor(
     private fun refreshStats() {
         viewModelScope.launch {
             _state.update { it.copy(isRefreshing = true) }
-            loadAll()
+            loadAndReport()
             _state.update { it.copy(isRefreshing = false) }
+        }
+    }
+
+    /**
+     * Reloads quietly when the dashboard comes back into view, say after resolving a dispute: no
+     * spinner, and nothing said if it fails, so what's on screen stays. Skipped while another load
+     * runs, the first one included.
+     */
+    private fun reloadOnReturn() {
+        viewModelScope.launch {
+            if (!loadMutex.tryLock()) return@launch
+            try {
+                loadSections()
+            } finally {
+                loadMutex.unlock()
+            }
+        }
+    }
+
+    /** Waits for a load in progress, then loads every section and reports a failure once. */
+    private suspend fun loadAndReport() {
+        val loaded = loadMutex.withLock { loadSections() }
+        if (!loaded) {
+            _uiEvent.send(UiEvent.ShowSnackbar(context.getString(R.string.error_dashboard_partial)))
         }
     }
 
     /**
      * Reloads every dashboard section concurrently and suspends until all have settled, so
      * pull-to-refresh keeps its spinner until the statistics and alert feed are actually up to
-     * date. Returns whether every section loaded; any failure is reported once, the same way the
-     * NGO and grocery dashboards do it — an empty alert feed must not pass for "no alerts".
+     * date. Returns whether every section loaded; callers hold [loadMutex] and report a failure
+     * once, the same way the NGO and grocery dashboards do it — an empty alert feed must not pass
+     * for "no alerts".
      *
      * Every section writes through [MutableStateFlow.update]: these loaders run in parallel and
      * each one only owns a few fields, so a plain `_state.value = ... .copy()` would read a
      * snapshot, then overwrite whatever a sibling wrote in the meantime.
      */
-    private suspend fun loadAll(): Boolean {
+    private suspend fun loadSections(): Boolean {
         val results = coroutineScope {
             listOf(
                 async { loadStatistics() },
                 async { alertPager.refresh() }
             ).awaitAll()
         }
-        val allOk = false !in results
-        if (!allOk) {
-            _uiEvent.send(UiEvent.ShowSnackbar(context.getString(R.string.error_dashboard_partial)))
-        }
-        return allOk
+        return false !in results
     }
 
     private suspend fun loadStatistics(): Boolean =

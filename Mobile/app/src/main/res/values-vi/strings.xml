@@ -125,9 +125,6 @@
     <string name="settings_open_link_failed">Không có ứng dụng nào để mở liên kết này</string>
 
     <!-- ── Admin ── -->
-    <string name="verification_queue">Hàng đợi xác minh</string>
-    <string name="transactions">Giao dịch</string>
-    <string name="statistics">Thống kê</string>
     <string name="system_health">Trạng thái hệ thống</string>
 
     <!-- ── Help ── -->
@@ -310,7 +307,6 @@
     <string name="section_request_status_breakdown">Phân tích trạng thái yêu cầu</string>
     <string name="org_type_groceries">Cửa hàng thực phẩm</string>
     <string name="org_type_ngos">NGO</string>
-    <string name="section_alert_feed">Nguồn cảnh báo</string>
 
     <!-- Analytics -->
     <string name="analytics_listings_overview">Tổng quan niêm yết</string>
@@ -500,8 +496,6 @@
     <string name="role_admin">Quản trị viên</string>
 
     <!-- Admin dashboard subtitles -->
-    <string name="admin_review_organizations">Xem xét tổ chức mới</string>
-    <string name="admin_view_transactions">Xem yêu cầu lấy hàng</string>
 
     <!-- Shared empty state -->
     <string name="empty_try_filters">Thử điều chỉnh tìm kiếm hoặc bộ lọc</string>
@@ -1241,4 +1235,14 @@
     <plurals name="waiting_requests_to_pick_up">
         <item quantity="other">%d yêu cầu đang chờ bạn đến nhận</item>
     </plurals>
+    <plurals name="waiting_orgs_to_verify">
+        <item quantity="other">%d tổ chức đang chờ bạn duyệt</item>
+    </plurals>
+    <plurals name="waiting_open_disputes">
+        <item quantity="other">%d tranh chấp đang mở</item>
+    </plurals>
+    <string name="cd_show_open_disputes">Xem tranh chấp đang mở</string>
+    <string name="cd_open_request_statistics">Mở thống kê yêu cầu</string>
+    <string name="cd_open_organization_statistics">Mở thống kê tổ chức</string>
+    <string name="label_percent">%1$d%%</string>
 </resources>

@@ -213,6 +213,13 @@ The package is `com.clearchain.app`, split into `data` / `domain` / `presentatio
   picker, the pickup form and request details, whose `BottomActionBar` runs behind the navigation
   bar; `Both` for everything else.
   It also provides each destination's transition as `LocalDestinationTransition`.
+- **Dashboards.** Each dashboard leads with `WaitingOnYouCard`: what's waiting on the viewer, one row
+  per kind of work, each opening where it's done. Its counts are the request lists' "your turn"
+  sections (the grocery's pending and approved, the NGO's ready) and, for the admin, organizations to
+  verify and open disputes. There are no shortcut cards; the tab bar opens the tabs. Each dashboard
+  ViewModel runs one load at a time behind a `Mutex` and reloads quietly on `ON_RESUME`, with no
+  spinner or snackbar. The activity sheet (`ActivitySheet`) and the admin's `DisputesSheet` reopen at
+  the same place after Back from a row they opened.
 - **Brand screens** (sign-in, first run, the three dashboards and Profile) are built on `BrandScaffold`
   (`presentation/components`). It takes either `BrandHeader.Hero(content)` or `BrandHeader.Compact`: a
   title, an optional back circle and onboarding's step bars. The hero holds Login's `LogoHero`, a

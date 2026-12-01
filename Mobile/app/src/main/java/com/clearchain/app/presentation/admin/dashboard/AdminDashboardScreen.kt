@@ -2,32 +2,39 @@ package com.clearchain.app.presentation.admin.dashboard
 
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.TrendingUp
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.navigation.NavController
 import com.clearchain.app.R
 import com.clearchain.app.data.remote.dto.AdminAlertItem
 import com.clearchain.app.presentation.admin.analytics.AnalyticsSection
 import com.clearchain.app.presentation.components.*
 import com.clearchain.app.presentation.navigation.Screen
-import com.clearchain.app.ui.theme.BorderWidth
+import com.clearchain.app.presentation.navigation.navigateToTab
 import com.clearchain.app.ui.theme.BrandGreen
+import com.clearchain.app.ui.theme.CardPadding
+import com.clearchain.app.ui.theme.GoalBarHeight
+import com.clearchain.app.ui.theme.ListGap
 import com.clearchain.app.ui.theme.StatusColors
+import com.clearchain.app.ui.theme.TitleIconSize
 import com.clearchain.app.util.UiEvent
 import kotlinx.coroutines.launch
 
@@ -43,10 +50,17 @@ fun AdminDashboardScreen(
     val adminDefault = stringResource(R.string.label_admin)
     var userName by remember { mutableStateOf(adminDefault) }
     var profilePictureUrl by remember { mutableStateOf<String?>(null) }
-    var showAlertSheet by remember { mutableStateOf(false) }
-    val openRequest: (String) -> Unit = { requestId ->
-        showAlertSheet = false
-        navController.navigate(Screen.RequestDetail.createRoute(requestId))
+    // Saved, with the list's place, so the sheet comes back after Back from a dispute it opened.
+    var showDisputesSheet by rememberSaveable { mutableStateOf(false) }
+    var reopenDisputesSheet by rememberSaveable { mutableStateOf(false) }
+    val disputesListState = rememberLazyListState()
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        // Back from what the admin acted on: the counts and disputes may have moved.
+        viewModel.onEvent(AdminDashboardEvent.ReloadOnReturn)
+        if (reopenDisputesSheet) {
+            reopenDisputesSheet = false
+            showDisputesSheet = true
+        }
     }
 
     // Collected rather than read once, so a freshly uploaded avatar shows up here
@@ -65,7 +79,7 @@ fun AdminDashboardScreen(
     LaunchedEffect(Unit) {
         viewModel.uiEvent.collect { event ->
             when (event) {
-                is UiEvent.ShowSnackbar -> snackbarHostState.showSnackbar(event.message, duration = SnackbarDuration.Short)
+                is UiEvent.ShowSnackbar -> launchSnackbar(snackbarHostState, event.message)
                 else -> {}
             }
         }
@@ -96,8 +110,34 @@ fun AdminDashboardScreen(
         if (state.isLoading && state.stats == null) {
             LoadingState(Modifier.fillMaxWidth())
         } else {
-            // ── Platform stats ───────────────────────────────────────────────
             state.stats?.let { stats ->
+                // ── Waiting on you ───────────────────────────────────────────
+                // Organizations to verify, and the open disputes, which open in a sheet.
+                val toVerify = stats.pendingGroceries + stats.pendingNgos
+                WaitingOnYouCard(
+                    items = listOf(
+                        WaitingItem(
+                            count = toVerify,
+                            text = pluralStringResource(R.plurals.waiting_orgs_to_verify, toVerify, toVerify),
+                            icon = Icons.Default.VerifiedUser,
+                            background = StatusColors.PendingBg,
+                            content = StatusColors.PendingOnBg,
+                            clickLabel = stringResource(R.string.cd_open_tab, stringResource(R.string.nav_verify)),
+                            onClick = { navController.navigateToTab(Screen.Verification.route) }
+                        ),
+                        WaitingItem(
+                            count = alertFeed.total,
+                            text = pluralStringResource(R.plurals.waiting_open_disputes, alertFeed.total, alertFeed.total),
+                            icon = Icons.Default.ReportProblem,
+                            background = StatusColors.RejectedBg,
+                            content = StatusColors.RejectedOnBg,
+                            clickLabel = stringResource(R.string.cd_show_open_disputes),
+                            onClick = { showDisputesSheet = true }
+                        )
+                    )
+                )
+
+                // ── Platform stats ───────────────────────────────────────────
                 // Listing supply only. Request counts live in the status breakdown
                 // and the completion meter below, so they are not repeated here.
                 // Live counts with no card of their own in the statistics, so the
@@ -125,7 +165,7 @@ fun AdminDashboardScreen(
                         // Same layout as the NGO dashboard's weekly goal card.
                         Column(
                             modifier = Modifier.fillMaxWidth(),
-                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                            verticalArrangement = Arrangement.spacedBy(CardPadding)
                         ) {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
@@ -134,35 +174,33 @@ fun AdminDashboardScreen(
                             ) {
                                 Row(
                                     verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                    horizontalArrangement = Arrangement.spacedBy(ListGap)
                                 ) {
                                     Icon(
                                         imageVector = Icons.AutoMirrored.Filled.TrendingUp,
                                         contentDescription = null,
                                         tint = MaterialTheme.colorScheme.primary,
-                                        modifier = Modifier.size(20.dp)
+                                        modifier = Modifier.size(TitleIconSize)
                                     )
                                     Text(
                                         text = stringResource(R.string.stat_completion_rate),
                                         style = MaterialTheme.typography.titleSmall,
-                                        fontWeight = FontWeight.SemiBold,
-                                        fontSize = 14.sp
+                                        fontWeight = FontWeight.SemiBold
                                     )
                                 }
                                 Text(
-                                    text = "$rate%",
+                                    text = stringResource(R.string.label_percent, rate),
                                     style = MaterialTheme.typography.titleSmall,
                                     color = MaterialTheme.colorScheme.primary,
-                                    fontWeight = FontWeight.SemiBold,
-                                    fontSize = 14.sp
+                                    fontWeight = FontWeight.SemiBold
                                 )
                             }
                             LinearProgressIndicator(
                                 progress = { rate / 100f },
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .height(8.dp)
-                                    .clip(RoundedCornerShape(4.dp)),
+                                    .height(GoalBarHeight)
+                                    .clip(CircleShape),
                                 trackColor = MaterialTheme.colorScheme.surfaceVariant,
                                 color = if (rate >= 100) BrandGreen else MaterialTheme.colorScheme.primary
                             )
@@ -218,63 +256,19 @@ fun AdminDashboardScreen(
                 }
             }
         }
-
-        // ── Alert feed ───────────────────────────────────────────────────────
-        // Above the quick actions: open disputes are the one thing here that
-        // waits on the admin.
-        if (alertFeed.items.isNotEmpty()) {
-            DashboardSection(
-                title = stringResource(R.string.section_alert_feed),
-                action = { AlertCountPill(alertFeed.total) }
-            ) {
-                // Same pattern as the NGO and grocery activity feeds: five here, the
-                // rest in a sheet.
-                alertFeed.items.take(5).forEachIndexed { index, alert ->
-                    if (index > 0) {
-                        HorizontalDivider(thickness = BorderWidth, color = MaterialTheme.colorScheme.outlineVariant)
-                    }
-                    DisputeRow(alert = alert, onOpenRequest = openRequest)
-                }
-                if (alertFeed.total > 5) {
-                    Spacer(Modifier.height(8.dp))
-                    ClearChainOutlinedButton(
-                        text = stringResource(R.string.action_view_more),
-                        onClick = { showAlertSheet = true },
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
-            }
-        }
-
-        // ── Quick actions ────────────────────────────────────────────────────
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            DashboardActionCard(
-                icon = Icons.Default.VerifiedUser,
-                title = stringResource(R.string.verification_queue),
-                subtitle = stringResource(R.string.admin_review_organizations),
-                onClick = { navController.navigate(Screen.Verification.route) }
-            )
-            DashboardActionCard(
-                icon = Icons.Default.History,
-                title = stringResource(R.string.transactions),
-                subtitle = stringResource(R.string.admin_view_transactions),
-                onClick = { navController.navigate(Screen.Transactions.route) }
-            )
-            DashboardActionCard(
-                icon = Icons.Default.BarChart,
-                title = stringResource(R.string.statistics),
-                subtitle = stringResource(R.string.system_health),
-                onClick = { navController.navigate(Screen.AdminStatistics.route) }
-            )
-        }
     }
 
-    if (showAlertSheet) {
+    if (showDisputesSheet) {
         DisputesSheet(
             feed = alertFeed,
             onLoadMore = { viewModel.onEvent(AdminDashboardEvent.LoadMoreAlerts) },
-            onOpenRequest = openRequest,
-            onDismiss = { showAlertSheet = false }
+            onOpenRequest = { requestId ->
+                showDisputesSheet = false
+                reopenDisputesSheet = true
+                navController.navigate(Screen.RequestDetail.createRoute(requestId))
+            },
+            onDismiss = { showDisputesSheet = false },
+            listState = disputesListState
         )
     }
 }
@@ -294,9 +288,16 @@ private fun DrillDownSection(
     navController: NavController,
     content: @Composable ColumnScope.() -> Unit
 ) {
+    val clickLabel = stringResource(
+        if (section == AnalyticsSection.ORGANIZATIONS) {
+            R.string.cd_open_organization_statistics
+        } else {
+            R.string.cd_open_request_statistics
+        }
+    )
     DashboardSection(
         title = title,
-        modifier = Modifier.clickable {
+        modifier = Modifier.clickable(role = Role.Button, onClickLabel = clickLabel) {
             navController.navigate(Screen.AdminStatistics.createRoute(section.key))
         },
         content = content

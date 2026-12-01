@@ -75,9 +75,9 @@ pointing at it, so it never goes back on offer. The branch for requests that pre
 pushes the outcome to the NGO and the grocery, but sends nothing on the admin hub, which has
 `NewDisputeCreated` and no event for a resolution.
 
-- **Impact:** another admin's dashboard keeps the dispute in its alert feed, which lists only
-  open disputes, until they reload. If they try to resolve it they now get a 409. The analytics
-  screen's dispute outcomes don't update either.
+- **Impact:** another admin's dashboard keeps the dispute in its open-disputes count and sheet
+  until it reloads, which it now also does whenever the admin comes back to it. If they try to
+  resolve it they get a 409. The analytics screen's dispute outcomes don't update either.
 - **Fix:** add a `DisputeResolved` event end to end:
   - on the server, a method on `IAdminNotificationService`, called from `ResolveDispute`;
   - in the app, a handler and flow in `SignalRService.kt`, an alert-feed reload in
@@ -196,8 +196,7 @@ Edit listing, both request lists and request details use
 [`launchSnackbar`](Mobile/app/src/main/java/com/clearchain/app/presentation/components/ClearChainSnackbarHost.kt)
 instead. These collectors still wait:
 
-- **Admin:** `AdminAnalyticsScreen`, `AdminDashboardScreen`, `TransactionsScreen`,
-  `VerificationQueueScreen`
+- **Admin:** `AdminAnalyticsScreen`, `TransactionsScreen`, `VerificationQueueScreen`
 - **Sign-in and first run:** `ForgotPasswordScreen`, `LoginScreen`, `RegisterScreen`,
   `EmailVerificationScreen`, `OnboardingScreen`, `PendingReviewScreen`
 - **NGO:** `InventoryScreen`, `InventoryDetailScreen`
