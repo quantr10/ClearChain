@@ -181,7 +181,15 @@ The package is `com.clearchain.app`, split into `data` / `domain` / `presentatio
     the request's status), and `ActivityRow` writes the line in the app's language ("Requested by
     AmericanRedCross · 3 hours ago"). A request's row is dated when it was requested and shows its status
     now as a badge. `BadgeBesideOrBelow` puts a badge after the text, or under it when the text would get
-    less than half the width.
+    less than half the width. `ActivityItemData.route()` says what a row opens (the request, listing or
+    inventory item), and `pickupRequestStatusOf(key)` reads the API's lowercase status key, for today's
+    pickups too.
+  - **Feed sheets.** A sheet that pages through a feed (`ActivitySheet`, the admin's `DisputesSheet`)
+    opens fully expanded, starts with `FeedSheetHeader` (the title as a heading, an optional count and
+    a full-size close button) and ends with `PagedFeedFooter`. A row that opens another screen hides
+    the sheet and sets a saved "reopen" flag. The screen's `LifecycleEventEffect(ON_RESUME)` shows the
+    sheet again, and the list state lives in the screen, so Back returns to the same place. A sheet the
+    user closed stays closed.
 - **Realtime.** `data/remote/signalr/SignalRService.kt` is a singleton that holds connections to all five
   hubs and exposes one `SharedFlow` per server event. ViewModels collect those flows.
   `RealtimeLifecycleObserver` connects when the app comes to the foreground and disconnects when it goes
@@ -213,13 +221,21 @@ The package is `com.clearchain.app`, split into `data` / `domain` / `presentatio
   picker, the pickup form and request details, whose `BottomActionBar` runs behind the navigation
   bar; `Both` for everything else.
   It also provides each destination's transition as `LocalDestinationTransition`.
-- **Dashboards.** Each dashboard leads with `WaitingOnYouCard`: what's waiting on the viewer, one row
-  per kind of work, each opening where it's done. Its counts are the request lists' "your turn"
-  sections (the grocery's pending and approved, the NGO's ready) and, for the admin, organizations to
-  verify and open disputes. There are no shortcut cards; the tab bar opens the tabs. Each dashboard
-  ViewModel runs one load at a time behind a `Mutex` and reloads quietly on `ON_RESUME`, with no
-  spinner or snackbar. The activity sheet (`ActivitySheet`) and the admin's `DisputesSheet` reopen at
-  the same place after Back from a row they opened.
+- **Dashboards.**
+  - **The page.** Each dashboard leads with `WaitingOnYouCard`: what's waiting on the viewer, one row
+    per kind of work (`WaitingItem`), each opening where it's done. Its counts are the request lists'
+    "your turn" sections (the grocery's pending and approved, the NGO's ready) and, for the admin,
+    organizations to verify and open disputes. There are no shortcut cards; the tab bar opens the
+    tabs. A row that opens a tab does it through `navigateToTab` and is announced with `cd_open_tab`
+    ("Open Requests").
+  - **Cards.** Every card is a `DashboardSection`, whose title is a heading; a blank title with no
+    action leaves out the title row. `TodaysPickupsCard` (three rows, then "View all N pickups") and
+    `ActivityWeekSection` (the sparkline, five `ActivityRows`, then "View all N", or one line for an
+    empty week) serve both the grocery and the NGO. `ActivitySparklineCard` draws its own title only
+    when it's given one; the dashboards title the section instead.
+  - **Loading.** Each dashboard ViewModel runs one load at a time behind a `Mutex` and reloads quietly
+    on `ON_RESUME` (`reloadOnReturn()`, or the admin's `ReloadOnReturn` event), with no spinner or
+    snackbar. A reload on return is skipped while another load runs; a pull waits for it.
 - **Brand screens** (sign-in, first run, the three dashboards and Profile) are built on `BrandScaffold`
   (`presentation/components`). It takes either `BrandHeader.Hero(content)` or `BrandHeader.Compact`: a
   title, an optional back circle and onboarding's step bars. The hero holds Login's `LogoHero`, a
@@ -288,6 +304,11 @@ The package is `com.clearchain.app`, split into `data` / `domain` / `presentatio
   `Mobile/.../presentation/dispute/DisputeComponents.kt`. The server stores and returns keys and the app
   translates them through `NgoDisputeReason.label(key)`, which shows the stored text for a value
   saved before keys existed. Nothing checks that the two lists match.
+- The activity feed's `kind` (`listing`, `request`, `inventory`) and request `status` keys, set in
+  `OrganizationsController.GetMyActivity`, must match `ActivityKind` and `pickupRequestStatusOf` in
+  `Mobile/.../presentation/components/ActivityRow.kt`. A kind the app doesn't know shows the row's names
+  and time, and the row can't be opened; a status it doesn't know drops the badge. Nothing checks that
+  the two match.
 - `CartItemData.note()` in the app repeats the rules of `CartService.ValidateItems`, so that the notes are
   in the app's language. A new rule on the server needs a note in the app. Until it has one, the app
   shows the server's English `InvalidReason`.
