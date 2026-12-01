@@ -31,6 +31,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 /**
  * The week's activity, newest first, for the list under the sparkline and its history sheet.
@@ -99,10 +101,13 @@ class NgoDashboardViewModel @Inject constructor(
     private val activityPager = activityFeedPager(viewModelScope, organizationApi)
     val activityFeed: StateFlow<PagedFeed<ActivityItemData>> = activityPager.state
 
+    /** One load at a time, so a reload on return, a pull and the first load never overlap. */
+    private val loadMutex = Mutex()
+
     init {
         observeUser()
         viewModelScope.launch {
-            loadAll()
+            loadAndReport()
             _state.update { it.copy(isLoading = false) }
         }
     }
@@ -110,8 +115,31 @@ class NgoDashboardViewModel @Inject constructor(
     fun refresh() {
         viewModelScope.launch {
             _state.update { it.copy(isRefreshing = true) }
-            loadAll()
+            loadAndReport()
             _state.update { it.copy(isRefreshing = false) }
+        }
+    }
+
+    /**
+     * Reloads quietly when the dashboard comes back into view: no spinner, and nothing said if it
+     * fails, so what's on screen stays. Skipped while another load runs, the first one included.
+     */
+    fun reloadOnReturn() {
+        viewModelScope.launch {
+            if (!loadMutex.tryLock()) return@launch
+            try {
+                loadSections()
+            } finally {
+                loadMutex.unlock()
+            }
+        }
+    }
+
+    /** Waits for a load in progress, then loads every section and reports a failure once. */
+    private suspend fun loadAndReport() {
+        val loaded = loadMutex.withLock { loadSections() }
+        if (!loaded) {
+            _uiEvent.send(UiEvent.ShowSnackbar(context.getString(R.string.error_dashboard_partial)))
         }
     }
 
@@ -120,13 +148,14 @@ class NgoDashboardViewModel @Inject constructor(
     /**
      * Reloads every dashboard section concurrently and suspends until all have settled, so
      * pull-to-refresh keeps its spinner until the impact tracker, weekly goal, stats, activity,
-     * and nearby listings are actually up to date.
+     * and nearby listings are actually up to date. True when every section loaded; callers hold
+     * [loadMutex] and decide whether a failure is reported.
      *
      * Every section writes through [MutableStateFlow.update]: these loaders run in parallel and
      * each one only owns a few fields, so a plain `_state.value = ... .copy()` would read a
      * snapshot, then overwrite whatever a sibling wrote in the meantime.
      */
-    private suspend fun loadAll(): Boolean {
+    private suspend fun loadSections(): Boolean {
         val results = coroutineScope {
             listOf(
                 async { loadStats() },
@@ -135,11 +164,7 @@ class NgoDashboardViewModel @Inject constructor(
                 async { loadNearbyListings() }
             ).awaitAll()
         }
-        // Sections fail independently and each keeps whatever it showed before;
-        // one snackbar says something is missing instead of failing silently.
-        if (false in results) {
-            _uiEvent.send(UiEvent.ShowSnackbar(context.getString(R.string.error_dashboard_partial)))
-        }
+        // Sections fail independently and each keeps whatever it showed before.
         return false !in results
     }
 

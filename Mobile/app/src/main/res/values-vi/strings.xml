@@ -142,12 +142,6 @@
     <string name="grocery_dashboard_subtitle">Quản lý danh sách thực phẩm dư thừa của bạn</string>
     <string name="role_ngo">Tổ chức</string>
     <string name="role_grocery">Cửa hàng</string>
-    <string name="action_browse_food">Duyệt thực phẩm</string>
-    <string name="action_browse_food_subtitle">Tìm thực phẩm dư thừa gần đây</string>
-    <string name="action_my_requests">Yêu cầu của tôi</string>
-    <string name="action_my_requests_subtitle">Xem và theo dõi yêu cầu lấy hàng</string>
-    <string name="action_inventory">Kho hàng</string>
-    <string name="action_inventory_subtitle">Quản lý các mặt hàng đã nhận</string>
     <string name="impact_food_saved">Thực phẩm đã tiết kiệm</string>
     <string name="impact_meals">Bữa ăn tiết kiệm</string>
     <string name="impact_co2">Giảm CO₂</string>
@@ -488,7 +482,6 @@
     <string name="label_expires_date">Hết hạn %1$s</string>
 
     <!-- NGO Dashboard -->
-    <string name="action_browse_all_listings">Xem tất cả niêm yết</string>
     <string name="action_view_more">Xem thêm</string>
 
     <!-- Profile -->
@@ -569,7 +562,9 @@
 
     <!-- NGO Dashboard -->
     <string name="label_your_location">Vị trí của bạn</string>
-    <string name="label_n_available">%1$d có sẵn</string>
+    <plurals name="label_n_available">
+        <item quantity="other">%d có sẵn</item>
+    </plurals>
 
     <!-- Request Pickup form -->
     <string name="label_pickup_date_section">Ngày lấy hàng</string>
@@ -1241,5 +1236,9 @@
     </plurals>
     <plurals name="waiting_requests_to_prepare">
         <item quantity="other">%d yêu cầu đang chờ bạn chuẩn bị</item>
+    </plurals>
+    <string name="section_food_near_you">Thực phẩm gần bạn</string>
+    <plurals name="waiting_requests_to_pick_up">
+        <item quantity="other">%d yêu cầu đang chờ bạn đến nhận</item>
     </plurals>
 </resources>

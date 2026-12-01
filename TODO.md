@@ -171,29 +171,20 @@ handled. Dispute resolutions are covered in their own entry above.
   registration and once an hour.
 - **Why deferred:** backend events, outside the reviewed `presentation/` package.
 
-### Dashboard activity can go back to an older page
+### Dashboard activity downloads its first page twice past 200 items
 
-On the NGO and grocery dashboards, `loadActivity` fetches the week's activity itself and only then
-hands it to the pager with `refreshFrom`
-([`NgoDashboardViewModel.kt:195`](Mobile/app/src/main/java/com/clearchain/app/presentation/ngo/NgoDashboardViewModel.kt#L195),
-[`GroceryDashboardViewModel.kt:160`](Mobile/app/src/main/java/com/clearchain/app/presentation/grocery/GroceryDashboardViewModel.kt#L160)).
-That fetch runs outside `FeedPager`'s lock, so when two loads overlap, a slow older response can
-land after a newer one, in both the sparkline and the activity list. `refresh()` avoided this by
-fetching inside the lock.
+On the NGO and grocery dashboards, `loadActivity` fetches the week's activity itself and hands it to the
+pager with `refreshFrom`. Each dashboard now runs one load at a time, so two loads can no longer land out
+of order, but two things are left in the same code:
 
-- **When:** two `loadAll` calls at once. The one known trigger, a pull-to-refresh during the first
-  load, is gone: since `6d64d60` and `2da4773` both dashboards turn pull off until the first load
-  lands. The race comes back if anything else starts a second `loadAll`.
-- **In the same code:**
-  - Once the sheet has been read past 200 items, `refreshFrom` falls back to `reload()`, which
-    downloads again the first page the caller has just fetched
-    ([`FeedPager.kt:71`](Mobile/app/src/main/java/com/clearchain/app/util/FeedPager.kt#L71)).
-  - The two `loadActivity` functions are identical apart from the log tag.
-- **Fix:** give `FeedPager` a refresh that takes the first-page fetch, runs it inside the lock,
-  hands the page back for the sparkline, and carries on from page 2 when the feed was read
-  deeper. One shared `loadActivity` helper next to `activityFeedPager` can then serve both
-  dashboards.
-- **Why deferred:** an API change in `util/FeedPager.kt`, outside the reviewed package.
+- Once the sheet has been read past 200 items, `refreshFrom` falls back to `reload()`, which downloads
+  again the first page the caller has just fetched
+  ([`FeedPager.kt`](Mobile/app/src/main/java/com/clearchain/app/util/FeedPager.kt)).
+- The two `loadActivity` functions are identical apart from the log tag.
+- **Fix:** give `FeedPager` a refresh that takes the first-page fetch, hands the page back for the
+  sparkline, and carries on from page 2 when the feed was read past its first page; share it between the
+  two dashboards.
+- **Why deferred:** an API change in `util/FeedPager.kt`, outside the dashboards redesign.
 
 ### Snackbars hold up the next event on other screens
 
@@ -209,7 +200,7 @@ instead. These collectors still wait:
   `VerificationQueueScreen`
 - **Sign-in and first run:** `ForgotPasswordScreen`, `LoginScreen`, `RegisterScreen`,
   `EmailVerificationScreen`, `OnboardingScreen`, `PendingReviewScreen`
-- **NGO:** `NgoDashboardScreen`, `InventoryScreen`, `InventoryDetailScreen`
+- **NGO:** `InventoryScreen`, `InventoryDetailScreen`
 - **Shared:** `AnalyticsScreen`, `NotificationInboxScreen`, `AccountDetailScreen`, `ProfileScreen`,
   `PublicProfileScreen`
 - **Fix:** call `launchSnackbar(snackbarHostState, event.message)` in each collector. A screen that
