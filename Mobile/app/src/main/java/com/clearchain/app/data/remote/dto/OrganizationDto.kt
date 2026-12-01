@@ -75,13 +75,21 @@ data class DashboardStatsResponse(
     val data: DashboardStatsData
 )
 
+/**
+ * One row of the dashboard's activity, as facts the app writes in its own language: [kind] is
+ * "listing", "request" or "inventory". [quantity] and [unit] come with listing and inventory rows,
+ * [partyName] and [status] (lowercase) with request rows.
+ */
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable
 data class ActivityItemData(
     val id: String,
-    val type: String,
-    val title: String,
-    val subtitle: String,
+    val kind: String,
+    val itemNames: List<String> = emptyList(),
+    val quantity: Double? = null,
+    val unit: String? = null,
+    val partyName: String? = null,
+    val status: String? = null,
     val timestamp: String,
     val relatedId: String? = null
 )

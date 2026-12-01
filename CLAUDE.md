@@ -177,6 +177,11 @@ The package is `com.clearchain.app`, split into `data` / `domain` / `presentatio
     (`RequestPickupCard`, which opens the other party's profile) before what (`RequestItemsCard`)
     while a request is active, and the rating first once it's done. The NGO rates from the stars on
     `RateYourPickupCard`, which open `RatingDialog` at the star tapped; nothing pops up by itself.
+  - **Activity rows.** The activity feed sends facts (kind, food names, quantity and unit, the other party,
+    the request's status), and `ActivityRow` writes the line in the app's language ("Requested by
+    AmericanRedCross · 3 hours ago"). A request's row is dated when it was requested and shows its status
+    now as a badge. `BadgeBesideOrBelow` puts a badge after the text, or under it when the text would get
+    less than half the width.
 - **Realtime.** `data/remote/signalr/SignalRService.kt` is a singleton that holds connections to all five
   hubs and exposes one `SharedFlow` per server event. ViewModels collect those flows.
   `RealtimeLifecycleObserver` connects when the app comes to the foreground and disconnects when it goes

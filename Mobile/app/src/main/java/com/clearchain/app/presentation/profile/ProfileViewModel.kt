@@ -9,7 +9,6 @@ import com.clearchain.app.R
 import com.clearchain.app.data.remote.api.AuthApi
 import com.clearchain.app.data.remote.api.OrganizationApi
 import com.clearchain.app.data.remote.dto.DeleteAccountRequest
-import com.clearchain.app.domain.model.ActivityItem
 import com.clearchain.app.domain.model.OrganizationType
 import com.clearchain.app.domain.repository.OrganizationRepository
 import com.clearchain.app.domain.usecase.auth.ChangePasswordUseCase
@@ -24,7 +23,6 @@ import com.clearchain.app.util.ValidationUtils
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
-import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
@@ -103,18 +101,12 @@ class ProfileViewModel @Inject constructor(
 
     private fun loadAll() {
         viewModelScope.launch {
-            // Load profile and activity concurrently
-            val profileJob = async {
-                runCatching { loadProfileSuspend() }.onFailure { e ->
-                    // Without this the spinner never stops: nothing else clears isLoading.
-                    _state.update {
-                        it.copy(isLoading = false, error = ApiErrorUtils.messageOr(e, context.getString(R.string.error_generic)))
-                    }
+            runCatching { loadProfileSuspend() }.onFailure { e ->
+                // Without this the spinner never stops: nothing else clears isLoading.
+                _state.update {
+                    it.copy(isLoading = false, error = ApiErrorUtils.messageOr(e, context.getString(R.string.error_generic)))
                 }
             }
-            val activityJob = async { runCatching { loadActivitySuspend() } }
-            profileJob.await()
-            activityJob.await()
         }
     }
 
@@ -139,20 +131,6 @@ class ProfileViewModel @Inject constructor(
                 isLoading = false
             )
         }
-    }
-
-    private suspend fun loadActivitySuspend() {
-        val items = organizationApi.getMyActivity().data.map { dto ->
-            ActivityItem(
-                id = dto.id,
-                type = dto.type,
-                title = dto.title,
-                subtitle = dto.subtitle,
-                timestamp = dto.timestamp,
-                relatedId = dto.relatedId
-            )
-        }
-        _state.update { it.copy(activity = items) }
     }
 
     // ── Edit profile ─────────────────────────────────────────────────────────

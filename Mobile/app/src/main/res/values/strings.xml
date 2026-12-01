@@ -1280,4 +1280,10 @@
     <!-- Dashboards -->
     <string name="sheet_open_disputes">Open disputes</string>
     <string name="disputes_none_open">No open disputes</string>
+    <string name="activity_requested_by">Requested by %1$s · %2$s</string>
+    <string name="activity_requested_from">Requested from %1$s · %2$s</string>
+    <string name="activity_listed">%1$s listed · %2$s</string>
+    <string name="activity_added_to_inventory">%1$s added to inventory · %2$s</string>
+    <string name="cd_open_listing_details">Open listing details</string>
+    <string name="cd_open_inventory_item">Open inventory item</string>
 </resources>

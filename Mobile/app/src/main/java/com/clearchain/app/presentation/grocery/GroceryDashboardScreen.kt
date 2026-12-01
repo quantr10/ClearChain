@@ -22,9 +22,9 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.clearchain.app.R
 import com.clearchain.app.data.remote.dto.UpcomingPickupData
+import com.clearchain.app.domain.model.OrganizationType
 import com.clearchain.app.presentation.components.*
 import com.clearchain.app.presentation.navigation.Screen
-import com.clearchain.app.presentation.ngo.ActivityFeedList
 import com.clearchain.app.presentation.ngo.ActivityHistorySheet
 import com.clearchain.app.ui.theme.BrandGreen
 import com.clearchain.app.util.UiEvent
@@ -127,7 +127,7 @@ fun GroceryDashboardScreen(
                 )
                 if (activityFeed.items.isNotEmpty()) {
                     Spacer(Modifier.height(12.dp))
-                    ActivityFeedList(activities = activityFeed.items.take(5))
+                    ActivityRows(activityFeed.items.take(5), OrganizationType.GROCERY, onOpen = { navController.navigate(it) })
                     if (activityFeed.total > 5) {
                         Spacer(Modifier.height(8.dp))
                         ClearChainOutlinedButton(
@@ -167,7 +167,9 @@ fun GroceryDashboardScreen(
     if (showActivitySheet) {
         ActivityHistorySheet(
             feed = activityFeed,
+            viewer = OrganizationType.GROCERY,
             onLoadMore = viewModel::loadMoreActivity,
+            onOpen = { navController.navigate(it) },
             onDismiss = { showActivitySheet = false }
         )
     }

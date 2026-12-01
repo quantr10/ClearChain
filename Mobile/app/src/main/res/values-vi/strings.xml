@@ -1229,4 +1229,10 @@
     <!-- Dashboards -->
     <string name="sheet_open_disputes">Tranh chấp đang mở</string>
     <string name="disputes_none_open">Không có tranh chấp nào đang mở</string>
+    <string name="activity_requested_by">%1$s đã yêu cầu · %2$s</string>
+    <string name="activity_requested_from">Đã gửi yêu cầu đến %1$s · %2$s</string>
+    <string name="activity_listed">Đã niêm yết %1$s · %2$s</string>
+    <string name="activity_added_to_inventory">Đã thêm %1$s vào kho hàng · %2$s</string>
+    <string name="cd_open_listing_details">Mở chi tiết niêm yết</string>
+    <string name="cd_open_inventory_item">Mở mặt hàng trong kho</string>
 </resources>

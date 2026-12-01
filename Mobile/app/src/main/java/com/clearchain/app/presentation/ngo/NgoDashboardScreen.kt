@@ -19,7 +19,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavController
@@ -29,9 +28,11 @@ import coil.request.ImageRequest
 import com.clearchain.app.R
 import com.clearchain.app.data.remote.dto.ActivityItemData
 import com.clearchain.app.data.remote.dto.UpcomingPickupData
+import com.clearchain.app.domain.model.OrganizationType
 import com.clearchain.app.domain.model.Listing
 import com.clearchain.app.presentation.components.*
 import com.clearchain.app.presentation.navigation.Screen
+import com.clearchain.app.ui.theme.BorderWidth
 import com.clearchain.app.ui.theme.BrandGreen
 import com.clearchain.app.util.PagedFeed
 import com.clearchain.app.util.UiEvent
@@ -39,8 +40,6 @@ import com.google.android.gms.maps.model.BitmapDescriptorFactory
 import com.google.android.gms.maps.model.CameraPosition
 import com.google.android.gms.maps.model.LatLng
 import com.google.maps.android.compose.*
-import java.time.OffsetDateTime
-import java.time.format.DateTimeFormatter
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -156,7 +155,7 @@ fun NgoDashboardScreen(
                 )
                 if (activityFeed.items.isNotEmpty()) {
                     Spacer(Modifier.height(12.dp))
-                    ActivityFeedList(activities = activityFeed.items.take(5))
+                    ActivityRows(activityFeed.items.take(5), OrganizationType.NGO, onOpen = { navController.navigate(it) })
                     if (activityFeed.total > 5) {
                         Spacer(Modifier.height(8.dp))
                         ClearChainOutlinedButton(
@@ -196,7 +195,9 @@ fun NgoDashboardScreen(
     if (showActivitySheet) {
         ActivityHistorySheet(
             feed = activityFeed,
+            viewer = OrganizationType.NGO,
             onLoadMore = viewModel::loadMoreActivity,
+            onOpen = { navController.navigate(it) },
             onDismiss = { showActivitySheet = false }
         )
     }
@@ -209,7 +210,9 @@ fun NgoDashboardScreen(
 @Composable
 internal fun ActivityHistorySheet(
     feed: PagedFeed<ActivityItemData>,
+    viewer: OrganizationType,
     onLoadMore: () -> Unit,
+    onOpen: (String) -> Unit,
     onDismiss: () -> Unit
 ) {
     val activities = feed.items
@@ -247,10 +250,10 @@ internal fun ActivityHistorySheet(
                 verticalArrangement = Arrangement.spacedBy(0.dp)
             ) {
                 itemsIndexed(activities, key = { _, item -> item.id }) { index, item ->
-                    ActivityFeedItemWithDivider(
-                        item = item,
-                        showDivider = index < activities.lastIndex
-                    )
+                    if (index > 0) {
+                        HorizontalDivider(thickness = BorderWidth, color = MaterialTheme.colorScheme.outlineVariant)
+                    }
+                    ActivityRow(item = item, viewer = viewer, onOpen = onOpen)
                 }
                 item { PagedFeedFooter(feed, onLoadMore) }
             }
@@ -478,117 +481,3 @@ private fun NearbyListingsMiniMap(
         )
     }
 }
-
-// ── Activity feed ────────────────────────────────────────────────────────────
-
-@Composable
-internal fun ActivityFeedItem(item: ActivityItemData) {
-    val icon = when (item.type) {
-        "listing_created" -> Icons.Default.AddCircle
-        "pickup_request" -> Icons.Default.LocalShipping
-        "pickup_approved" -> Icons.Default.CheckCircle
-        "pickup_completed" -> Icons.Default.Done
-        "pickup_cancelled" -> Icons.Default.Cancel
-        "inventory_received" -> Icons.Default.Inventory
-        // Admin feed only
-        "org_registered" -> Icons.Default.PersonAdd
-        "dispute_opened" -> Icons.Default.ReportProblem
-        else -> Icons.Default.Info
-    }
-    val iconColor = when (item.type) {
-        "listing_created" -> MaterialTheme.colorScheme.primary
-        "pickup_completed" -> MaterialTheme.colorScheme.primary
-        "pickup_cancelled", "dispute_opened" -> MaterialTheme.colorScheme.error
-        "org_registered" -> MaterialTheme.colorScheme.tertiary
-        "pickup_approved" -> MaterialTheme.colorScheme.tertiary
-        "inventory_received" -> MaterialTheme.colorScheme.onSurfaceVariant
-        else -> MaterialTheme.colorScheme.onSurfaceVariant
-    }
-    val iconContainerColor = when (item.type) {
-        "pickup_cancelled", "dispute_opened" -> MaterialTheme.colorScheme.errorContainer
-        else -> iconColor.copy(alpha = 0.12f)
-    }
-    val timeLabel = remember(item.timestamp) {
-        try {
-            OffsetDateTime.parse(item.timestamp)
-                .format(DateTimeFormatter.ofPattern("MMM d, HH:mm"))
-        } catch (_: Exception) {
-            ""
-        }
-    }
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 2.dp),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Surface(
-            modifier = Modifier.size(28.dp),
-            shape = CircleShape,
-            color = iconContainerColor
-        ) {
-            Box(contentAlignment = Alignment.Center) {
-                Icon(icon, null, tint = iconColor, modifier = Modifier.size(16.dp))
-            }
-        }
-        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(
-                text = item.title,
-                style = MaterialTheme.typography.labelSmall,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-            Text(
-                text = item.subtitle,
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-        }
-        if (timeLabel.isNotEmpty()) {
-            Text(
-                text = timeLabel,
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.outline,
-                maxLines = 1
-            )
-        }
-    }
-}
-
-@Composable
-internal fun ActivityFeedList(
-    activities: List<ActivityItemData>,
-    modifier: Modifier = Modifier
-) {
-    Column(modifier = modifier.fillMaxWidth()) {
-        activities.forEachIndexed { index, item ->
-            ActivityFeedItemWithDivider(
-                item = item,
-                showDivider = index < activities.lastIndex
-            )
-        }
-    }
-}
-
-@Composable
-private fun ActivityFeedItemWithDivider(
-    item: ActivityItemData,
-    showDivider: Boolean
-) {
-    Column(modifier = Modifier.fillMaxWidth()) {
-        ActivityFeedItem(item = item)
-        if (showDivider) {
-            HorizontalDivider(
-                modifier = Modifier.padding(start = 38.dp, top = 8.dp, bottom = 8.dp),
-                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f)
-            )
-        }
-    }
-}
-
-private const val AVATAR_PIN_PX = 132
