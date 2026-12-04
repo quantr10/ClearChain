@@ -115,6 +115,8 @@ The package is `com.clearchain.app`, split into `data` / `domain` / `presentatio
     (`RequestSections.kt`): the grocery's needs your action, waiting for pickup, finished; the NGO's ready
     to pick up, waiting for the grocery, finished. Inventory groups by what to hand out next
     (`InventorySection`): expiring soon, in stock, expired, distributed. Each section keeps the list's sort.
+    "Expiring soon" is `EXPIRING_SOON_DAYS` (three days, beside `daysUntil` in `ListingCard.kt`) for My
+    listings and Inventory alike, as for the photo strip and the expiry colour.
   - **Loading and empty.** `LoadingIndicators.kt` holds the three kinds of waiting. The area spinner
     stays invisible for its first 300ms, so a load from the cache doesn't flash it. `EmptyState`
     scrolls in an area of bounded height and keeps its natural height inside a parent that scrolls.
@@ -148,7 +150,9 @@ The package is `com.clearchain.app`, split into `data` / `domain` / `presentatio
     ("Open account details") rather than as a picture. A clickable `OverlayAvatar` names itself ("Open
     Walmart's profile"), and one that isn't clickable isn't read.
   - **Category chip.** A food category shows as one grey chip (`CategoryBadge`), translated, for listings and
-    inventory alike. Categories have no colours of their own.
+    inventory alike. Categories have no colours of their own. Inventory stores its category as text:
+    `inventoryCategoryLabel` translates a known one and formats the rest, for `InventoryCategoryBadge` and
+    wherever the category is plain text (the inventory row, the QR label).
   - **Quantities.** `quantityText` (`Quantity.kt`) writes a quantity and its unit in the app's language
     ("2 kg", "5 cái"). The inventory screens use it; other screens still show the stored unit.
   - **QR labels.** `QrCode` draws a code black on white (`LabelColors`) in both themes, because scanners
@@ -162,7 +166,9 @@ The package is `com.clearchain.app`, split into `data` / `domain` / `presentatio
     grocery's avatar shows without a click, and nothing on it is clickable. Outside the preview, a
     listing with no expiry date leaves out its expiry row. My listings uses the compact `ListingRow`
     (`grocery/mylistings`) instead, grouped into sections by what needs attention. Inventory uses
-    `InventoryRow` (`ngo/inventory`) the same way, with a labelled Distribute in place of the pencil.
+    `InventoryRow` (`ngo/inventory`) the same way, with a labelled Distribute in place of the pencil. A
+    button whose label repeats down a list names its item to screen readers: `ClearChainOutlinedButton`
+    takes `contentDescription` ("Distribute Bananas"), as the pencil is "Edit Chicken sausages".
   - **Selecting rows.** While a list is selecting, each row is one checkbox
     (`toggleable(role = Role.Checkbox)`) and draws `SelectionCircleButton(onCheckedChange = null)`,
     which isn't read. The select-all circle passes `name` ("Select all", "Clear selection"). A bulk
@@ -187,6 +193,15 @@ The package is `com.clearchain.app`, split into `data` / `domain` / `presentatio
     (`RequestPickupCard`, which opens the other party's profile) before what (`RequestItemsCard`)
     while a request is active, and the rating first once it's done. The NGO rates from the stars on
     `RateYourPickupCard`, which open `RatingDialog` at the star tapped; nothing pops up by itself.
+  - **Item details** (`ngo/inventorydetail`) start with the photo (status badge, and the expiry strip
+    until the food goes out), then the name with its category chip through `BadgeBesideOrBelow`, and one
+    line of quantity and the item's dated line. That line comes from `inventoryStatusLine`, which
+    `InventoryRow` shows too: the expiry while in stock, else when it expired or went out. A Timeline
+    card puts received, expiry and distribution in date order, and "Where it came from" names the store
+    (opening its profile) and the pickup's own items (opening the request). While the food is in stock,
+    Mark as distributed sits in a `BottomActionBar` and the QR label in the title row. Distributing asks
+    first through `DistributeConfirmDialog`, which the list's rows use as well, because the server can't
+    undo it.
   - **Activity rows.** The activity feed sends facts (kind, food names, quantity and unit, the other party,
     the request's status), and `ActivityRow` writes the line in the app's language ("Requested by
     AmericanRedCross · 3 hours ago"). A request's row is dated when it was requested and shows its status
@@ -216,13 +231,14 @@ The package is `com.clearchain.app`, split into `data` / `domain` / `presentatio
   Settings, which is why the bundle's language split is disabled. `ClearChainApplication` resolves
   resources in that language too, so a ViewModel's `context.getString` through `@ApplicationContext`
   is translated.
-- **Theme tokens.** `ui/theme` mirrors the ClearChain design system: `Color.kt` (with `ExpiryColors`
-  and `OnBrandGradient`), `Type.kt` (plus the wordmark and eyebrow styles), `Shape.kt`, `Spacing.kt`,
-  `Dimens.kt` (component sizes) and `Alpha.kt` (opacities). Each declaration's KDoc names its design
-  system token. Shared components use these names rather than repeating dp, alpha or colour literals,
-  so a change to a token is one edit. Code that needs to know whether the theme is dark asks
-  `MaterialTheme.colorScheme.isDark`, because Settings can override the system's theme. Rating
-  stars use `RatingStar`, through `RatingStars` (showing a rating) and `RatingStarsInput` (rating).
+- **Theme tokens.** `ui/theme` mirrors the ClearChain design system: `Color.kt` (with `ExpiryColors`,
+  `OnBrandGradient`, and `LabelColors` for the printed QR label, which has no design-system token),
+  `Type.kt` (plus the wordmark and eyebrow styles), `Shape.kt`, `Spacing.kt`, `Dimens.kt` (component sizes)
+  and `Alpha.kt` (opacities). Each declaration's KDoc names its design system token. Shared components use
+  these names rather than repeating dp, alpha or colour literals, so a change to a token is one edit. Code
+  that needs to know whether the theme is dark asks `MaterialTheme.colorScheme.isDark`, because Settings can
+  override the system's theme. Rating stars use `RatingStar`, through `RatingStars` (showing a rating) and
+  `RatingStarsInput` (rating).
 - **System bars.** `MainActivity`'s outer `Scaffold` applies no system-bar insets. `NavGraph` registers
   every route through `destination(…)` with a `SystemBarInsets`: `None` for the seven sign-in and
   first-run routes (Splash, Login, Register, ForgotPassword, EmailVerification, Onboarding,
