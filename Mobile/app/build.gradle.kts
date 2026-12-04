@@ -139,4 +139,5 @@ dependencies {
 
     // QR labels
     implementation(libs.zxing.core)
+    implementation(libs.play.services.code.scanner)
 }

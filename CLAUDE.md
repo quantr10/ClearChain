@@ -152,7 +152,8 @@ The package is `com.clearchain.app`, split into `data` / `domain` / `presentatio
     ("2 kg", "5 cái"). The inventory screens use it; other screens still show the stored unit.
   - **QR labels.** `QrCode` draws a code black on white (`LabelColors`) in both themes, because scanners
     need dark on light. `InventoryLabelLink` builds and reads an item's link, `clearchain://inventory/{id}`,
-    which opens item details.
+    which opens item details. Inventory's scan button reads labels through Google's code scanner
+    (`rememberLabelScanner`), which needs Google Play services and no camera permission.
   - **Listing cards.** `ListingCard(preview = true)` shows a listing that isn't posted yet: a blank
     title, quantity, expiry or category (`categoryMissing`) says what's missing in its place, the
     grocery's avatar shows without a click, and nothing on it is clickable. Outside the preview, a

@@ -122,6 +122,7 @@ builds with JDK 17.
 - A [Firebase](https://console.firebase.google.com) project with an Android app registered
   as `com.clearchain.app`
 - A Google Maps API key with the Maps SDK for Android enabled
+- An emulator image or device with Google Play services, to scan QR labels
 - An SMTP account for sending email (optional for local development)
 
 ### Steps
