@@ -242,9 +242,9 @@ The work fails, even if it looks right, if any of these happen:
 
 - `InventorySection` in this order, each with its heading's icon and tint, as `MyListingsScreen`'s `ListingSection`:
   - `EXPIRING_SOON`: active and `daysUntil(expiry) <= 3`; `listing_expiring_soon`, `Schedule`, `ExpiryColors.Soon`
-  - `IN_STOCK`: the other active items; `status_in_stock`, `Inventory2`, `primary`
-  - `EXPIRED`: `status_expired`, `Warning`, `onSurfaceVariant`
-  - `DISTRIBUTED`: `status_distributed`, `Done`, `onSurfaceVariant`
+  - `IN_STOCK`: the other active items; `status_in_stock`, `Inventory2`, `StatusColors.Available`
+  - `EXPIRED`: `status_expired`, `Warning`, `StatusColors.Expired`
+  - `DISTRIBUTED`: `status_distributed`, `Done`, `StatusColors.Distributed`
 - A grouping function that keeps each section's items in the list's order and drops empty sections.
 - The three-day threshold is the one My listings uses. Move `EXPIRING_SOON_DAYS` somewhere both can read it
   (beside `daysUntil` in `components/ListingCard.kt`) rather than copying it.
