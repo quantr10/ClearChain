@@ -57,6 +57,7 @@ import com.clearchain.app.presentation.publicprofile.PublicProfileScreen
 import com.clearchain.app.presentation.settings.SettingsScreen
 import com.clearchain.app.presentation.shared.requestdetail.RequestDetailScreen
 import com.clearchain.app.presentation.splash.SplashScreen
+import com.clearchain.app.util.InventoryLabelLink
 import kotlinx.coroutines.flow.first
 
 /**
@@ -371,7 +372,8 @@ fun NavGraph(
         destination(
             route = Screen.InventoryDetail.route,
             insets = SystemBarInsets.Both,
-            arguments = listOf(navArgument("itemId") { type = NavType.StringType })
+            arguments = listOf(navArgument("itemId") { type = NavType.StringType }),
+            deepLinks = listOf(navDeepLink { uriPattern = InventoryLabelLink.PATTERN })
         ) { backStackEntry ->
             LaunchedEffect(Unit) { onShowBottomBar(false, null) }
             val itemId = backStackEntry.arguments?.getString("itemId") ?: ""

@@ -275,6 +275,17 @@ local midnight reaches UTC: in Vietnam (UTC+7), until 07:00.
 - **Fix:** send the phone's date as a query parameter and compare with that.
 - **Why deferred:** an API change outside the dashboards redesign.
 
+### Links don't open while the app is running
+
+[`MainActivity`](Mobile/app/src/main/java/com/clearchain/app/MainActivity.kt) is `singleTask`, and
+`onNewIntent` handles notification extras but never passes a `clearchain://` link to the `NavController`. A
+link opened while the app runs, such as a phone camera scanning a QR label (`clearchain://inventory/{id}`) or a
+shared listing link, only brings the app forward. From a cold start the links work. The app's own label scanner
+doesn't go through intents and isn't affected.
+
+- **Fix:** hand a `VIEW` intent with a `clearchain` link to `navController.handleDeepLink(intent)`.
+- **Why deferred:** app-shell navigation, outside the inventory screens.
+
 ## Deferred cleanups
 
 ### Merge the activity feed in SQL

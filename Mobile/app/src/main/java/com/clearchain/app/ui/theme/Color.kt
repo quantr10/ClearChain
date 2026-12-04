@@ -80,6 +80,20 @@ object ExpiryColors {
     val OnBanner = Color.White
 }
 
+// ── Label colors ─────────────────────────────────────────────────────────────
+
+/**
+ * The printed QR label's colours. The design system has no token for them. The same in both themes, because
+ * scanners need dark on light.
+ */
+object LabelColors {
+    /** The label's background and the QR code's quiet zone. */
+    val Paper = Color.White
+
+    /** The QR code's modules and the label's text. */
+    val Ink = Color.Black
+}
+
 // ── Rating colors ────────────────────────────────────────────────────────────
 
 /**
