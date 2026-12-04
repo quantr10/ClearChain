@@ -20,7 +20,6 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.clearchain.app.R
 import com.clearchain.app.domain.model.FoodCategory
@@ -357,7 +356,8 @@ internal fun DistributeConfirmDialog(
 
 // ── Advanced filter sheet ────────────────────────────────────────────────────
 
-@OptIn(ExperimentalMaterial3Api::class, androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+/** Category and expires-by filters; the button says how many items they leave and closes the sheet. */
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 private fun InventoryFilterSheet(
     state: InventoryState,
@@ -367,10 +367,11 @@ private fun InventoryFilterSheet(
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
         FilterSheetContent {
-            Row(
+            FlowRow(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+                verticalArrangement = Arrangement.spacedBy(ListGap),
+                itemVerticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
                     stringResource(R.string.advanced_filters),
@@ -386,20 +387,30 @@ private fun InventoryFilterSheet(
             }
 
             FilterSection(title = stringResource(R.string.filter_category)) {
-                androidx.compose.foundation.layout.FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(ListGap),
+                    verticalArrangement = Arrangement.spacedBy(ListGap)
                 ) {
                     FilterChip(
                         selected = state.selectedCategory == null,
                         onClick = { onEvent(InventoryEvent.CategoryFilterChanged(null)) },
-                        label = { Text(stringResource(R.string.filter_all), style = MaterialTheme.typography.labelSmall) }
+                        label = {
+                            Text(stringResource(R.string.filter_all), style = MaterialTheme.typography.labelSmall)
+                        }
                     )
-                    FoodCategory.entries.forEach { cat ->
+                    FoodCategory.entries.forEach { category ->
                         FilterChip(
-                            selected = state.selectedCategory == cat.name,
-                            onClick = { onEvent(InventoryEvent.CategoryFilterChanged(if (state.selectedCategory == cat.name) null else cat.name)) },
-                            label = { Text(stringResource(cat.labelResId), style = MaterialTheme.typography.labelSmall) }
+                            selected = state.selectedCategory == category.name,
+                            onClick = {
+                                onEvent(
+                                    InventoryEvent.CategoryFilterChanged(
+                                        if (state.selectedCategory == category.name) null else category.name
+                                    )
+                                )
+                            },
+                            label = {
+                                Text(stringResource(category.labelResId), style = MaterialTheme.typography.labelSmall)
+                            }
                         )
                     }
                 }
@@ -410,8 +421,9 @@ private fun InventoryFilterSheet(
                 onExpiresByChanged = { onEvent(InventoryEvent.FilterExpiresByChanged(it)) }
             )
 
+            val shownCount = state.filteredItems.size
             ClearChainButton(
-                text = stringResource(R.string.action_apply_filters),
+                text = pluralStringResource(R.plurals.filters_show_items, shownCount, shownCount),
                 onClick = onDismiss,
                 modifier = Modifier.fillMaxWidth()
             )

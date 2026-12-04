@@ -445,6 +445,10 @@
         <item quantity="one">Show %d listing</item>
         <item quantity="other">Show %d listings</item>
     </plurals>
+    <plurals name="filters_show_items">
+        <item quantity="one">Show %d item</item>
+        <item quantity="other">Show %d items</item>
+    </plurals>
     <string name="filter_category">Category</string>
     <string name="filter_dispute">Dispute</string>
     <string name="filter_dispute_unresolved">Unresolved</string>

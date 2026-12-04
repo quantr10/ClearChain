@@ -396,6 +396,9 @@
     <plurals name="filters_show_listings">
         <item quantity="other">Hiện %d niêm yết</item>
     </plurals>
+    <plurals name="filters_show_items">
+        <item quantity="other">Hiện %d mặt hàng</item>
+    </plurals>
     <string name="filter_category">Danh mục</string>
     <string name="filter_dispute">Tranh chấp</string>
     <string name="filter_dispute_unresolved">Chưa giải quyết</string>
