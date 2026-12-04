@@ -165,7 +165,7 @@
     <string name="status_reserved">Đã đặt</string>
     <string name="status_expired">Đã hết hạn</string>
     <string name="status_active">Đang hoạt động</string>
-    <string name="status_distributed">Đã phân phát</string>
+    <string name="status_distributed">Đã phân phối</string>
 
     <!-- ── Listing card ── -->
     <string name="listing_expired_label">Đã hết hạn</string>
@@ -1090,7 +1090,7 @@
     <string name="error_save_location_failed">Không thể lưu vị trí</string>
     <string name="label_selected_location">Vị trí đã chọn</string>
     <string name="error_submit_dispute_failed">Không gửi được báo cáo. Hãy thử lại.</string>
-    <string name="error_distribute_item_failed">Không thể phân phát mặt hàng</string>
+    <string name="error_distribute_item_failed">Không thể phân phối mặt hàng</string>
     <string name="error_load_listings">Không thể tải danh sách</string>
     <string name="error_update_quantity_failed">Không thể cập nhật số lượng</string>
 
@@ -1134,7 +1134,7 @@
     <string name="nav_cart">Giỏ hàng</string>
     <string name="not_yet_distributed">Chưa được phân phát</string>
     <string name="profile_section_impact">Tác động</string>
-    <string name="profile_stat_food_distributed">Thực phẩm đã phân phát</string>
+    <string name="profile_stat_food_distributed">Thực phẩm đã phân phối</string>
     <string name="profile_stat_joined_since">Tham gia từ</string>
     <string name="profile_stat_meals_saved">Bữa ăn đã cứu</string>
     <string name="profile_stat_orders_processed">Đơn hàng đã xử lý</string>

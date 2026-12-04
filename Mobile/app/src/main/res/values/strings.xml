@@ -365,7 +365,7 @@
     <string name="analytics_listings_overview">Listings Overview</string>
     <string name="analytics_inventory_status">Inventory Status</string>
     <string name="analytics_impact">Impact</string>
-    <string name="status_in_stock">In Stock</string>
+    <string name="status_in_stock">In stock</string>
     <string name="analytics_activity_trend">Activity Trend</string>
     <string name="analytics_last_30_days">Last 30 days</string>
 

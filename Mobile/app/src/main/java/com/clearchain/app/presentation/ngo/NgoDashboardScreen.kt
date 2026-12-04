@@ -148,7 +148,7 @@ fun NgoDashboardScreen(
             state.stats?.inventoryStatus?.let { inventory ->
                 DashboardSection(title = stringResource(R.string.nav_inventory)) {
                     StatOverview(
-                        hero = StatTile(Icons.Default.Inventory2, stringResource(R.string.status_active), inventory.active),
+                        hero = StatTile(Icons.Default.Inventory2, stringResource(R.string.status_in_stock), inventory.active),
                         secondary = listOf(
                             StatTile(Icons.Default.VolunteerActivism, stringResource(R.string.status_distributed), inventory.distributed),
                             StatTile(Icons.Default.EventBusy, stringResource(R.string.status_expired), inventory.expired)
