@@ -199,7 +199,7 @@ instead. These collectors still wait:
 - **Admin:** `AdminAnalyticsScreen`, `TransactionsScreen`, `VerificationQueueScreen`
 - **Sign-in and first run:** `ForgotPasswordScreen`, `LoginScreen`, `RegisterScreen`,
   `EmailVerificationScreen`, `OnboardingScreen`, `PendingReviewScreen`
-- **NGO:** `InventoryScreen`, `InventoryDetailScreen`
+- **NGO:** `InventoryDetailScreen`
 - **Shared:** `AnalyticsScreen`, `NotificationInboxScreen`, `AccountDetailScreen`, `ProfileScreen`,
   `PublicProfileScreen`
 - **Fix:** call `launchSnackbar(snackbarHostState, event.message)` in each collector. A screen that

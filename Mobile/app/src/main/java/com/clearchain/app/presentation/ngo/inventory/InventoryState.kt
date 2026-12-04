@@ -11,17 +11,18 @@ data class InventoryState(
 
     // Search, sort and filter
     val searchQuery: String = "",
-    val selectedSort: SortOption = CommonSortOptions.DISTRIBUTED_DATE_DESC,
+    val selectedSort: SortOption = CommonSortOptions.EXPIRY_ASC,
     val availableSortOptions: List<SortOption> = listOf(
-        CommonSortOptions.DISTRIBUTED_DATE_ASC,
-        CommonSortOptions.DISTRIBUTED_DATE_DESC,
-        CommonSortOptions.NAME_ASC,
-        CommonSortOptions.NAME_DESC,
         CommonSortOptions.EXPIRY_ASC,
-        CommonSortOptions.EXPIRY_DESC
+        CommonSortOptions.EXPIRY_DESC,
+        CommonSortOptions.CREATED_DATE_DESC,
+        CommonSortOptions.CREATED_DATE_ASC,
+        CommonSortOptions.NAME_ASC,
+        CommonSortOptions.NAME_DESC
     ),
 
-    val selectedStatusTab: InventoryStatus? = InventoryStatus.ACTIVE,
+    /** The status chip; null is All, where the list opens. */
+    val selectedStatusTab: InventoryStatus? = null,
 
     val selectedCategory: String? = null,
 

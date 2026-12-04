@@ -110,10 +110,11 @@ The package is `com.clearchain.app`, split into `data` / `domain` / `presentatio
   - **List states.** A list screen's states go through `ListArea`/`ListAreaState`, which keeps loading,
     error and empty states inside the pull area. Pull is off during the first load and on errors;
     `HapticPullToRefreshBox(enabled = …)` and `BrandScaffold(refreshEnabled = …)` do the same elsewhere.
-    A sectioned list (My listings, both request lists) heads each section with `ListSectionHeading`.
-    The request lists group by whose turn it is through `requestSectionItems` (`RequestSections.kt`):
-    the grocery's needs your action, waiting for pickup, finished; the NGO's ready to pick up,
-    waiting for the grocery, finished. Each section keeps the list's sort.
+    A sectioned list (My listings, both request lists, Inventory) heads each section with
+    `ListSectionHeading`. The request lists group by whose turn it is through `requestSectionItems`
+    (`RequestSections.kt`): the grocery's needs your action, waiting for pickup, finished; the NGO's ready
+    to pick up, waiting for the grocery, finished. Inventory groups by what to hand out next
+    (`InventorySection`): expiring soon, in stock, expired, distributed. Each section keeps the list's sort.
   - **Loading and empty.** `LoadingIndicators.kt` holds the three kinds of waiting. The area spinner
     stays invisible for its first 300ms, so a load from the cache doesn't flash it. `EmptyState`
     scrolls in an area of bounded height and keeps its natural height inside a parent that scrolls.
@@ -158,7 +159,8 @@ The package is `com.clearchain.app`, split into `data` / `domain` / `presentatio
     title, quantity, expiry or category (`categoryMissing`) says what's missing in its place, the
     grocery's avatar shows without a click, and nothing on it is clickable. Outside the preview, a
     listing with no expiry date leaves out its expiry row. My listings uses the compact `ListingRow`
-    (`grocery/mylistings`) instead, grouped into sections by what needs attention.
+    (`grocery/mylistings`) instead, grouped into sections by what needs attention. Inventory uses
+    `InventoryRow` (`ngo/inventory`) the same way, with a labelled Distribute in place of the pencil.
   - **Selecting rows.** While a list is selecting, each row is one checkbox
     (`toggleable(role = Role.Checkbox)`) and draws `SelectionCircleButton(onCheckedChange = null)`,
     which isn't read. The select-all circle passes `name` ("Select all", "Clear selection"). A bulk

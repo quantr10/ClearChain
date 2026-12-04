@@ -4,7 +4,6 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
-import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -12,9 +11,12 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -24,33 +26,43 @@ import com.clearchain.app.R
 import com.clearchain.app.domain.model.FoodCategory
 import com.clearchain.app.domain.model.InventoryStatus
 import com.clearchain.app.presentation.components.*
+import com.clearchain.app.ui.theme.ListGap
 import com.clearchain.app.ui.theme.ScreenPadding
 import com.clearchain.app.util.UiEvent
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
+/**
+ * The NGO's inventory, grouped by what to hand out next: expiring soon, in stock, expired and distributed. A label's
+ * QR code scanned from the search row opens its item.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun InventoryScreen(
     onNavigateToItemDetail: (String) -> Unit = {},
     onBrowseFood: () -> Unit = {},
     viewModel: InventoryViewModel = hiltViewModel()
 ) {
-    val statusFilters = listOf(
-        FilterChipData(null, stringResource(R.string.filter_all)),
-        FilterChipData("ACTIVE", stringResource(R.string.status_active)),
-        FilterChipData("DISTRIBUTED", stringResource(R.string.status_distributed)),
-        FilterChipData("EXPIRED", stringResource(R.string.status_expired))
-    )
     val state by viewModel.state.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    // The item whose Distribute is waiting for its dialog.
+    var confirmingItemId by rememberSaveable { mutableStateOf<String?>(null) }
 
     LaunchedEffect(Unit) {
         viewModel.uiEvent.collect { event ->
             when (event) {
-                is UiEvent.ShowSnackbar -> snackbarHostState.showSnackbar(event.message, duration = SnackbarDuration.Short)
-                else -> {}
+                is UiEvent.ShowSnackbar -> launchSnackbar(snackbarHostState, event.message)
+                else -> Unit
             }
         }
     }
+
+    val notALabel = stringResource(R.string.snack_not_a_clearchain_label)
+    val scannerUnavailable = stringResource(R.string.snack_scanner_unavailable)
+    val scanLabel = rememberLabelScanner(
+        onItem = onNavigateToItemDetail,
+        onNotALabel = { scope.launchSnackbar(snackbarHostState, notALabel) },
+        onUnavailable = { scope.launchSnackbar(snackbarHostState, scannerUnavailable) }
+    )
 
     BackHandler(state.isSelectionMode) { viewModel.onEvent(InventoryEvent.ToggleSelectionMode) }
     BlockBackWhile(state.isBulkOperating || state.distributingItemId != null)
@@ -61,6 +73,23 @@ fun InventoryScreen(
             onEvent = { viewModel.onEvent(it) },
             onDismiss = { viewModel.onEvent(InventoryEvent.HideFilterSheet) }
         )
+    }
+
+    confirmingItemId?.let { id ->
+        val item = state.filteredItems.firstOrNull { it.id == id }
+        if (item == null) {
+            // It left the list (expired, distributed elsewhere or filtered out): nothing is left to confirm.
+            LaunchedEffect(id) { confirmingItemId = null }
+        } else {
+            val running = state.distributingItemId == id
+            DismissWhenFinished(running) { confirmingItemId = null }
+            DistributeConfirmDialog(
+                productName = item.productName,
+                running = running,
+                onConfirm = { viewModel.onEvent(InventoryEvent.DistributeItem(id)) },
+                onDismiss = { confirmingItemId = null }
+            )
+        }
     }
 
     Scaffold(
@@ -93,160 +122,219 @@ fun InventoryScreen(
         containerColor = MaterialTheme.colorScheme.background
     ) { padding ->
         val paneName = stringResource(R.string.nav_inventory)
-        Box(
-            modifier = Modifier.fillMaxSize().padding(padding).semantics { paneTitle = paneName }
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .semantics { paneTitle = paneName }
         ) {
-            Column(modifier = Modifier.fillMaxSize()) {
-                val listAreaState = when {
-                    state.isLoading && state.allItems.isEmpty() -> ListAreaState.Loading
-                    state.error != null && state.allItems.isEmpty() -> ListAreaState.Error(
-                        title = stringResource(R.string.error_generic),
-                        message = state.error,
-                        onRetry = { viewModel.onEvent(InventoryEvent.LoadInventory) }
-                    )
-                    state.filteredItems.isEmpty() -> if (state.allItems.isEmpty()) {
-                        ListAreaState.Empty(
-                            icon = Icons.Default.Inventory2,
-                            title = stringResource(R.string.empty_no_inventory),
-                            subtitle = stringResource(R.string.empty_no_inventory_subtitle),
-                            actionLabel = stringResource(R.string.empty_action_browse_food),
-                            onAction = onBrowseFood
-                        )
-                    } else {
-                        ListAreaState.Empty(
-                            icon = Icons.Default.FilterAlt,
-                            title = stringResource(R.string.empty_no_inventory_filter),
-                            subtitle = stringResource(R.string.empty_try_filters)
-                        )
-                    }
-                    else -> ListAreaState.Content
-                }
+            val chip = state.selectedStatusTab
+            val onlyChip = state.searchQuery.isBlank() &&
+                state.selectedCategory == null &&
+                state.filterExpiresBy == null
+            val listAreaState = when {
+                state.isLoading && state.allItems.isEmpty() -> ListAreaState.Loading
+                state.error != null && state.allItems.isEmpty() -> ListAreaState.Error(
+                    title = stringResource(R.string.error_generic),
+                    message = state.error,
+                    onRetry = { viewModel.onEvent(InventoryEvent.LoadInventory) }
+                )
+                state.allItems.isEmpty() -> ListAreaState.Empty(
+                    icon = Icons.Default.Inventory2,
+                    title = stringResource(R.string.empty_no_inventory),
+                    subtitle = stringResource(R.string.empty_no_inventory_subtitle),
+                    actionLabel = stringResource(R.string.empty_action_browse_food),
+                    onAction = onBrowseFood
+                )
+                state.filteredItems.isEmpty() && onlyChip && chip != null -> emptyChipState(chip, onBrowseFood)
+                state.filteredItems.isEmpty() -> ListAreaState.Empty(
+                    icon = Icons.Default.FilterAlt,
+                    title = stringResource(R.string.empty_no_inventory_filter),
+                    subtitle = stringResource(R.string.empty_try_filters)
+                )
+                else -> ListAreaState.Content
+            }
 
-                ListScreenHeader {
-                    ListHeaderSearchRow(
-                        query = state.searchQuery,
-                        onQueryChange = { viewModel.onEvent(InventoryEvent.SearchQueryChanged(it)) },
-                        placeholder = stringResource(R.string.search_inventory_placeholder)
+            ListScreenHeader {
+                ListHeaderSearchRow(
+                    query = state.searchQuery,
+                    onQueryChange = { viewModel.onEvent(InventoryEvent.SearchQueryChanged(it)) },
+                    placeholder = stringResource(R.string.search_inventory_placeholder)
+                ) {
+                    ClearChainActionIconButton(
+                        icon = Icons.Default.QrCodeScanner,
+                        contentDescription = stringResource(R.string.cd_scan_qr_label),
+                        onClick = scanLabel
+                    )
+                    ClearChainActionIconButton(
+                        icon = Icons.Default.FileDownload,
+                        contentDescription = stringResource(R.string.export_csv),
+                        onClick = { viewModel.onEvent(InventoryEvent.ExportCsv) }
+                    )
+                    val filterCount = state.activeFilterCount
+                    BadgedBox(
+                        badge = {
+                            if (filterCount > 0) {
+                                Badge(Modifier.clearAndSetSemantics {}) { Text(filterCount.toString()) }
+                            }
+                        }
                     ) {
                         ClearChainActionIconButton(
-                            icon = Icons.Default.FileDownload,
-                            contentDescription = stringResource(R.string.export_csv),
-                            onClick = { viewModel.onEvent(InventoryEvent.ExportCsv) }
-                        )
-                        BadgedBox(
-                            badge = {
-                                if (state.activeFilterCount > 0) Badge { Text(state.activeFilterCount.toString()) }
-                            }
-                        ) {
-                            ClearChainActionIconButton(
-                                icon = Icons.Default.Tune,
-                                contentDescription = stringResource(R.string.advanced_filters),
-                                onClick = { viewModel.onEvent(InventoryEvent.ShowFilterSheet) }
-                            )
-                        }
-                    }
-
-                    FilterChipsRow(
-                        filters = statusFilters,
-                        selectedFilter = state.selectedStatusTab?.name,
-                        onFilterSelected = { value ->
-                            val status = value?.let { InventoryStatus.valueOf(it) }
-                            viewModel.onEvent(InventoryEvent.StatusTabChanged(status))
-                        }
-                    )
-
-                    if (listAreaState is ListAreaState.Content) {
-                        ResultsCountAndSort(
-                            count = state.filteredItems.size,
-                            countLabel = R.plurals.n_items,
-                            selectedSort = state.selectedSort,
-                            onSortSelected = { viewModel.onEvent(InventoryEvent.SortOptionChanged(it)) },
-                            sortOptions = state.availableSortOptions,
-                            countText = if (state.isSelectionMode) {
-                                "${state.selectedCount} ${if (state.selectedCount == 1) "item" else "items"} selected"
+                            icon = Icons.Default.Tune,
+                            contentDescription = if (filterCount > 0) {
+                                pluralStringResource(R.plurals.cd_open_filters_active, filterCount, filterCount)
                             } else {
-                                null
+                                stringResource(R.string.cd_open_filters)
                             },
-                            leadingContent = if (state.isSelectionMode) {
-                                {
-                                    SelectionCircleButton(
-                                        checked = state.allSelected,
-                                        onCheckedChange = {
-                                            if (state.allSelected) {
-                                                viewModel.onEvent(InventoryEvent.DeselectAll)
-                                            } else {
-                                                viewModel.onEvent(InventoryEvent.SelectAll)
-                                            }
-                                        },
-                                        enabled = !state.isBulkOperating
-                                    )
-                                }
-                            } else {
-                                null
-                            }
+                            onClick = { viewModel.onEvent(InventoryEvent.ShowFilterSheet) }
                         )
                     }
                 }
 
-                ListArea(
-                    state = listAreaState,
-                    isRefreshing = state.isRefreshing,
-                    onRefresh = { viewModel.onEvent(InventoryEvent.RefreshInventory) },
-                    modifier = Modifier.fillMaxWidth().weight(1f)
-                ) {
-                    LazyColumn(
-                        contentPadding = ScreenPadding,
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        items(state.filteredItems, key = { it.id }) { item ->
-                            val isSelected = item.id in state.selectedIds
-                            Box {
-                                InventoryItemCard(
-                                    item = item,
-                                    onClick = {
-                                        if (state.isSelectionMode) {
-                                            viewModel.onEvent(InventoryEvent.ToggleItemSelection(item.id))
-                                        } else {
-                                            onNavigateToItemDetail(item.id)
-                                        }
-                                    },
-                                    modifier = Modifier.combinedClickable(
-                                        onClick = {
-                                            if (state.isSelectionMode) {
-                                                viewModel.onEvent(InventoryEvent.ToggleItemSelection(item.id))
-                                            } else {
-                                                onNavigateToItemDetail(item.id)
-                                            }
-                                        },
-                                        onLongClick = {
-                                            viewModel.onEvent(InventoryEvent.ToggleSelectionMode)
-                                            viewModel.onEvent(InventoryEvent.ToggleItemSelection(item.id))
-                                        }
-                                    ),
-                                    onDistribute = if (!state.isSelectionMode && item.status == InventoryStatus.ACTIVE) {
-                                        { viewModel.onEvent(InventoryEvent.DistributeItem(it)) }
-                                    } else {
-                                        null
-                                    },
-                                    isDistributing = state.distributingItemId == item.id
-                                )
-                                if (state.isSelectionMode) {
-                                    SelectionCircleButton(
-                                        checked = isSelected,
-                                        onCheckedChange = { viewModel.onEvent(InventoryEvent.ToggleItemSelection(item.id)) },
-                                        modifier = Modifier.align(Alignment.TopEnd).padding(8.dp),
-                                        enabled = !state.isBulkOperating
-                                    )
-                                }
-                            }
-                        }
+                FilterChipsRow(
+                    tabs = listOf<Pair<InventoryStatus?, String>>(
+                        null to stringResource(R.string.filter_all),
+                        InventoryStatus.ACTIVE to stringResource(R.string.status_in_stock),
+                        InventoryStatus.DISTRIBUTED to stringResource(R.string.status_distributed),
+                        InventoryStatus.EXPIRED to stringResource(R.string.status_expired)
+                    ),
+                    selectedTab = state.selectedStatusTab,
+                    onTabSelected = { viewModel.onEvent(InventoryEvent.StatusTabChanged(it)) }
+                )
 
-                        item { Spacer(Modifier.height(80.dp)) }
+                if (listAreaState is ListAreaState.Content) {
+                    ResultsCountAndSort(
+                        count = state.filteredItems.size,
+                        countLabel = R.plurals.n_items,
+                        selectedSort = state.selectedSort,
+                        onSortSelected = { viewModel.onEvent(InventoryEvent.SortOptionChanged(it)) },
+                        sortOptions = state.availableSortOptions,
+                        countText = if (state.isSelectionMode) {
+                            "${state.selectedCount} ${if (state.selectedCount == 1) "item" else "items"} selected"
+                        } else {
+                            null
+                        },
+                        leadingContent = if (state.isSelectionMode) {
+                            {
+                                SelectionCircleButton(
+                                    checked = state.allSelected,
+                                    onCheckedChange = {
+                                        if (state.allSelected) {
+                                            viewModel.onEvent(InventoryEvent.DeselectAll)
+                                        } else {
+                                            viewModel.onEvent(InventoryEvent.SelectAll)
+                                        }
+                                    },
+                                    enabled = !state.isBulkOperating
+                                )
+                            }
+                        } else {
+                            null
+                        }
+                    )
+                }
+            }
+
+            ListArea(
+                state = listAreaState,
+                isRefreshing = state.isRefreshing,
+                onRefresh = { viewModel.onEvent(InventoryEvent.RefreshInventory) },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+            ) {
+                val sections = remember(state.filteredItems) { groupBySection(state.filteredItems) }
+                LazyColumn(
+                    contentPadding = ScreenPadding,
+                    verticalArrangement = Arrangement.spacedBy(ListGap)
+                ) {
+                    sections.forEach { (section, sectionItems) ->
+                        item(key = "section_${section.name}") {
+                            ListSectionHeading(
+                                icon = section.icon,
+                                iconTint = section.tint,
+                                label = stringResource(section.label),
+                                count = sectionItems.size,
+                                countLabel = R.plurals.n_items
+                            )
+                        }
+                        items(sectionItems, key = { it.id }) { item ->
+                            val inStock = item.status == InventoryStatus.ACTIVE
+                            InventoryRow(
+                                item = item,
+                                onOpen = { onNavigateToItemDetail(item.id) },
+                                onSelect = if (inStock) {
+                                    {
+                                        // Only stock still held can be distributed in bulk, so selecting moves to
+                                        // In stock.
+                                        if (state.selectedStatusTab != InventoryStatus.ACTIVE) {
+                                            viewModel.onEvent(InventoryEvent.StatusTabChanged(InventoryStatus.ACTIVE))
+                                        }
+                                        viewModel.onEvent(InventoryEvent.ToggleItemSelection(item.id))
+                                    }
+                                } else {
+                                    null
+                                },
+                                onDistribute = if (inStock && !state.isSelectionMode) {
+                                    { confirmingItemId = item.id }
+                                } else {
+                                    null
+                                },
+                                selected = if (state.isSelectionMode) item.id in state.selectedIds else null,
+                                onToggleSelected = { viewModel.onEvent(InventoryEvent.ToggleItemSelection(item.id)) }
+                            )
+                        }
                     }
                 }
             }
         }
     }
+}
+
+// ── Empty chips and confirmation ─────────────────────────────────────────────
+
+/** What an empty chip says when nothing but the chip narrows the list. */
+@Composable
+private fun emptyChipState(status: InventoryStatus, onBrowseFood: () -> Unit): ListAreaState.Empty = when (status) {
+    InventoryStatus.ACTIVE -> ListAreaState.Empty(
+        icon = Icons.Default.Inventory2,
+        title = stringResource(R.string.empty_nothing_in_stock),
+        subtitle = stringResource(R.string.empty_nothing_in_stock_subtitle),
+        actionLabel = stringResource(R.string.empty_action_browse_food),
+        onAction = onBrowseFood
+    )
+    InventoryStatus.DISTRIBUTED -> ListAreaState.Empty(
+        icon = Icons.Default.VolunteerActivism,
+        title = stringResource(R.string.empty_nothing_distributed)
+    )
+    InventoryStatus.EXPIRED -> ListAreaState.Empty(
+        icon = Icons.Default.EventBusy,
+        title = stringResource(R.string.empty_nothing_expired)
+    )
+}
+
+/**
+ * Asks before marking [productName] distributed, which the server can't undo. [running] keeps it open with its
+ * spinner while the call is in flight.
+ */
+@Composable
+internal fun DistributeConfirmDialog(
+    productName: String,
+    running: Boolean,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    ConfirmDialog(
+        onDismiss = onDismiss,
+        icon = Icons.Default.VolunteerActivism,
+        title = stringResource(R.string.distribute_confirm_title, productName),
+        message = stringResource(R.string.distribute_confirm_message),
+        confirmLabel = stringResource(R.string.action_mark_distributed),
+        confirmIcon = Icons.Default.VolunteerActivism,
+        confirmLoading = running,
+        dismissEnabled = !running,
+        onConfirm = onConfirm
+    )
 }
 
 // ── Advanced filter sheet ────────────────────────────────────────────────────

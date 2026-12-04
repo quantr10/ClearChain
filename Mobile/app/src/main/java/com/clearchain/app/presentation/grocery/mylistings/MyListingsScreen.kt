@@ -400,9 +400,6 @@ private enum class ListingSection(@StringRes val label: Int, val icon: ImageVect
     COMPLETED(R.string.status_completed, Icons.Default.Done, StatusColors.Completed)
 }
 
-/** Days within which an available listing counts as expiring soon, as the photo strip and expiry colour do. */
-private const val EXPIRING_SOON_DAYS = 3L
-
 /**
  * An available listing within three days of its date, or already past it (the nightly job hasn't caught it yet), is
  * expiring soon. An unreadable date isn't.

@@ -295,6 +295,15 @@
     <string name="cd_distribute_named">Distribute %1$s</string>
     <string name="inventory_expired_on">Expired %1$s</string>
     <string name="inventory_distributed_on">Distributed %1$s</string>
+    <string name="cd_scan_qr_label">Scan a QR label</string>
+    <string name="snack_not_a_clearchain_label">That\'s not a ClearChain label</string>
+    <string name="snack_scanner_unavailable">Couldn\'t open the scanner. Make sure Google Play services is up to date.</string>
+    <string name="distribute_confirm_title">Mark %1$s as distributed?</string>
+    <string name="distribute_confirm_message">It moves to Distributed. You can\'t undo this.</string>
+    <string name="empty_nothing_in_stock">Nothing in stock</string>
+    <string name="empty_nothing_in_stock_subtitle">Food you pick up lands here, ready to hand out.</string>
+    <string name="empty_nothing_distributed">Nothing distributed yet</string>
+    <string name="empty_nothing_expired">Nothing has expired</string>
     <string name="inventory_step_expired">Expired</string>
     <string name="inventory_step_expires">Expires</string>
     <string name="msg_qr_label">Share this label to identify the item.</string>
@@ -494,8 +503,7 @@
     <string name="preset_all_time">All time</string>
 
     <!-- Inventory / distribution -->
-    <string name="action_mark_distributed">Mark as Distributed</string>
-    <string name="mark_distributed_confirm">Confirm that \"%1$s\" has been distributed?</string>
+    <string name="action_mark_distributed">Mark as distributed</string>
 
     <!-- Shared dialog / misc -->
     <string name="action_update">Update</string>

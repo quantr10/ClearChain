@@ -486,8 +486,6 @@ data class FilterChipData(val value: String?, val label: String = "", @StringRes
 object CommonSortOptions {
     val CREATED_DATE_DESC = SortOption("date_desc", R.string.sort_newest)
     val CREATED_DATE_ASC = SortOption("date_asc", R.string.sort_oldest)
-    val DISTRIBUTED_DATE_ASC = SortOption("distributed_date", R.string.sort_newest)
-    val DISTRIBUTED_DATE_DESC = SortOption("distributed_date", R.string.sort_oldest)
     val NAME_ASC = SortOption("name_asc", R.string.sort_a_to_z)
     val NAME_DESC = SortOption("name_desc", R.string.sort_z_to_a)
     val EXPIRY_ASC = SortOption("expiry_asc", R.string.sort_expiring_soon)

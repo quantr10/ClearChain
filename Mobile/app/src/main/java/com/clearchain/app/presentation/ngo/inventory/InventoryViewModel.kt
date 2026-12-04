@@ -242,7 +242,6 @@ class InventoryViewModel @Inject constructor(
             "date_asc" -> filtered.sortedBy { it.receivedAt }
             "expiry_asc" -> filtered.sortedBy { it.expiryDate }
             "expiry_desc" -> filtered.sortedByDescending { it.expiryDate }
-            "distributed_date" -> filtered.sortedByDescending { it.distributedAt ?: "" }
             "name_asc" -> filtered.sortedBy { it.productName }
             "name_desc" -> filtered.sortedByDescending { it.productName }
             else -> filtered

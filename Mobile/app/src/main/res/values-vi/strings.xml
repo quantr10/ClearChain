@@ -252,6 +252,15 @@
     <string name="cd_distribute_named">Phân phối %1$s</string>
     <string name="inventory_expired_on">Đã hết hạn %1$s</string>
     <string name="inventory_distributed_on">Đã phân phối %1$s</string>
+    <string name="cd_scan_qr_label">Quét nhãn QR</string>
+    <string name="snack_not_a_clearchain_label">Đây không phải nhãn ClearChain</string>
+    <string name="snack_scanner_unavailable">Không mở được trình quét. Hãy cập nhật Dịch vụ Google Play.</string>
+    <string name="distribute_confirm_title">Đánh dấu %1$s là đã phân phối?</string>
+    <string name="distribute_confirm_message">Mặt hàng sẽ chuyển sang Đã phân phối. Bạn không thể hoàn tác.</string>
+    <string name="empty_nothing_in_stock">Không còn hàng trong kho</string>
+    <string name="empty_nothing_in_stock_subtitle">Thực phẩm bạn nhận về sẽ ở đây, sẵn sàng để phân phối.</string>
+    <string name="empty_nothing_distributed">Chưa phân phối mặt hàng nào</string>
+    <string name="empty_nothing_expired">Không có mặt hàng nào hết hạn</string>
     <string name="inventory_step_expired">Đã hết hạn</string>
     <string name="inventory_step_expires">Hết hạn</string>
     <string name="msg_qr_label">Chia sẻ nhãn này để nhận biết mặt hàng.</string>
@@ -448,7 +457,6 @@
 
     <!-- Inventory / distribution -->
     <string name="action_mark_distributed">Đánh dấu đã phân phối</string>
-    <string name="mark_distributed_confirm">Xác nhận rằng \"%1$s\" đã được phân phối?</string>
 
     <!-- Shared dialog / misc -->
     <string name="action_update">Cập nhật</string>

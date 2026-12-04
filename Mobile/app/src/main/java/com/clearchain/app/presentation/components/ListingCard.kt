@@ -265,7 +265,10 @@ internal fun listingHours(listing: Listing): String? {
         ?: window.joinToString(" - ").takeIf { window.none { time -> time.isBlank() } }
 }
 
-// ── Expiry, shared with InventoryItemCard ────────────────────────────────────
+// ── Expiry, shared with the inventory screens ────────────────────────────────
+
+/** Days within which food on offer or in stock counts as expiring soon, as the photo strip and expiry colour do. */
+internal const val EXPIRING_SOON_DAYS = 3L
 
 /** Whole days from today to [date] (yyyy-MM-dd, time ignored); [Long.MAX_VALUE] when unparseable. */
 internal fun daysUntil(date: String): Long =
