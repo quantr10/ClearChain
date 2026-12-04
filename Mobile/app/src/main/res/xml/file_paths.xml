@@ -12,4 +12,8 @@
     <cache-path
         name="photo_uploads"
         path="photo_uploads/" />
+    <!-- QR labels shared as pictures from item details (QrLabelSheet) -->
+    <cache-path
+        name="labels"
+        path="labels/" />
 </paths>

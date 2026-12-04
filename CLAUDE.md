@@ -155,6 +155,8 @@ The package is `com.clearchain.app`, split into `data` / `domain` / `presentatio
     need dark on light. `InventoryLabelLink` builds and reads an item's link, `clearchain://inventory/{id}`,
     which opens item details. Inventory's scan button reads labels through Google's code scanner
     (`rememberLabelScanner`), which needs Google Play services and no camera permission.
+    Item details' title-row icon opens `QrLabelSheet`. `InventoryLabel` draws the label once, in the app's
+    language, for the sheet and for the PNG that Share label sends.
   - **Listing cards.** `ListingCard(preview = true)` shows a listing that isn't posted yet: a blank
     title, quantity, expiry or category (`categoryMissing`) says what's missing in its place, the
     grocery's avatar shows without a click, and nothing on it is clickable. Outside the preview, a

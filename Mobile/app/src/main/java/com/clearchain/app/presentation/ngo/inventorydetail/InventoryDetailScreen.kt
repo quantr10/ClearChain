@@ -1,6 +1,5 @@
 package com.clearchain.app.presentation.ngo.inventorydetail
 
-import android.content.Intent
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
@@ -15,12 +14,9 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -32,7 +28,6 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
-import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import coil.compose.SubcomposeAsyncImage
 import com.clearchain.app.R
@@ -74,8 +69,6 @@ fun InventoryDetailScreen(
     viewModel: InventoryDetailViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsState()
-    val context = LocalContext.current
-    val resources = LocalResources.current
     val snackbarHostState = remember { SnackbarHostState() }
     var showFullPhoto by remember { mutableStateOf(false) }
     var confirmingDistribute by rememberSaveable { mutableStateOf(false) }
@@ -87,28 +80,12 @@ fun InventoryDetailScreen(
         }
     }
 
-    // QR label dialog
     if (state.showQrSheet) {
-        state.item?.let { item ->
-            QrLabelDialog(
-                itemId = item.id,
-                productName = item.productName,
-                category = item.category,
-                quantity = "${item.quantity} ${item.unit}",
-                expiryDate = DateTimeUtils.formatDate(item.expiryDate),
-                onShare = {
-                    val text = "ClearChain Item\nID: ${item.id}\n" +
-                        "Product: ${item.productName}\n" +
-                        "Category: ${item.category}\n" +
-                        "Qty: ${item.quantity} ${item.unit}\n" +
-                        "Expires: ${DateTimeUtils.formatDate(item.expiryDate)}"
-                    val intent = Intent(Intent.ACTION_SEND).apply {
-                        type = "text/plain"
-                        putExtra(Intent.EXTRA_TEXT, text)
-                    }
-                    context.startActivity(Intent.createChooser(intent, resources.getString(R.string.share_item_label)))
-                },
-                onDismiss = { viewModel.dismissQrSheet() }
+        state.item?.takeIf { it.status == InventoryStatus.ACTIVE }?.let { item ->
+            QrLabelSheet(
+                item = item,
+                storeName = state.relatedRequest?.groceryLabel(),
+                onDismiss = viewModel::dismissQrSheet
             )
         }
     }
@@ -547,103 +524,4 @@ private fun SourceRow(
             tint = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
-}
-
-// ── QR label dialog ──────────────────────────────────────────────────────────
-
-@Composable
-private fun QrLabelDialog(
-    itemId: String,
-    productName: String,
-    category: String,
-    quantity: String,
-    expiryDate: String,
-    onShare: () -> Unit,
-    onDismiss: () -> Unit
-) {
-    // Derive a simple QR-like matrix from the item ID bytes (visual only, not scannable)
-    val qrMatrix = remember(itemId) { generateQrMatrix(itemId, 21) }
-    val qrColor = MaterialTheme.colorScheme.onSurface
-
-    ConfirmDialog(
-        onDismiss = onDismiss,
-        icon = Icons.Default.QrCode,
-        title = stringResource(R.string.qr_item_label_title),
-        message = stringResource(R.string.msg_qr_label),
-        confirmLabel = stringResource(R.string.btn_share_label),
-        confirmIcon = Icons.Default.Share,
-        dismissLabel = stringResource(R.string.dialog_close),
-        onConfirm = onShare
-    ) {
-        // QR code canvas (visual pattern derived from item ID)
-        Canvas(modifier = Modifier.size(180.dp).align(Alignment.CenterHorizontally)) {
-            val cellSize = size.width / qrMatrix.size
-            qrMatrix.forEachIndexed { row, cols ->
-                cols.forEachIndexed { col, filled ->
-                    if (filled) {
-                        drawRect(
-                            color = qrColor,
-                            topLeft = Offset(col * cellSize, row * cellSize),
-                            size = androidx.compose.ui.geometry.Size(cellSize - 1f, cellSize - 1f)
-                        )
-                    }
-                }
-            }
-        }
-
-        // Label details card
-        ClearChainSurfaceCard {
-            Column(
-                modifier = Modifier.padding(12.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                LabelRow(stringResource(R.string.label_product), productName)
-                LabelRow(stringResource(R.string.label_category_short), category)
-                LabelRow(stringResource(R.string.label_quantity_short), quantity)
-                LabelRow(stringResource(R.string.label_expires_short), expiryDate)
-                LabelRow(stringResource(R.string.label_id), itemId.take(8).uppercase())
-            }
-        }
-    }
-}
-
-@Composable
-private fun LabelRow(label: String, value: String) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween
-    ) {
-        Text(
-            label,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Text(
-            value,
-            style = MaterialTheme.typography.bodySmall,
-            fontWeight = FontWeight.SemiBold
-        )
-    }
-}
-
-/** A deterministic grid pattern derived from the item id, drawn as a QR-like visual (not scannable). */
-private fun generateQrMatrix(seed: String, size: Int): Array<BooleanArray> {
-    val matrix = Array(size) { BooleanArray(size) }
-    val bytes = seed.toByteArray()
-    // Finder patterns (corners)
-    for (r in 0..6) for (c in 0..6) {
-        val inOuter = r == 0 || r == 6 || c == 0 || c == 6
-        val inInner = r in 2..4 && c in 2..4
-        matrix[r][c] = inOuter || inInner
-        matrix[r][size - 1 - c] = inOuter || inInner
-        matrix[size - 1 - r][c] = inOuter || inInner
-    }
-    // Data modules (deterministic from seed)
-    for (r in 8 until size) {
-        for (c in 8 until size) {
-            val idx = (r * size + c) % bytes.size
-            matrix[r][c] = bytes[idx].toInt() and ((r + c) % 8) != 0
-        }
-    }
-    return matrix
 }

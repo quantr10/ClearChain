@@ -150,6 +150,12 @@ val StepIconSize = 16.dp
 /** The line joining two step discs; no design-system token yet. */
 val StepLineWidth = 2.dp
 
+/** The printed QR label's width, the same at every font scale; no design-system token yet. */
+val QrLabelWidth = 260.dp
+
+/** The code on the QR label, large enough to scan from a printout; no design-system token yet. */
+val QrCodeSize = 160.dp
+
 /** The proof-of-pickup photo on request details, which pinches to zoom; no design-system token yet. */
 val ProofPhotoHeight = 220.dp
 

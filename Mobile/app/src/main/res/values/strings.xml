@@ -297,6 +297,12 @@
     <string name="loading_source_info">Loading source info…</string>
     <string name="dialog_close">Close</string>
     <string name="share_item_label">Share item label</string>
+    <string name="qr_label_title">QR label</string>
+    <string name="qr_label_message">Print it and stick it on the box. Scanning it with ClearChain opens this item.</string>
+    <string name="cd_qr_label_for">QR label for %1$s</string>
+    <string name="label_from_received">From %1$s · received %2$s</string>
+    <string name="label_received_on">Received %1$s</string>
+    <string name="snack_label_share_failed">Couldn\'t share the label. Try again.</string>
     <string name="inventory_step_received">Received</string>
     <string name="inventory_step_distributed">Distributed</string>
     <string name="action_distribute">Distribute</string>
@@ -325,14 +331,8 @@
     <string name="empty_nothing_expired">Nothing has expired</string>
     <string name="inventory_step_expired">Expired</string>
     <string name="inventory_step_expires">Expires</string>
-    <string name="msg_qr_label">Share this label to identify the item.</string>
-    <string name="qr_item_label_title">Item QR Label</string>
-    <string name="label_product">Product</string>
-    <string name="label_category_short">Category</string>
     <string name="label_quantity_short">Quantity</string>
-    <string name="label_expires_short">Expires</string>
-    <string name="label_id">ID</string>
-    <string name="btn_share_label">Share Label</string>
+    <string name="btn_share_label">Share label</string>
 
     <!-- ── Location Picker ── -->
     <string name="location_picker_title">Choose location</string>

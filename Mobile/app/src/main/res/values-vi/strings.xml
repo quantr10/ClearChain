@@ -251,6 +251,12 @@
     <string name="loading_source_info">Đang tải thông tin nguồn…</string>
     <string name="dialog_close">Đóng</string>
     <string name="share_item_label">Chia sẻ nhãn mục</string>
+    <string name="qr_label_title">Nhãn QR</string>
+    <string name="qr_label_message">In nhãn và dán lên thùng hàng. Quét nhãn bằng ClearChain sẽ mở mặt hàng này.</string>
+    <string name="cd_qr_label_for">Nhãn QR của %1$s</string>
+    <string name="label_from_received">Từ %1$s · nhận ngày %2$s</string>
+    <string name="label_received_on">Nhận ngày %1$s</string>
+    <string name="snack_label_share_failed">Không chia sẻ được nhãn. Hãy thử lại.</string>
     <string name="inventory_step_received">Đã nhận</string>
     <string name="inventory_step_distributed">Đã phân phối</string>
     <string name="action_distribute">Phân phối</string>
@@ -278,13 +284,7 @@
     <string name="empty_nothing_expired">Không có mặt hàng nào hết hạn</string>
     <string name="inventory_step_expired">Đã hết hạn</string>
     <string name="inventory_step_expires">Hết hạn</string>
-    <string name="msg_qr_label">Chia sẻ nhãn này để nhận biết mặt hàng.</string>
-    <string name="qr_item_label_title">Nhãn QR mục</string>
-    <string name="label_product">Sản phẩm</string>
-    <string name="label_category_short">Danh mục</string>
     <string name="label_quantity_short">Số lượng</string>
-    <string name="label_expires_short">Hết hạn</string>
-    <string name="label_id">Mã</string>
     <string name="btn_share_label">Chia sẻ nhãn</string>
 
     <!-- ── Location Picker ── -->
