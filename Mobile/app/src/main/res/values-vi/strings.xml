@@ -243,19 +243,12 @@
     <string name="splash_tagline">Giảm lãng phí thực phẩm, từng bước một</string>
 
     <!-- ── Inventory Detail ── -->
-    <string name="inventory_detail_title">Chi tiết kho</string>
-    <string name="generate_qr_label">Tạo nhãn QR</string>
+    <string name="inventory_detail_title">Chi tiết mặt hàng</string>
     <string name="section_quantity">Số lượng</string>
-    <string name="section_lifecycle">Vòng đời mục</string>
-    <string name="section_source">Truy xuất nguồn gốc</string>
     <string name="donated_by">Được quyên góp bởi</string>
-    <string name="label_listing">Niêm yết</string>
     <string name="label_pickup_date">Ngày lấy hàng</string>
-    <string name="label_original_qty">Số lượng ban đầu</string>
     <string name="label_notes">Ghi chú</string>
-    <string name="view_full_request">Xem yêu cầu lấy hàng đầy đủ</string>
     <string name="loading_source_info">Đang tải thông tin nguồn…</string>
-    <string name="section_item_details">Chi tiết mục</string>
     <string name="dialog_close">Đóng</string>
     <string name="share_item_label">Chia sẻ nhãn mục</string>
     <string name="inventory_step_received">Đã nhận</string>
@@ -264,6 +257,16 @@
     <string name="cd_distribute_named">Phân phối %1$s</string>
     <string name="inventory_expired_on">Đã hết hạn %1$s</string>
     <string name="inventory_distributed_on">Đã phân phối %1$s</string>
+    <string name="cd_show_qr_label">Hiện nhãn QR</string>
+    <string name="section_timeline">Dòng thời gian</string>
+    <string name="inventory_not_yet">Chưa</string>
+    <string name="inventory_not_distributed">Không được phân phối</string>
+    <string name="inventory_step_expiry_date">Hạn sử dụng</string>
+    <string name="section_where_from">Nguồn gốc</string>
+    <plurals name="inventory_pickup_of_n_items">
+        <item quantity="other">Từ lần lấy hàng gồm %d mặt hàng</item>
+    </plurals>
+    <string name="more_from_named">Thêm từ %1$s</string>
     <string name="cd_scan_qr_label">Quét nhãn QR</string>
     <string name="snack_not_a_clearchain_label">Đây không phải nhãn ClearChain</string>
     <string name="snack_scanner_unavailable">Không mở được trình quét. Hãy cập nhật Dịch vụ Google Play.</string>
@@ -654,7 +657,6 @@
     <string name="cd_export_pdf">Xuất PDF</string>
     <string name="cd_preview_image">Xem trước</string>
     <string name="cd_clear_notifications">Xóa tất cả thông báo</string>
-    <string name="action_view_grocery_profile">Xem hồ sơ cửa hàng</string>
     <string name="cd_proof_of_pickup">Bằng chứng lấy hàng</string>
     <string name="cd_saved_only">Đã lưu</string>
     <string name="greeting_hi">Xin chào, %1$s</string>
@@ -1159,7 +1161,6 @@
     <string name="label_ngo_rating">Đánh giá từ NGO</string>
     <string name="label_org_transfer">%1$s → %2$s</string>
     <string name="nav_cart">Giỏ hàng</string>
-    <string name="not_yet_distributed">Chưa được phân phát</string>
     <string name="profile_section_impact">Tác động</string>
     <string name="profile_stat_food_distributed">Thực phẩm đã phân phối</string>
     <string name="profile_stat_joined_since">Tham gia từ</string>

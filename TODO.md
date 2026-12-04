@@ -192,14 +192,13 @@ Each screen collects its ViewModel's `uiEvent` channel and calls `showSnackbar(â
 collector, which suspends until the snackbar goes. The channels have no buffer, so the ViewModel's
 next `send` waits too: a navigation, a share or the code after the `send` runs about four seconds
 late. Browse, the location picker, listing details, Cart, the pickup form, My listings, Create listing,
-Edit listing, both request lists and request details use
+Edit listing, both request lists, request details, Inventory and item details use
 [`launchSnackbar`](Mobile/app/src/main/java/com/clearchain/app/presentation/components/ClearChainSnackbarHost.kt)
 instead. These collectors still wait:
 
 - **Admin:** `AdminAnalyticsScreen`, `TransactionsScreen`, `VerificationQueueScreen`
 - **Sign-in and first run:** `ForgotPasswordScreen`, `LoginScreen`, `RegisterScreen`,
   `EmailVerificationScreen`, `OnboardingScreen`, `PendingReviewScreen`
-- **NGO:** `InventoryDetailScreen`
 - **Shared:** `AnalyticsScreen`, `NotificationInboxScreen`, `AccountDetailScreen`, `ProfileScreen`,
   `PublicProfileScreen`
 - **Fix:** call `launchSnackbar(snackbarHostState, event.message)` in each collector. A screen that

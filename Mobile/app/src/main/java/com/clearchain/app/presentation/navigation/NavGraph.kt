@@ -371,7 +371,7 @@ fun NavGraph(
 
         destination(
             route = Screen.InventoryDetail.route,
-            insets = SystemBarInsets.Both,
+            insets = SystemBarInsets.StatusBar,
             arguments = listOf(navArgument("itemId") { type = NavType.StringType }),
             deepLinks = listOf(navDeepLink { uriPattern = InventoryLabelLink.PATTERN })
         ) { backStackEntry ->

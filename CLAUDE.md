@@ -125,8 +125,8 @@ The package is `com.clearchain.app`, split into `data` / `domain` / `presentatio
     collectors still wait. A screen that closes after a success posts its message to `LandingMessages`
     right after navigating, and the next resumed snackbar host shows it.
   - **Bottom action bars.** A screen that keeps its main action at the bottom (listing details, the
-    location picker, the pickup form, Create and Edit listing, My listings' bulk actions, request
-    details and its report form) puts it in a
+    location picker, the pickup form, Create and Edit listing, My listings' and Inventory's bulk
+    actions, request details and its report form, item details) puts it in a
     `BottomActionBar`, whose KDoc gives the `Scaffold` to use. The bar rides above the keyboard and
     wraps. Two buttons side by side go in an `EqualOrStackedRow`, so they stack when either doesn't
     fit. On a tab screen the bar sits above the tab bar. A grocery's own listing gets a bar that follows
@@ -226,8 +226,8 @@ The package is `com.clearchain.app`, split into `data` / `domain` / `presentatio
   first-run routes (Splash, Login, Register, ForgotPassword, EmailVerification, Onboarding,
   PendingReview), which draw behind both bars; `NavigationBar` for the three dashboards and Profile,
   whose gradient runs behind the status bar; `StatusBar` for listing details, Edit listing, the location
-  picker, the pickup form and request details, whose `BottomActionBar` runs behind the navigation
-  bar; `Both` for everything else.
+  picker, the pickup form, request details and item details, whose `BottomActionBar` runs behind the
+  navigation bar; `Both` for everything else.
   It also provides each destination's transition as `LocalDestinationTransition`.
 - **Dashboards.**
   - **The page.** Each dashboard leads with `WaitingOnYouCard`: what's waiting on the viewer, one row

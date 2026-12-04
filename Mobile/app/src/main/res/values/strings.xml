@@ -289,20 +289,12 @@
     <string name="splash_tagline">Clearing food waste, one chain at a time</string>
 
     <!-- ── Inventory Detail ── -->
-    <string name="inventory_detail_title">Inventory Detail</string>
-    <string name="generate_qr_label">Generate QR label</string>
+    <string name="inventory_detail_title">Item details</string>
     <string name="section_quantity">Quantity</string>
-    <string name="section_lifecycle">Item Lifecycle</string>
-    <string name="section_source">Source Traceability</string>
     <string name="donated_by">Donated by</string>
-    <string name="label_listing">Listing</string>
     <string name="label_pickup_date">Pickup date</string>
-    <string name="label_original_qty">Original qty</string>
     <string name="label_notes">Notes</string>
-    <string name="view_full_request">View Full Pickup Request</string>
     <string name="loading_source_info">Loading source info…</string>
-    <string name="not_yet_distributed">Not yet distributed</string>
-    <string name="section_item_details">Item Details</string>
     <string name="dialog_close">Close</string>
     <string name="share_item_label">Share item label</string>
     <string name="inventory_step_received">Received</string>
@@ -311,6 +303,17 @@
     <string name="cd_distribute_named">Distribute %1$s</string>
     <string name="inventory_expired_on">Expired %1$s</string>
     <string name="inventory_distributed_on">Distributed %1$s</string>
+    <string name="cd_show_qr_label">Show QR label</string>
+    <string name="section_timeline">Timeline</string>
+    <string name="inventory_not_yet">Not yet</string>
+    <string name="inventory_not_distributed">Not distributed</string>
+    <string name="inventory_step_expiry_date">Expiry date</string>
+    <string name="section_where_from">Where it came from</string>
+    <plurals name="inventory_pickup_of_n_items">
+        <item quantity="one">From a pickup of %d item</item>
+        <item quantity="other">From a pickup of %d items</item>
+    </plurals>
+    <string name="more_from_named">More from %1$s</string>
     <string name="cd_scan_qr_label">Scan a QR label</string>
     <string name="snack_not_a_clearchain_label">That\'s not a ClearChain label</string>
     <string name="snack_scanner_unavailable">Couldn\'t open the scanner. Make sure Google Play services is up to date.</string>
@@ -721,7 +724,6 @@
     <string name="cd_export_pdf">Export PDF</string>
     <string name="cd_preview_image">Preview</string>
     <string name="cd_clear_notifications">Clear all notifications</string>
-    <string name="action_view_grocery_profile">View Grocery Profile</string>
     <string name="cd_proof_of_pickup">Proof of pickup</string>
     <string name="cd_saved_only">Saved only</string>
     <string name="greeting_hi">Hi, %1$s</string>

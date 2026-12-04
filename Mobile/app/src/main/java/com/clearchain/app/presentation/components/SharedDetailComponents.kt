@@ -1,7 +1,6 @@
 package com.clearchain.app.presentation.components
 
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -14,7 +13,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import com.clearchain.app.ui.theme.ActionCardShape
 import com.clearchain.app.ui.theme.CardPadding
 import com.clearchain.app.ui.theme.DetailIconSize
@@ -139,31 +137,6 @@ fun CompactDetailRow(
             maxLines = maxLines,
             overflow = TextOverflow.Ellipsis
         )
-    }
-}
-
-/** Small round icon button laid over an image, e.g. to share or zoom it. */
-@Composable
-fun ImageActionButton(
-    icon: ImageVector,
-    label: String,
-    tint: Color = MaterialTheme.colorScheme.onSurfaceVariant,
-    loading: Boolean = false,
-    onClick: () -> Unit
-) {
-    Surface(
-        onClick = onClick,
-        modifier = Modifier.size(24.dp),
-        shape = CircleShape,
-        color = MaterialTheme.colorScheme.surfaceVariant
-    ) {
-        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            if (loading) {
-                InlineSpinner(color = tint)
-            } else {
-                Icon(icon, label, Modifier.size(18.dp), tint = tint)
-            }
-        }
     }
 }
 
