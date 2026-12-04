@@ -148,6 +148,8 @@ The package is `com.clearchain.app`, split into `data` / `domain` / `presentatio
     Walmart's profile"), and one that isn't clickable isn't read.
   - **Category chip.** A food category shows as one grey chip (`CategoryBadge`), translated, for listings and
     inventory alike. Categories have no colours of their own.
+  - **Quantities.** `quantityText` (`Quantity.kt`) writes a quantity and its unit in the app's language
+    ("2 kg", "5 cái"). The inventory screens use it; other screens still show the stored unit.
   - **Listing cards.** `ListingCard(preview = true)` shows a listing that isn't posted yet: a blank
     title, quantity, expiry or category (`categoryMissing`) says what's missing in its place, the
     grocery's avatar shows without a click, and nothing on it is clickable. Outside the preview, a

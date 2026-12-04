@@ -21,6 +21,15 @@
     <plurals name="n_items">
         <item quantity="other">%d mặt hàng</item>
     </plurals>
+    <plurals name="unit_pieces">
+        <item quantity="other">%1$s cái</item>
+    </plurals>
+    <plurals name="unit_boxes">
+        <item quantity="other">%1$s hộp</item>
+    </plurals>
+    <plurals name="unit_bags">
+        <item quantity="other">%1$s túi</item>
+    </plurals>
     <plurals name="n_requests">
         <item quantity="other">%d yêu cầu</item>
     </plurals>

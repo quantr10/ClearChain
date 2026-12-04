@@ -22,6 +22,18 @@
         <item quantity="one">%d item</item>
         <item quantity="other">%d items</item>
     </plurals>
+    <plurals name="unit_pieces">
+        <item quantity="one">%1$s piece</item>
+        <item quantity="other">%1$s pieces</item>
+    </plurals>
+    <plurals name="unit_boxes">
+        <item quantity="one">%1$s box</item>
+        <item quantity="other">%1$s boxes</item>
+    </plurals>
+    <plurals name="unit_bags">
+        <item quantity="one">%1$s bag</item>
+        <item quantity="other">%1$s bags</item>
+    </plurals>
     <plurals name="n_requests">
         <item quantity="one">%d request</item>
         <item quantity="other">%d requests</item>

@@ -247,13 +247,15 @@ device.
 
 A listing's unit is stored as the text picked from
 [`ListingUnits`](Mobile/app/src/main/java/com/clearchain/app/presentation/grocery/listingform/ListingForm.kt)
-("kg", "pieces", "boxes"…) and every screen shows it as stored, so Vietnamese screens read "5 pieces".
+("kg", "pieces", "boxes"…). The inventory screens and the QR label show it through
+[`quantityText`](Mobile/app/src/main/java/com/clearchain/app/presentation/components/Quantity.kt), which
+translates "pieces", "boxes" and "bags" with plurals. Every other screen shows it as stored, so Vietnamese
+screens read "5 pieces".
 
-- **Fix:** keep storing the key, and show it through a key-to-label mapping in both languages, as the
-  dispute reasons do, wherever a quantity appears (cards, details, Cart, requests, inventory, the unit
-  dropdown).
-- **Why deferred:** it touches every screen that shows a quantity, well beyond the grocery listings
-  screens.
+- **Fix:** move the remaining screens onto `quantityText`: listing cards and details, Cart, the pickup
+  form, request cards and details, My listings, the dashboards' activity, and the unit dropdown on the
+  listing form (through the same plurals).
+- **Why deferred:** each screen moves when its own section is redesigned.
 
 ### Request lists load only the newest 20 requests
 
