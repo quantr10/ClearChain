@@ -12,5 +12,7 @@ data class InventoryDetailState(
     val isLoadingRequest: Boolean = false,
     val error: String? = null,
 
-    val showQrSheet: Boolean = false
+    val showQrSheet: Boolean = false,
+    /** Mark as distributed is in flight. */
+    val isDistributing: Boolean = false
 )

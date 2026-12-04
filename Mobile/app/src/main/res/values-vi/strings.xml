@@ -1117,6 +1117,7 @@
     <string name="label_selected_location">Vị trí đã chọn</string>
     <string name="error_submit_dispute_failed">Không gửi được báo cáo. Hãy thử lại.</string>
     <string name="error_distribute_item_failed">Không thể phân phối mặt hàng</string>
+    <string name="error_item_not_in_inventory">Mặt hàng này không có trong kho của bạn</string>
     <string name="error_load_listings">Không thể tải danh sách</string>
     <string name="error_update_quantity_failed">Không thể cập nhật số lượng</string>
 

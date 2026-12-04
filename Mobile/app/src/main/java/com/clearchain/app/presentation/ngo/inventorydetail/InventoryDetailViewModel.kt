@@ -9,7 +9,10 @@ import com.clearchain.app.data.remote.api.PickupRequestApi
 import com.clearchain.app.data.remote.dto.toDomain
 import com.clearchain.app.data.remote.signalr.SignalRService
 import com.clearchain.app.di.ApplicationScope
+import com.clearchain.app.domain.model.InventoryStatus
 import com.clearchain.app.domain.repository.InventoryRepository
+import com.clearchain.app.domain.usecase.inventory.DistributeItemUseCase
+import com.clearchain.app.util.ApiErrorUtils
 import com.clearchain.app.util.UiEvent
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -18,11 +21,13 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
+import retrofit2.HttpException
 
 @HiltViewModel
 class InventoryDetailViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
     private val inventoryRepository: InventoryRepository,
+    private val distributeItemUseCase: DistributeItemUseCase,
     private val pickupRequestApi: PickupRequestApi,
     private val listingApi: ListingApi,
     private val signalRService: SignalRService,
@@ -77,9 +82,35 @@ class InventoryDetailViewModel @Inject constructor(
                     }
                 },
                 onFailure = { e ->
-                    val msg = e.message ?: context.getString(R.string.error_load_item_failed)
+                    // A scanned label from another NGO, or a link with a bad id, isn't this NGO's to open.
+                    val notTheirs = (e as? HttpException)?.code()?.let { it in NOT_FOUND_CODES } == true
+                    val msg = if (notTheirs) {
+                        context.getString(R.string.error_item_not_in_inventory)
+                    } else {
+                        e.message ?: context.getString(R.string.error_load_item_failed)
+                    }
                     _state.update { it.copy(error = msg, isLoading = false) }
                     _uiEvent.send(UiEvent.ShowSnackbar(msg))
+                }
+            )
+        }
+    }
+
+    /** Marks the item distributed once; the screen asks first. A second call while one runs does nothing. */
+    fun distribute() {
+        val item = _state.value.item ?: return
+        if (_state.value.isDistributing || item.status != InventoryStatus.ACTIVE) return
+        _state.update { it.copy(isDistributing = true) }
+        viewModelScope.launch {
+            distributeItemUseCase(item.id).fold(
+                onSuccess = { distributed ->
+                    _state.update { it.copy(item = distributed, isDistributing = false) }
+                    _uiEvent.send(UiEvent.ShowSnackbar(context.getString(R.string.snack_item_distributed)))
+                },
+                onFailure = { e ->
+                    _state.update { it.copy(isDistributing = false) }
+                    val fallback = context.getString(R.string.error_distribute_item_failed)
+                    _uiEvent.send(UiEvent.ShowSnackbar(ApiErrorUtils.messageOr(e, fallback)))
                 }
             )
         }
@@ -115,3 +146,6 @@ class InventoryDetailViewModel @Inject constructor(
         }
     }
 }
+
+/** HTTP codes that mean the item isn't this NGO's: not found, or an id the server can't read. */
+private val NOT_FOUND_CODES = setOf(404, 400)
