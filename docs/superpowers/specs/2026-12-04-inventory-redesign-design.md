@@ -1,6 +1,6 @@
 # NGO inventory redesign
 
-**Date:** 2026-12-04 · **Branch:** `ui/inventory` · **Status:** draft
+**Date:** 2026-12-04 · **Branch:** `ui/inventory` · **Status:** approved 2026-12-04
 
 Covers the screens an NGO uses to track the food it has picked up, in the Android app (`Mobile/`):
 
