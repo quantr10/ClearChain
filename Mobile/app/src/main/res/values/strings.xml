@@ -34,6 +34,22 @@
         <item quantity="one">%1$s bag</item>
         <item quantity="other">%1$s bags</item>
     </plurals>
+    <plurals name="n_items_selected">
+        <item quantity="one">%d item selected</item>
+        <item quantity="other">%d items selected</item>
+    </plurals>
+    <plurals name="action_mark_n_distributed">
+        <item quantity="one">Mark %d as distributed</item>
+        <item quantity="other">Mark %d as distributed</item>
+    </plurals>
+    <plurals name="bulk_distribute_confirm_title">
+        <item quantity="one">Mark %d item as distributed?</item>
+        <item quantity="other">Mark %d items as distributed?</item>
+    </plurals>
+    <plurals name="bulk_distribute_confirm_message">
+        <item quantity="one">It moves to Distributed. You can\'t undo this.</item>
+        <item quantity="other">They move to Distributed. You can\'t undo this.</item>
+    </plurals>
     <plurals name="n_requests">
         <item quantity="one">%d request</item>
         <item quantity="other">%d requests</item>
@@ -440,7 +456,6 @@
     <string name="hint_search_organizations">Search organizations…</string>
 
     <!-- Inventory -->
-    <string name="action_distribute_count">Distribute (%1$d)</string>
     <string name="search_inventory_placeholder">Search inventory…</string>
 
     <!-- Listing Detail -->

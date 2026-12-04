@@ -30,6 +30,18 @@
     <plurals name="unit_bags">
         <item quantity="other">%1$s túi</item>
     </plurals>
+    <plurals name="n_items_selected">
+        <item quantity="other">Đã chọn %d mặt hàng</item>
+    </plurals>
+    <plurals name="action_mark_n_distributed">
+        <item quantity="other">Đánh dấu %d mặt hàng đã phân phối</item>
+    </plurals>
+    <plurals name="bulk_distribute_confirm_title">
+        <item quantity="other">Đánh dấu %d mặt hàng là đã phân phối?</item>
+    </plurals>
+    <plurals name="bulk_distribute_confirm_message">
+        <item quantity="other">Các mặt hàng sẽ chuyển sang Đã phân phối. Bạn không thể hoàn tác.</item>
+    </plurals>
     <plurals name="n_requests">
         <item quantity="other">%d yêu cầu</item>
     </plurals>
@@ -395,7 +407,6 @@
     <string name="hint_search_organizations">Tìm kiếm tổ chức…</string>
 
     <!-- Inventory -->
-    <string name="action_distribute_count">Phân phối (%1$d)</string>
     <string name="search_inventory_placeholder">Tìm kiếm kho…</string>
 
     <!-- Listing Detail -->

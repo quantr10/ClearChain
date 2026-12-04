@@ -46,6 +46,8 @@ fun InventoryScreen(
     val scope = rememberCoroutineScope()
     // The item whose Distribute is waiting for its dialog.
     var confirmingItemId by rememberSaveable { mutableStateOf<String?>(null) }
+    // The selection's count when its bulk distribute was asked for; null while no dialog is open.
+    var bulkCount by rememberSaveable { mutableStateOf<Int?>(null) }
 
     LaunchedEffect(Unit) {
         viewModel.uiEvent.collect { event ->
@@ -92,29 +94,38 @@ fun InventoryScreen(
         }
     }
 
+    bulkCount?.let { count ->
+        DismissWhenFinished(state.isBulkOperating) { bulkCount = null }
+        ConfirmDialog(
+            onDismiss = { bulkCount = null },
+            icon = Icons.Default.VolunteerActivism,
+            title = pluralStringResource(R.plurals.bulk_distribute_confirm_title, count, count),
+            message = pluralStringResource(R.plurals.bulk_distribute_confirm_message, count),
+            confirmLabel = stringResource(R.string.action_mark_distributed),
+            confirmIcon = Icons.Default.VolunteerActivism,
+            confirmLoading = state.isBulkOperating,
+            dismissEnabled = !state.isBulkOperating,
+            onConfirm = { viewModel.onEvent(InventoryEvent.BulkDistribute) }
+        )
+    }
+
     Scaffold(
+        contentWindowInsets = KeyboardOrNavigationBar,
         bottomBar = {
             AnimatedVisibility(
                 visible = state.isSelectionMode && state.selectedCount > 0,
                 enter = slideInVertically { it },
                 exit = slideOutVertically { it }
             ) {
-                Surface(tonalElevation = 8.dp, shadowElevation = 8.dp) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .navigationBarsPadding()
-                            .padding(16.dp),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        ClearChainButton(
-                            text = stringResource(R.string.action_distribute_count, state.activeSelectedCount),
-                            onClick = { viewModel.onEvent(InventoryEvent.BulkDistribute) },
-                            modifier = Modifier.weight(1f),
-                            enabled = state.activeSelectedCount > 0,
-                            loading = state.isBulkOperating
-                        )
-                    }
+                val count = state.activeSelectedCount
+                BottomActionBar {
+                    ClearChainButton(
+                        text = pluralStringResource(R.plurals.action_mark_n_distributed, count, count),
+                        onClick = { bulkCount = count },
+                        enabled = count > 0 && !state.isBulkOperating,
+                        loading = state.isBulkOperating,
+                        icon = Icons.Default.VolunteerActivism
+                    )
                 }
             }
         },
@@ -199,7 +210,11 @@ fun InventoryScreen(
                         InventoryStatus.EXPIRED to stringResource(R.string.status_expired)
                     ),
                     selectedTab = state.selectedStatusTab,
-                    onTabSelected = { viewModel.onEvent(InventoryEvent.StatusTabChanged(it)) }
+                    onTabSelected = {
+                        // Rows a chip shows may not be distributable, so a new chip starts without a selection.
+                        if (state.isSelectionMode) viewModel.onEvent(InventoryEvent.DeselectAll)
+                        viewModel.onEvent(InventoryEvent.StatusTabChanged(it))
+                    }
                 )
 
                 if (listAreaState is ListAreaState.Content) {
@@ -210,7 +225,7 @@ fun InventoryScreen(
                         onSortSelected = { viewModel.onEvent(InventoryEvent.SortOptionChanged(it)) },
                         sortOptions = state.availableSortOptions,
                         countText = if (state.isSelectionMode) {
-                            "${state.selectedCount} ${if (state.selectedCount == 1) "item" else "items"} selected"
+                            pluralStringResource(R.plurals.n_items_selected, state.selectedCount, state.selectedCount)
                         } else {
                             null
                         },
@@ -225,7 +240,10 @@ fun InventoryScreen(
                                             viewModel.onEvent(InventoryEvent.SelectAll)
                                         }
                                     },
-                                    enabled = !state.isBulkOperating
+                                    enabled = !state.isBulkOperating,
+                                    name = stringResource(
+                                        if (state.allSelected) R.string.cd_clear_selection else R.string.cd_select_all
+                                    )
                                 )
                             }
                         } else {

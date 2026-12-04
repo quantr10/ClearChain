@@ -164,8 +164,8 @@ The package is `com.clearchain.app`, split into `data` / `domain` / `presentatio
   - **Selecting rows.** While a list is selecting, each row is one checkbox
     (`toggleable(role = Role.Checkbox)`) and draws `SelectionCircleButton(onCheckedChange = null)`,
     which isn't read. The select-all circle passes `name` ("Select all", "Clear selection"). A bulk
-    action asks first, with the count in its dialog's title. My listings works this way; Verify and
-    Inventory still use the unnamed clickable circle.
+    action asks first, with the count in its dialog's title. My listings and Inventory work this way;
+    Verify still uses the unnamed clickable circle.
   - **Request status.** `requestStatusText(request, viewer)` gives a request's headline and the line
     under it, and both the request card and request details use it. While someone has to act, it
     says "Waiting for {who} to {step} it" ("you" on the viewer's turn); once finished, the outcome,
