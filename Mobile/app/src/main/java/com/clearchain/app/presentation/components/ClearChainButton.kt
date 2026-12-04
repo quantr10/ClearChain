@@ -11,6 +11,9 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
@@ -124,7 +127,9 @@ fun ClearChainOutlinedButton(
     containerColor: Color = MaterialTheme.colorScheme.surface,
     fillMaxWidth: Boolean = false,
     border: BorderStroke? = null,
-    iconSize: Dp = ClearChainButtonDefaults.IconSize
+    iconSize: Dp = ClearChainButtonDefaults.IconSize,
+    /** What a screen reader announces instead of [text], when the label alone is ambiguous ("Distribute Bananas"). */
+    contentDescription: String? = null
 ) {
     val context = LocalContext.current
     OutlinedButton(
@@ -135,7 +140,14 @@ fun ClearChainOutlinedButton(
             }
         },
         modifier = (if (fillMaxWidth) modifier.fillMaxWidth() else modifier)
-            .heightIn(min = ClearChainButtonDefaults.Height),
+            .heightIn(min = ClearChainButtonDefaults.Height)
+            .then(
+                if (contentDescription != null) {
+                    Modifier.semantics { this.contentDescription = contentDescription }
+                } else {
+                    Modifier
+                }
+            ),
         enabled = enabled || loading,
         shape = ButtonShape,
         contentPadding = PaddingValues(horizontal = ClearChainButtonDefaults.HorizontalPadding, vertical = 0.dp),
@@ -154,7 +166,12 @@ fun ClearChainOutlinedButton(
                 Icon(imageVector = icon, contentDescription = null, modifier = Modifier.size(iconSize))
                 Spacer(Modifier.width(ClearChainButtonDefaults.Spacing))
             }
-            Text(text = text, style = clearChainButtonTextStyle(), textAlign = TextAlign.Center)
+            Text(
+                text = text,
+                style = clearChainButtonTextStyle(),
+                textAlign = TextAlign.Center,
+                modifier = if (contentDescription != null) Modifier.clearAndSetSemantics { } else Modifier
+            )
         }
     }
 }

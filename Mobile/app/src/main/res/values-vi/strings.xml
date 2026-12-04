@@ -248,6 +248,10 @@
     <string name="share_item_label">Chia sẻ nhãn mục</string>
     <string name="inventory_step_received">Đã nhận</string>
     <string name="inventory_step_distributed">Đã phân phối</string>
+    <string name="action_distribute">Phân phối</string>
+    <string name="cd_distribute_named">Phân phối %1$s</string>
+    <string name="inventory_expired_on">Đã hết hạn %1$s</string>
+    <string name="inventory_distributed_on">Đã phân phối %1$s</string>
     <string name="inventory_step_expired">Đã hết hạn</string>
     <string name="inventory_step_expires">Hết hạn</string>
     <string name="msg_qr_label">Chia sẻ nhãn này để nhận biết mặt hàng.</string>

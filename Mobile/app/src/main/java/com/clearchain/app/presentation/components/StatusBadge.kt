@@ -113,12 +113,14 @@ fun InventoryCategoryBadge(
     category: String,
     modifier: Modifier = Modifier
 ) {
+    CategoryChip(text = inventoryCategoryLabel(category), modifier = modifier)
+}
+
+/** An inventory item's category as text: a known [FoodCategory] translated, anything else formatted, blank as "". */
+@Composable
+fun inventoryCategoryLabel(category: String): String {
     val known = FoodCategory.entries.firstOrNull { it.name.equals(category.trim(), ignoreCase = true) }
-    if (known != null) {
-        CategoryBadge(known, modifier)
-    } else {
-        CategoryChip(text = formatCategoryName(category), modifier = modifier)
-    }
+    return if (known != null) stringResource(known.labelResId) else formatCategoryName(category)
 }
 
 /** The category chip: on-surface text on surface-variant, with no icon, the same in both themes' roles. */

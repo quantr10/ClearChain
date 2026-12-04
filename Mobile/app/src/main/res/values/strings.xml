@@ -291,6 +291,10 @@
     <string name="share_item_label">Share item label</string>
     <string name="inventory_step_received">Received</string>
     <string name="inventory_step_distributed">Distributed</string>
+    <string name="action_distribute">Distribute</string>
+    <string name="cd_distribute_named">Distribute %1$s</string>
+    <string name="inventory_expired_on">Expired %1$s</string>
+    <string name="inventory_distributed_on">Distributed %1$s</string>
     <string name="inventory_step_expired">Expired</string>
     <string name="inventory_step_expires">Expires</string>
     <string name="msg_qr_label">Share this label to identify the item.</string>
