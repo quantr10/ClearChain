@@ -682,7 +682,6 @@
     <string name="action_submit_request">Submit request</string>
 
     <!-- Public Profile stats -->
-    <string name="profile_detail_no_reviews">No pickup reviews yet</string>
     <plurals name="profile_rating_summary">
         <item quantity="one">%1$s · %2$d review</item>
         <item quantity="other">%1$s · %2$d reviews</item>
@@ -706,20 +705,14 @@
     </plurals>
     <string name="profile_impact_none">No completed pickups yet</string>
     <string name="profile_section_impact">Impact</string>
-    <string name="profile_stat_joined_since">Joined since</string>
-    <string name="profile_stat_orders_processed">Orders processed</string>
-    <string name="profile_stat_food_distributed">Food distributed</string>
-    <string name="profile_stat_meals_saved">Meals saved</string>
 
     <!-- Profile view sections -->
     <string name="section_contact">Contact</string>
     <string name="section_location_hours">Location and hours</string>
-    <string name="section_team_members">Team Members</string>
     <string name="label_not_set">Not set</string>
     <string name="label_analytics">Analytics</string>
     <string name="label_help_faq">Help &amp; FAQ</string>
     <string name="label_contact_person">Contact Person</string>
-    <string name="label_contact_badge">Contact</string>
     <string name="label_verified_badge">Verified</string>
     <string name="label_pending_review_badge">Pending review</string>
     <string name="label_rejected_badge">Rejected</string>
@@ -1099,7 +1092,6 @@
         <item quantity="one">%2$s, %1$d listing</item>
         <item quantity="other">%2$s, %1$d listings</item>
     </plurals>
-    <string name="cd_edit_profile">Edit profile</string>
 
     <!-- Generic inline validation errors (used in composable dialogs) -->
 
@@ -1150,7 +1142,7 @@
     <string name="title_request_pickup">Request pickup</string>
     <string name="title_listing_details">Listing details</string>
     <string name="title_request_details">Request details</string>
-    <string name="title_organization_profile">Organization Profile</string>
+    <string name="title_organization_profile">Organization profile</string>
 
     <!-- ── Onboarding: verification document + submission ── -->
     <string name="onboarding_doc_uploading">Uploading document…</string>

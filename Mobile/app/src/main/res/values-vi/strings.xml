@@ -629,12 +629,10 @@
     <!-- Profile view sections -->
     <string name="section_contact">Liên hệ</string>
     <string name="section_location_hours">Địa điểm và giờ hoạt động</string>
-    <string name="section_team_members">Thành viên</string>
     <string name="label_not_set">Chưa đặt</string>
     <string name="label_analytics">Phân tích</string>
     <string name="label_help_faq">Trợ giúp &amp; FAQ</string>
     <string name="label_contact_person">Người liên hệ</string>
-    <string name="label_contact_badge">Liên hệ</string>
     <string name="label_verified_badge">Đã xác minh</string>
     <string name="label_pending_review_badge">Đang xem xét</string>
     <string name="label_rejected_badge">Bị từ chối</string>
@@ -990,7 +988,6 @@
     <plurals name="cd_grocery_pin">
         <item quantity="other">%2$s, %1$d niêm yết</item>
     </plurals>
-    <string name="cd_edit_profile">Chỉnh sửa hồ sơ</string>
 
     <!-- Generic inline validation errors (used in composable dialogs) -->
 
@@ -1045,7 +1042,6 @@
         <item quantity="other">bữa ăn</item>
     </plurals>
     <string name="profile_impact_none">Chưa có lượt lấy hàng nào hoàn tất</string>
-    <string name="profile_detail_no_reviews">Chưa có đánh giá lượt lấy hàng</string>
 
     <!-- ── Screen titles (in-content back bar) ── -->
     <string name="title_account_details">Chi tiết tài khoản</string>
@@ -1188,10 +1184,6 @@
     <string name="label_org_transfer">%1$s → %2$s</string>
     <string name="nav_cart">Giỏ hàng</string>
     <string name="profile_section_impact">Tác động</string>
-    <string name="profile_stat_food_distributed">Thực phẩm đã phân phối</string>
-    <string name="profile_stat_joined_since">Tham gia từ</string>
-    <string name="profile_stat_meals_saved">Bữa ăn đã cứu</string>
-    <string name="profile_stat_orders_processed">Đơn hàng đã xử lý</string>
     <string name="snack_listing_updated">Đã cập nhật niêm yết</string>
 
     <!-- ── Grocery listings ── -->

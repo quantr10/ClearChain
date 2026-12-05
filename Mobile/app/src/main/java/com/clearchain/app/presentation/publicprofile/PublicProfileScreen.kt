@@ -1,14 +1,10 @@
 package com.clearchain.app.presentation.publicprofile
 
 import android.content.Context
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
@@ -17,16 +13,8 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.*
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -38,16 +26,11 @@ import com.clearchain.app.data.remote.api.PublicProfileData
 import com.clearchain.app.data.remote.dto.toDomain
 import com.clearchain.app.domain.model.Listing
 import com.clearchain.app.presentation.components.*
-import com.clearchain.app.ui.theme.BrandGreen
-import com.clearchain.app.ui.theme.BrandTeal
+import com.clearchain.app.ui.theme.ListGap
 import com.clearchain.app.ui.theme.ScreenHPadding
 import com.clearchain.app.ui.theme.ScreenPadding
-import com.clearchain.app.util.DateTimeUtils
+import com.clearchain.app.ui.theme.SimilarCardWidth
 import com.clearchain.app.util.UiEvent
-import com.clearchain.app.util.dialPhone
-import com.clearchain.app.util.mapsQuery
-import com.clearchain.app.util.openInGoogleMaps
-import com.clearchain.app.util.sendEmail
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
@@ -137,7 +120,10 @@ class PublicProfileViewModel @Inject constructor(
 
 // ── Screen ───────────────────────────────────────────────────────────────────
 
-@OptIn(ExperimentalMaterial3Api::class)
+/**
+ * Another organization's page, as the shared organization page draws it for a visitor (blanks left out, Impact
+ * shown), then a grocery's other open listings.
+ */
 @Composable
 fun PublicProfileScreen(
     onNavigateBack: () -> Unit,
@@ -148,13 +134,13 @@ fun PublicProfileScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     LaunchedEffect(Unit) {
         viewModel.uiEvent.collect { event ->
-            if (event is UiEvent.ShowSnackbar) snackbarHostState.showSnackbar(event.message)
+            if (event is UiEvent.ShowSnackbar) launchSnackbar(snackbarHostState, event.message)
         }
     }
 
     Scaffold(
         snackbarHost = { ClearChainSnackbarHost(snackbarHostState) },
-        containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
+        containerColor = MaterialTheme.colorScheme.background
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
             ScreenTitleRow(
@@ -163,11 +149,12 @@ fun PublicProfileScreen(
                 modifier = Modifier.padding(horizontal = ScreenHPadding)
             )
             Box(Modifier.weight(1f).fillMaxWidth()) {
+                val profile = state.profile
                 when {
-                    state.isLoading && state.profile == null ->
+                    state.isLoading && profile == null ->
                         LoadingState(Modifier.fillMaxSize())
 
-                    state.error != null && state.profile == null ->
+                    profile == null ->
                         EmptyState(
                             icon = Icons.Default.ErrorOutline,
                             title = stringResource(R.string.error_generic),
@@ -176,50 +163,30 @@ fun PublicProfileScreen(
                             onAction = { viewModel.refresh() }
                         )
 
-                    state.profile != null -> {
-                        val profile = state.profile!!
-                        HapticPullToRefreshBox(
-                            isRefreshing = state.isRefreshing,
-                            onRefresh = viewModel::refresh
+                    else -> HapticPullToRefreshBox(
+                        isRefreshing = state.isRefreshing,
+                        onRefresh = viewModel::refresh
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .verticalScroll(rememberScrollState())
+                                .padding(ScreenPadding),
+                            verticalArrangement = Arrangement.spacedBy(ListGap)
                         ) {
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .verticalScroll(rememberScrollState())
+                            OrganizationProfileSections(info = profile.toProfileInfo(), isOwner = false)
+
+                            if (profile.type.equals("grocery", ignoreCase = true) &&
+                                state.moreFromStore.isNotEmpty()
                             ) {
-                                Column(
-                                    modifier = Modifier.padding(ScreenPadding),
-                                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                                ) {
-                                    PublicProfileHeader(profile)
-
-                                    if (!profile.description.isNullOrBlank()) {
-                                        SectionCard(stringResource(R.string.about)) {
-                                            Text(
-                                                profile.description,
-                                                style = MaterialTheme.typography.labelSmall,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                SectionCard(stringResource(R.string.label_more_from_store)) {
+                                    LazyRow(horizontalArrangement = Arrangement.spacedBy(ListGap)) {
+                                        items(state.moreFromStore, key = { it.id }) { listing ->
+                                            ListingCard(
+                                                listing = listing,
+                                                onClick = { onNavigateToListingDetail(listing.id) },
+                                                modifier = Modifier.width(SimilarCardWidth)
                                             )
-                                        }
-                                    }
-
-                                    ProfileStatsGrid(profile)
-
-                                    ContactInformationSection(profile)
-
-                                    if (profile.type.equals("grocery", ignoreCase = true) &&
-                                        state.moreFromStore.isNotEmpty()
-                                    ) {
-                                        SectionCard(stringResource(R.string.label_more_from_store)) {
-                                            LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                                items(state.moreFromStore, key = { it.id }) { listing ->
-                                                    ListingCard(
-                                                        listing = listing,
-                                                        onClick = { onNavigateToListingDetail(listing.id) },
-                                                        modifier = Modifier.width(220.dp)
-                                                    )
-                                                }
-                                            }
                                         }
                                     }
                                 }
@@ -229,228 +196,5 @@ fun PublicProfileScreen(
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun PublicProfileHeader(profile: PublicProfileData) {
-    val roleLabel = when (profile.type.lowercase()) {
-        "grocery" -> stringResource(R.string.role_grocery)
-        "ngo" -> stringResource(R.string.role_ngo)
-        "admin" -> stringResource(R.string.role_admin)
-        else -> profile.type.replaceFirstChar { it.uppercase() }
-    }
-    ProfileSummaryCard(
-        name = profile.name,
-        roleLabel = roleLabel,
-        verified = profile.verified,
-        averageRating = profile.averageRating,
-        reviewCount = profile.reviewCount,
-        profilePictureUrl = profile.profilePictureUrl
-    )
-}
-
-@Composable
-private fun ProfileStatsGrid(profile: PublicProfileData) {
-    val isGrocery = profile.type.equals("grocery", ignoreCase = true)
-    val mealsSaved = profile.mealsEstimate
-
-    SectionCard(stringResource(R.string.profile_section_impact)) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceEvenly,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            StatCell(
-                icon = Icons.Default.DateRange,
-                label = stringResource(R.string.profile_stat_joined_since),
-                value = DateTimeUtils.formatDate(profile.createdAt),
-                color = BrandGreen,
-                modifier = Modifier.weight(1f)
-            )
-            VerticalDivider(modifier = Modifier.height(64.dp))
-            StatCell(
-                icon = if (isGrocery) Icons.Default.ShoppingCart else Icons.Default.VolunteerActivism,
-                label = if (isGrocery) {
-                    stringResource(R.string.profile_stat_orders_processed)
-                } else {
-                    stringResource(R.string.profile_stat_food_distributed)
-                },
-                value = profile.completedPickups.toString(),
-                color = MaterialTheme.colorScheme.tertiary,
-                modifier = Modifier.weight(1f)
-            )
-            VerticalDivider(modifier = Modifier.height(64.dp))
-            StatCell(
-                icon = Icons.Default.Restaurant,
-                label = stringResource(R.string.profile_stat_meals_saved),
-                value = mealsSaved.toString(),
-                color = BrandTeal,
-                modifier = Modifier.weight(1f)
-            )
-        }
-    }
-}
-
-@Composable
-private fun StatCell(
-    icon: ImageVector,
-    label: String,
-    value: String,
-    color: Color,
-    modifier: Modifier = Modifier
-) {
-    Column(
-        modifier = modifier,
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(4.dp)
-    ) {
-        Box(
-            modifier = Modifier
-                .size(36.dp)
-                .clip(CircleShape)
-                .background(color.copy(alpha = 0.15f)),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                icon,
-                contentDescription = null,
-                tint = color,
-                modifier = Modifier.size(20.dp)
-            )
-        }
-        Text(
-            label,
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis
-        )
-        Surface(
-            shape = RoundedCornerShape(10.dp),
-            color = color.copy(alpha = 0.12f)
-        ) {
-            Text(
-                value,
-                style = MaterialTheme.typography.labelSmall,
-                fontWeight = FontWeight.Bold,
-                color = color,
-                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-        }
-    }
-}
-
-@Composable
-private fun ContactInformationSection(profile: PublicProfileData) {
-    val context = LocalContext.current
-    val email = profile.email?.takeIf { it.isNotBlank() }
-    val phone = profile.phone?.takeIf { it.isNotBlank() }
-    val hours = profile.hours?.takeIf { it.isNotBlank() }
-    val contactPerson = profile.contactPerson?.takeIf { it.isNotBlank() }
-
-    // Street (up to the first comma, in case the stored address already includes
-    // the city) + city + state + ZIP, on one line.
-    val fullAddress = listOfNotNull(
-        profile.address?.substringBefore(',')?.trim()?.takeIf { it.isNotBlank() },
-        profile.location?.trim()?.takeIf { it.isNotBlank() },
-        profile.state?.trim()?.takeIf { it.isNotBlank() },
-        profile.zipCode?.trim()?.takeIf { it.isNotBlank() }
-    ).joinToString(", ").takeIf { it.isNotBlank() }
-
-    if (email != null || phone != null) {
-        SectionCard(stringResource(R.string.section_contact)) {
-            email?.let {
-                ContactLinkRow(Icons.Default.Email, it) { sendEmail(context, it) }
-            }
-            phone?.let {
-                ContactLinkRow(Icons.Default.Phone, it) { dialPhone(context, it) }
-            }
-        }
-    }
-
-    if (fullAddress != null || hours != null) {
-        SectionCard(stringResource(R.string.section_location_hours)) {
-            fullAddress?.let {
-                ContactLinkRow(
-                    Icons.Default.Place,
-                    it,
-                    onClickLabel = stringResource(R.string.action_get_directions)
-                ) {
-                    openInGoogleMaps(context, mapsQuery(profile.latitude, profile.longitude, it))
-                }
-            }
-            hours?.let {
-                CompactDetailRow(Icons.Default.Schedule, it, textColor = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-        }
-    }
-
-    contactPerson?.let {
-        SectionCard(stringResource(R.string.section_team_members)) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                Icon(
-                    Icons.Default.Person,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                    modifier = Modifier.size(14.dp)
-                )
-                Text(
-                    it,
-                    style = MaterialTheme.typography.labelSmall,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.weight(1f)
-                )
-                Surface(
-                    shape = MaterialTheme.shapes.small,
-                    color = MaterialTheme.colorScheme.secondaryContainer
-                ) {
-                    Text(
-                        stringResource(R.string.label_contact_badge),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSecondaryContainer,
-                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun ContactLinkRow(
-    icon: ImageVector,
-    text: String,
-    onClickLabel: String? = null,
-    onClick: () -> Unit
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClickLabel = onClickLabel, onClick = onClick),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp)
-    ) {
-        Icon(
-            icon,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(14.dp)
-        )
-        Text(
-            text,
-            style = MaterialTheme.typography.labelSmall,
-            fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.primary,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f)
-        )
     }
 }
