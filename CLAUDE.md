@@ -128,7 +128,8 @@ The package is `com.clearchain.app`, split into `data` / `domain` / `presentatio
     right after navigating, and the next resumed snackbar host shows it.
   - **Bottom action bars.** A screen that keeps its main action at the bottom (listing details, the
     location picker, the pickup form, Create and Edit listing, My listings' and Inventory's bulk
-    actions, request details and its report form, item details, Change password) puts it in a
+    actions, request details and its report form, item details, Account details' edit form, Change
+    password) puts it in a
     `BottomActionBar`, whose KDoc gives the `Scaffold` to use. The bar rides above the keyboard and
     wraps. Two buttons side by side go in an `EqualOrStackedRow`, so they stack when either doesn't
     fit. On a tab screen the bar sits above the tab bar. A grocery's own listing gets a bar that follows
@@ -252,8 +253,8 @@ The package is `com.clearchain.app`, split into `data` / `domain` / `presentatio
   first-run routes (Splash, Login, Register, ForgotPassword, EmailVerification, Onboarding,
   PendingReview), which draw behind both bars; `NavigationBar` for the three dashboards and Profile,
   whose gradient runs behind the status bar; `StatusBar` for listing details, Edit listing, the location
-  picker, the pickup form, request details, item details and Change password, whose `BottomActionBar` runs
-  behind the navigation bar; `Both` for everything else.
+  picker, the pickup form, request details, item details, Account details and Change password, whose
+  `BottomActionBar` runs behind the navigation bar; `Both` for everything else.
   It also provides each destination's transition as `LocalDestinationTransition`.
 - **Dashboards.**
   - **The page.** Each dashboard leads with `WaitingOnYouCard`: what's waiting on the viewer, one row
@@ -309,8 +310,8 @@ The package is `com.clearchain.app`, split into `data` / `domain` / `presentatio
   - **Submitting a form.** The submit button in the bar stays enabled. A press with problems marks the
     fields, shows `FixFieldsLine` (a shared component: "Fix 2 fields to …") above the button and
     scrolls to the first (`ListingFormScroll.showFirst` on the listing form). The NGO's report form on
-    request details (`ReportIssueScreen`) and Change password (`ChangePasswordScreen`, whose rules tick
-    as the new password is typed) work the same way. The report form swaps in for the details while it's
+    request details (`ReportIssueScreen`), Account details' edit form and Change password
+    (`ChangePasswordScreen`, whose rules tick as the new password is typed) work the same way. The report form swaps in for the details while it's
     open, as Create swaps in its preview. Leaving a form with unsaved input asks first ("Discard this
     listing?" on Create, "Discard changes?" on Edit).
   - **Optional fields** set `isOptional`, which adds the translated "(optional)" after the label

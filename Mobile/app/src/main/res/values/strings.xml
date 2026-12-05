@@ -720,8 +720,6 @@
     <string name="label_help_faq">Help &amp; FAQ</string>
     <string name="label_contact_person">Contact Person</string>
     <string name="label_contact_badge">Contact</string>
-    <string name="label_invite_team_member">Invite Team Member</string>
-    <string name="label_coming_soon">Coming soon</string>
     <string name="label_verified_badge">Verified</string>
     <string name="label_pending_review_badge">Pending review</string>
     <string name="label_rejected_badge">Rejected</string>
@@ -1147,6 +1145,8 @@
 
     <!-- ── Screen titles (in-content back bar) ── -->
     <string name="title_account_details">Account details</string>
+    <string name="title_edit_account_details">Edit account details</string>
+    <string name="msg_email_change_note">You\'ll need to confirm the new address before you can sign in with it.</string>
     <string name="title_request_pickup">Request pickup</string>
     <string name="title_listing_details">Listing details</string>
     <string name="title_request_details">Request details</string>
@@ -1316,6 +1316,7 @@
     <string name="dialog_discard_changes_title">Discard changes?</string>
     <string name="dialog_discard_changes_message">Your changes to \"%1$s\" won\'t be saved.</string>
     <string name="dialog_discard_password_message">Your new password won\'t be saved.</string>
+    <string name="dialog_discard_account_message">Your edits to your account details won\'t be saved.</string>
     <string name="action_keep_editing">Keep editing</string>
     <string name="action_discard">Discard</string>
     <string name="title_create_listing">Create listing</string>

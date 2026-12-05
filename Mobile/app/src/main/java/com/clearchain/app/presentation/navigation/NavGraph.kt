@@ -452,7 +452,7 @@ fun NavGraph(
             AnalyticsScreen(onNavigateBack = { navController.navigateUp() })
         }
 
-        destination(Screen.AccountDetail.route, SystemBarInsets.Both) {
+        destination(Screen.AccountDetail.route, SystemBarInsets.StatusBar) {
             LaunchedEffect(Unit) { onShowBottomBar(false, null) }
             AccountDetailScreen(onNavigateBack = { navController.navigateUp() })
         }

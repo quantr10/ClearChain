@@ -1,8 +1,10 @@
 package com.clearchain.app.presentation.profile
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -10,184 +12,156 @@ import androidx.compose.material.icons.automirrored.filled.DirectionsWalk
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.clearchain.app.R
+import com.clearchain.app.domain.model.Organization
 import com.clearchain.app.domain.model.OrganizationType
 import com.clearchain.app.presentation.components.*
+import com.clearchain.app.ui.theme.CardPadding
+import com.clearchain.app.ui.theme.DetailIconSize
+import com.clearchain.app.ui.theme.LabelGap
+import com.clearchain.app.ui.theme.ListGap
 import com.clearchain.app.ui.theme.ScreenHPadding
 import com.clearchain.app.ui.theme.ScreenPadding
 import com.clearchain.app.util.UiEvent
-import com.clearchain.app.util.dialPhone
-import com.clearchain.app.util.mapsQuery
-import com.clearchain.app.util.openInGoogleMaps
-import com.clearchain.app.util.sendEmail
+import kotlinx.coroutines.launch
 
+/** The form's fields that can be marked, in the order they appear. */
+private enum class EditField { NAME, ADDRESS, CITY, STATE_ZIP, HOURS, CONTACT_PERSON, EMAIL, PHONE }
+
+/**
+ * The signed-in organization's details, as other organizations see them, with a pencil that turns the page into
+ * the form on this screen. The form keeps Save changes in a bar that rides above the keyboard: a press with problems
+ * marks them, says how many fields to fix and brings the first into view. Back with unsaved edits asks first.
+ */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun AccountDetailScreen(
     onNavigateBack: () -> Unit,
     viewModel: ProfileViewModel = hiltViewModel()
 ) {
-    val context = LocalContext.current
     val state by viewModel.state.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
     val user = state.user
+    var confirmingDiscard by rememberSaveable { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    val fieldsInView = remember { EditField.entries.associateWith { BringIntoViewRequester() } }
     SnackbarMessageEffect(snackbarHostState, state.error)
 
     LaunchedEffect(Unit) {
         viewModel.uiEvent.collect { event ->
-            if (event is UiEvent.ShowSnackbar) {
-                snackbarHostState.showSnackbar(event.message, duration = SnackbarDuration.Short)
-            }
+            if (event is UiEvent.ShowSnackbar) launchSnackbar(snackbarHostState, event.message)
         }
     }
 
-    BackHandler(state.isEditing) {
-        viewModel.onEvent(ProfileEvent.CancelEdit)
+    val back: () -> Unit = {
+        when {
+            state.isSavingProfile -> Unit
+            state.isEditing && state.hasUnsavedEdits() -> confirmingDiscard = true
+            state.isEditing -> viewModel.onEvent(ProfileEvent.CancelEdit)
+            else -> onNavigateBack()
+        }
+    }
+    BackHandler(state.isEditing, onBack = back)
+
+    val save: () -> Unit = {
+        viewModel.onEvent(ProfileEvent.SaveProfile)
+        // Validation runs synchronously, so the marks are already in the state.
+        viewModel.state.value.firstMarkedField()?.let { field ->
+            scope.launch { fieldsInView.getValue(field).bringIntoView() }
+        }
+    }
+
+    if (confirmingDiscard) {
+        ConfirmDialog(
+            onDismiss = { confirmingDiscard = false },
+            onConfirm = {
+                confirmingDiscard = false
+                viewModel.onEvent(ProfileEvent.CancelEdit)
+            },
+            title = stringResource(R.string.dialog_discard_changes_title),
+            message = stringResource(R.string.dialog_discard_account_message),
+            confirmLabel = stringResource(R.string.action_discard),
+            dismissLabel = stringResource(R.string.action_keep_editing),
+            isDestructive = true
+        )
     }
 
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
+        contentWindowInsets = KeyboardOrNavigationBar,
         snackbarHost = { ClearChainSnackbarHost(snackbarHostState) },
-        containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
+        bottomBar = {
+            if (state.isEditing && user != null) {
+                BottomActionBar {
+                    Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(ListGap)) {
+                        FixFieldsLine(state.markedFieldCount(), R.plurals.form_fix_fields_save)
+                        ClearChainButton(
+                            text = stringResource(R.string.action_save_changes),
+                            onClick = save,
+                            loading = state.isSavingProfile,
+                            icon = Icons.Default.Save
+                        )
+                    }
+                }
+            }
+        }
     ) { padding ->
         Column(
             Modifier
                 .fillMaxSize()
                 .padding(padding)
         ) {
+            val editLabel = stringResource(R.string.title_edit_account_details)
             ScreenTitleRow(
-                title = stringResource(R.string.title_account_details),
+                title = if (state.isEditing) editLabel else stringResource(R.string.title_account_details),
                 backEnabled = !state.isSavingProfile,
-                onBack = {
-                    if (state.isEditing) viewModel.onEvent(ProfileEvent.CancelEdit) else onNavigateBack()
-                },
-                modifier = Modifier.padding(horizontal = ScreenHPadding)
+                onBack = back,
+                modifier = Modifier.padding(horizontal = ScreenHPadding),
+                actions = {
+                    if (user != null && !state.isEditing) {
+                        ClearChainActionIconButton(
+                            icon = Icons.Default.Edit,
+                            contentDescription = editLabel,
+                            onClick = { viewModel.onEvent(ProfileEvent.StartEdit) }
+                        )
+                    }
+                }
             )
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 when {
                     state.isLoading && user == null -> LoadingState(Modifier.fillMaxSize())
 
-                    user == null -> {
-                        EmptyState(
-                            icon = Icons.Default.ErrorOutline,
-                            title = stringResource(R.string.error_generic),
-                            subtitle = state.error,
-                            actionLabel = stringResource(R.string.retry),
-                            onAction = { viewModel.onEvent(ProfileEvent.Refresh) }
+                    user == null -> EmptyState(
+                        icon = Icons.Default.ErrorOutline,
+                        title = stringResource(R.string.error_generic),
+                        subtitle = state.error,
+                        actionLabel = stringResource(R.string.retry),
+                        onAction = { viewModel.onEvent(ProfileEvent.Refresh) }
+                    )
+
+                    state.isEditing -> AccountDetailEditContent(
+                        user = user,
+                        state = state,
+                        fieldsInView = fieldsInView,
+                        onEvent = viewModel::onEvent
+                    )
+
+                    else -> Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .verticalScroll(rememberScrollState())
+                            .padding(ScreenPadding)
+                    ) {
+                        OrganizationProfileSections(
+                            info = user.toProfileInfo(state.averageRating, state.reviewCount),
+                            isOwner = true
                         )
-                    }
-
-                    else -> {
-                        if (state.isEditing) {
-                            AccountDetailEditContent(
-                                state = state,
-                                onEvent = viewModel::onEvent
-                            )
-                        } else {
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .verticalScroll(rememberScrollState())
-                                    .padding(ScreenPadding),
-                                verticalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                OrganizationSummaryCard(
-                                    user = user,
-                                    averageRating = state.averageRating,
-                                    reviewCount = state.reviewCount,
-                                    onEdit = { viewModel.onEvent(ProfileEvent.StartEdit) }
-                                )
-
-                                if (!user.description.isNullOrBlank()) {
-                                    SectionCard(stringResource(R.string.about)) {
-                                        Text(
-                                            text = user.description,
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                    }
-                                }
-
-                                SectionCard(stringResource(R.string.section_contact)) {
-                                    CompactAccountDetailRow(
-                                        icon = Icons.Default.Email,
-                                        label = "",
-                                        value = user.email,
-                                        isAction = true
-                                    ) {
-                                        sendEmail(context, user.email)
-                                    }
-                                    CompactAccountDetailRow(
-                                        icon = Icons.Default.Phone,
-                                        label = "",
-                                        value = user.phone.ifBlank { stringResource(R.string.label_not_set) },
-                                        enabled = user.phone.isNotBlank(),
-                                        isAction = true
-                                    ) {
-                                        dialPhone(context, user.phone)
-                                    }
-                                }
-
-                                SectionCard(stringResource(R.string.section_location_hours)) {
-                                    val addressParts = listOfNotNull(
-                                        user.address.substringBefore(',').trim().takeIf { it.isNotBlank() },
-                                        user.location.trim().takeIf { it.isNotBlank() },
-                                        user.state?.trim()?.takeIf { it.isNotBlank() },
-                                        user.zipCode?.trim()?.takeIf { it.isNotBlank() }
-                                    )
-                                    if (addressParts.isNotEmpty()) {
-                                        val fullAddress = addressParts.joinToString(", ")
-                                        CompactAccountDetailRow(
-                                            icon = Icons.Default.Home,
-                                            label = "",
-                                            value = fullAddress,
-                                            isAction = true,
-                                            onClickLabel = stringResource(R.string.action_get_directions)
-                                        ) {
-                                            openInGoogleMaps(
-                                                context,
-                                                mapsQuery(user.latitude, user.longitude, fullAddress)
-                                            )
-                                        }
-                                    } else {
-                                        CompactAccountDetailRow(
-                                            Icons.Default.Home,
-                                            "",
-                                            stringResource(R.string.label_not_set)
-                                        )
-                                    }
-                                    CompactAccountDetailRow(
-                                        Icons.Default.Schedule,
-                                        "",
-                                        user.hours ?: stringResource(R.string.label_not_set)
-                                    )
-                                }
-
-                                if (user.type == OrganizationType.GROCERY) {
-                                    SectionCard(
-                                        stringResource(R.string.onboarding_pickup_instructions_label)
-                                    ) {
-                                        Text(
-                                            text = user.pickupInstructions
-                                                ?: stringResource(R.string.label_not_set),
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                    }
-                                }
-
-                                TeamMembersCard(user = user)
-                            }
-                        }
                     }
                 }
             }
@@ -195,23 +169,28 @@ fun AccountDetailScreen(
     }
 }
 
+/** The form, in the page's order: about the organization, where and when, then who to contact. */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun AccountDetailEditContent(
+    user: Organization,
     state: ProfileState,
+    fieldsInView: Map<EditField, BringIntoViewRequester>,
     onEvent: (ProfileEvent) -> Unit
 ) {
     val busy = state.isSavingProfile
-    val isNgoOrGrocery = state.user?.type == OrganizationType.NGO ||
-        state.user?.type == OrganizationType.GROCERY
+    val hasContactPerson = user.type == OrganizationType.NGO || user.type == OrganizationType.GROCERY
+    fun inView(field: EditField) = Modifier.bringIntoViewRequester(fieldsInView.getValue(field))
 
     Column(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .padding(ScreenPadding),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+        verticalArrangement = Arrangement.spacedBy(ListGap)
     ) {
-        FieldCard(label = stringResource(R.string.org_name_label)) {
+        // ── About ────────────────────────────────────────────────────────────
+        FieldCard(label = stringResource(R.string.org_name_label), modifier = inView(EditField.NAME)) {
             ClearChainTextField(
                 value = state.editName,
                 onValueChange = { onEvent(ProfileEvent.EditNameChanged(it)) },
@@ -238,35 +217,8 @@ private fun AccountDetailEditContent(
             )
         }
 
-        FieldCard(label = stringResource(R.string.label_email)) {
-            ClearChainTextField(
-                value = state.editEmail,
-                onValueChange = { onEvent(ProfileEvent.EditEmailChanged(it)) },
-                placeholder = stringResource(R.string.hint_email_org),
-                leadingIcon = Icons.Default.Email,
-                keyboardType = KeyboardType.Email,
-                imeAction = ImeAction.Next,
-                isError = state.editEmailError != null,
-                errorMessage = state.editEmailError,
-                enabled = !busy
-            )
-        }
-
-        FieldCard(label = stringResource(R.string.onboarding_phone_label)) {
-            ClearChainTextField(
-                value = state.editPhone,
-                onValueChange = { onEvent(ProfileEvent.EditPhoneChanged(it)) },
-                placeholder = stringResource(R.string.hint_phone_profile),
-                leadingIcon = Icons.Default.Phone,
-                keyboardType = KeyboardType.Phone,
-                imeAction = ImeAction.Next,
-                isError = state.editPhoneError != null,
-                errorMessage = state.editPhoneError,
-                enabled = !busy
-            )
-        }
-
-        FieldCard(label = stringResource(R.string.onboarding_address_label)) {
+        // ── Location and hours ───────────────────────────────────────────────
+        FieldCard(label = stringResource(R.string.onboarding_address_label), modifier = inView(EditField.ADDRESS)) {
             AddressSuggestionField(
                 value = state.editAddress,
                 onValueChange = { onEvent(ProfileEvent.EditAddressChanged(it)) },
@@ -285,7 +237,7 @@ private fun AccountDetailEditContent(
             )
         }
 
-        FieldCard(label = stringResource(R.string.onboarding_city_label)) {
+        FieldCard(label = stringResource(R.string.onboarding_city_label), modifier = inView(EditField.CITY)) {
             ClearChainTextField(
                 value = state.editLocation,
                 onValueChange = { onEvent(ProfileEvent.EditLocationChanged(it)) },
@@ -298,10 +250,10 @@ private fun AccountDetailEditContent(
             )
         }
 
-        FieldCard(label = stringResource(R.string.onboarding_state_label)) {
+        FieldCard(label = stringResource(R.string.onboarding_state_label), modifier = inView(EditField.STATE_ZIP)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                horizontalArrangement = Arrangement.spacedBy(CardPadding)
             ) {
                 ClearChainTextField(
                     value = state.editState,
@@ -329,10 +281,10 @@ private fun AccountDetailEditContent(
             }
         }
 
-        FieldCard(label = stringResource(R.string.onboarding_hours_label)) {
+        FieldCard(label = stringResource(R.string.onboarding_hours_label), modifier = inView(EditField.HOURS)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                horizontalArrangement = Arrangement.spacedBy(CardPadding)
             ) {
                 Box(Modifier.weight(1f)) {
                     TimePickerField(
@@ -359,8 +311,7 @@ private fun AccountDetailEditContent(
             }
         }
 
-        // ── Pickup instructions (grocery only) ───────────────────────────────
-        if (state.user?.type == OrganizationType.GROCERY) {
+        if (user.type == OrganizationType.GROCERY) {
             FieldCard(
                 label = stringResource(R.string.onboarding_pickup_instructions_label),
                 isOptional = true
@@ -370,7 +321,7 @@ private fun AccountDetailEditContent(
                     onValueChange = { onEvent(ProfileEvent.EditPickupInstructionsChanged(it)) },
                     placeholder = stringResource(R.string.hint_pickup_instructions_long),
                     leadingIcon = Icons.AutoMirrored.Filled.DirectionsWalk,
-                    imeAction = ImeAction.Done,
+                    imeAction = ImeAction.Next,
                     enabled = !busy,
                     singleLine = false,
                     minLines = 2,
@@ -379,15 +330,18 @@ private fun AccountDetailEditContent(
             }
         }
 
-        // ── Contact person (NGO and grocery) ─────────────────────────────────
-        if (isNgoOrGrocery) {
-            FieldCard(label = stringResource(R.string.label_contact_person)) {
+        // ── Contact ──────────────────────────────────────────────────────────
+        if (hasContactPerson) {
+            FieldCard(
+                label = stringResource(R.string.label_contact_person),
+                modifier = inView(EditField.CONTACT_PERSON)
+            ) {
                 ClearChainTextField(
                     value = state.editContactPerson,
                     onValueChange = { onEvent(ProfileEvent.EditContactPersonChanged(it)) },
                     placeholder = stringResource(R.string.hint_contact_person),
                     leadingIcon = Icons.Default.Person,
-                    imeAction = ImeAction.Done,
+                    imeAction = ImeAction.Next,
                     isError = state.editContactPersonError != null,
                     errorMessage = state.editContactPersonError,
                     enabled = !busy
@@ -395,169 +349,96 @@ private fun AccountDetailEditContent(
             }
         }
 
-        // ── Cancel and save buttons ──────────────────────────────────────────
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            ClearChainOutlinedButton(
-                text = stringResource(R.string.cancel),
-                onClick = { onEvent(ProfileEvent.CancelEdit) },
-                modifier = Modifier.weight(1f),
+        FieldCard(label = stringResource(R.string.label_email), modifier = inView(EditField.EMAIL)) {
+            ClearChainTextField(
+                value = state.editEmail,
+                onValueChange = { onEvent(ProfileEvent.EditEmailChanged(it)) },
+                placeholder = stringResource(R.string.hint_email_org),
+                leadingIcon = Icons.Default.Email,
+                keyboardType = KeyboardType.Email,
+                imeAction = ImeAction.Next,
+                isError = state.editEmailError != null,
+                errorMessage = state.editEmailError,
                 enabled = !busy
             )
-            ClearChainButton(
-                text = stringResource(R.string.save),
-                onClick = { onEvent(ProfileEvent.SaveProfile) },
-                loading = busy,
-                enabled = !busy,
-                modifier = Modifier.weight(1f),
-                icon = Icons.Default.Save
-            )
+            // The same test the ViewModel uses to word its snackbar after saving.
+            if (!state.editEmail.equals(user.email, ignoreCase = true)) EmailChangeNote()
         }
 
-        Spacer(Modifier.height(16.dp))
+        FieldCard(label = stringResource(R.string.onboarding_phone_label), modifier = inView(EditField.PHONE)) {
+            ClearChainTextField(
+                value = state.editPhone,
+                onValueChange = { onEvent(ProfileEvent.EditPhoneChanged(it)) },
+                placeholder = stringResource(R.string.hint_phone_profile),
+                leadingIcon = Icons.Default.Phone,
+                keyboardType = KeyboardType.Phone,
+                imeAction = ImeAction.Done,
+                isError = state.editPhoneError != null,
+                errorMessage = state.editPhoneError,
+                enabled = !busy
+            )
+        }
     }
 }
 
+/** Says, before saving, that a new email has to be confirmed before it can be used to sign in. */
 @Composable
-private fun OrganizationSummaryCard(
-    user: com.clearchain.app.domain.model.Organization,
-    averageRating: Double,
-    reviewCount: Int,
-    onEdit: () -> Unit
-) {
-    val roleLabel = when (user.type) {
-        OrganizationType.GROCERY -> stringResource(R.string.role_grocery)
-        OrganizationType.NGO -> stringResource(R.string.role_ngo)
-        OrganizationType.ADMIN -> stringResource(R.string.role_admin)
-    }
-    ProfileSummaryCard(
-        name = user.name,
-        roleLabel = roleLabel,
-        verified = user.verified,
-        averageRating = averageRating,
-        reviewCount = reviewCount,
-        profilePictureUrl = user.profilePictureUrl,
-        onEdit = onEdit
-    )
-}
-
-@Composable
-private fun CompactAccountDetailRow(
-    icon: ImageVector,
-    label: String,
-    value: String,
-    enabled: Boolean = true,
-    isAction: Boolean = false,
-    onClickLabel: String? = null,
-    onClick: (() -> Unit)? = null
-) {
-    val actionModifier = if (enabled && onClick != null) {
-        Modifier.clickable(onClickLabel = onClickLabel, onClick = onClick)
-    } else {
-        Modifier
-    }
-    val valueColor = if (isAction && enabled) {
-        MaterialTheme.colorScheme.primary
-    } else {
-        MaterialTheme.colorScheme.onSurface
-    }
-
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .then(actionModifier),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp)
-    ) {
+private fun EmailChangeNote() {
+    Row(horizontalArrangement = Arrangement.spacedBy(LabelGap)) {
         Icon(
-            imageVector = icon,
+            imageVector = Icons.Default.Info,
             contentDescription = null,
-            modifier = Modifier.size(14.dp),
+            modifier = Modifier.size(DetailIconSize),
             tint = MaterialTheme.colorScheme.onSurfaceVariant
         )
-        Column(
-            modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(4.dp)
-        ) {
-            if (label.isNotBlank()) {
-                Text(
-                    text = label,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-            Text(
-                text = value,
-                style = MaterialTheme.typography.labelSmall,
-                fontWeight = FontWeight.SemiBold,
-                color = valueColor,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-        }
-    }
-}
-
-@Composable
-private fun TeamMembersCard(user: com.clearchain.app.domain.model.Organization) {
-    SectionCard(stringResource(R.string.section_team_members)) {
-        if (!user.contactPerson.isNullOrBlank()) {
-            MemberRow(
-                name = user.contactPerson,
-                badge = stringResource(R.string.label_contact_badge),
-                tint = MaterialTheme.colorScheme.secondaryContainer,
-                onTint = MaterialTheme.colorScheme.onSecondaryContainer
-            )
-            HorizontalDivider()
-        }
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Icon(
-                Icons.Default.PersonAdd,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(14.dp)
-            )
-            Text(
-                text = stringResource(R.string.label_invite_team_member),
-                style = MaterialTheme.typography.labelSmall,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.weight(1f)
-            )
-            Surface(
-                shape = MaterialTheme.shapes.small,
-                color = MaterialTheme.colorScheme.surfaceVariant
-            ) {
-                Text(
-                    text = stringResource(R.string.label_coming_soon),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun MemberRow(
-    name: String,
-    badge: String,
-    tint: androidx.compose.ui.graphics.Color,
-    onTint: androidx.compose.ui.graphics.Color
-) {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        Icon(Icons.Default.Person, null, tint = onTint, modifier = Modifier.size(14.dp))
         Text(
-            text = name,
+            text = stringResource(R.string.msg_email_change_note),
             style = MaterialTheme.typography.labelSmall,
-            fontWeight = FontWeight.SemiBold,
-            modifier = Modifier.weight(1f)
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-        Surface(shape = MaterialTheme.shapes.small, color = tint) {
-            Text(badge, style = MaterialTheme.typography.labelSmall, color = onTint, modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp))
-        }
     }
+}
+
+/** The first marked field in the form's order, to bring into view after a press of Save. */
+private fun ProfileState.firstMarkedField(): EditField? = when {
+    editNameError != null -> EditField.NAME
+    editAddressError != null -> EditField.ADDRESS
+    editLocationError != null -> EditField.CITY
+    editStateError != null || editZipCodeError != null -> EditField.STATE_ZIP
+    editOpenTimeError != null || editCloseTimeError != null -> EditField.HOURS
+    editContactPersonError != null -> EditField.CONTACT_PERSON
+    editEmailError != null -> EditField.EMAIL
+    editPhoneError != null -> EditField.PHONE
+    else -> null
+}
+
+/** How many fields the ViewModel has marked, for "Fix 2 fields to save". */
+private fun ProfileState.markedFieldCount(): Int = listOf(
+    editNameError,
+    editAddressError,
+    editLocationError,
+    editStateError,
+    editZipCodeError,
+    editOpenTimeError,
+    editCloseTimeError,
+    editContactPersonError,
+    editEmailError,
+    editPhoneError
+).count { it != null }
+
+/** Whether any field differs from what `startEdit` filled it with from the saved organization. */
+private fun ProfileState.hasUnsavedEdits(): Boolean {
+    val saved = user ?: return false
+    return editName != saved.name ||
+        editDescription != (saved.description ?: "") ||
+        editAddress != saved.address ||
+        editLocation != saved.location ||
+        editState != (saved.state ?: "") ||
+        editZipCode != (saved.zipCode ?: "") ||
+        editOpenTime != (saved.hours?.substringBefore(" - ", "") ?: "") ||
+        editCloseTime != (saved.hours?.substringAfter(" - ", "") ?: "") ||
+        editPickupInstructions != (saved.pickupInstructions ?: "") ||
+        editContactPerson != (saved.contactPerson ?: "") ||
+        editEmail != saved.email ||
+        editPhone != saved.phone
 }

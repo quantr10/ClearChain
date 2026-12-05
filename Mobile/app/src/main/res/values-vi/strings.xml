@@ -635,8 +635,6 @@
     <string name="label_help_faq">Trợ giúp &amp; FAQ</string>
     <string name="label_contact_person">Người liên hệ</string>
     <string name="label_contact_badge">Liên hệ</string>
-    <string name="label_invite_team_member">Mời thành viên</string>
-    <string name="label_coming_soon">Sắp ra mắt</string>
     <string name="label_verified_badge">Đã xác minh</string>
     <string name="label_pending_review_badge">Đang xem xét</string>
     <string name="label_rejected_badge">Bị từ chối</string>
@@ -1051,6 +1049,8 @@
 
     <!-- ── Screen titles (in-content back bar) ── -->
     <string name="title_account_details">Chi tiết tài khoản</string>
+    <string name="title_edit_account_details">Sửa chi tiết tài khoản</string>
+    <string name="msg_email_change_note">Bạn cần xác nhận địa chỉ mới trước khi đăng nhập bằng địa chỉ đó.</string>
     <string name="title_request_pickup">Yêu cầu lấy hàng</string>
     <string name="title_listing_details">Chi tiết niêm yết</string>
     <string name="title_request_details">Chi tiết yêu cầu</string>
@@ -1252,6 +1252,7 @@
     <string name="dialog_discard_changes_title">Bỏ thay đổi?</string>
     <string name="dialog_discard_changes_message">Thay đổi của bạn cho \"%1$s\" sẽ không được lưu.</string>
     <string name="dialog_discard_password_message">Mật khẩu mới sẽ không được lưu.</string>
+    <string name="dialog_discard_account_message">Những thay đổi trong chi tiết tài khoản sẽ không được lưu.</string>
     <string name="action_keep_editing">Tiếp tục sửa</string>
     <string name="action_discard">Bỏ</string>
     <string name="title_create_listing">Tạo niêm yết</string>
