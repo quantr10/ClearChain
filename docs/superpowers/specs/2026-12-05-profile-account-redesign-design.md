@@ -1,6 +1,6 @@
 # Profile and account redesign
 
-**Date:** 2026-12-05 · **Branch:** `ui/profile` · **Status:** draft, waiting for approval
+**Date:** 2026-12-05 · **Branch:** `ui/profile` · **Status:** approved 2026-12-05
 
 Covers the screens about an organization's own account and other organizations' profiles, in the Android app
 (`Mobile/`), for every role:
