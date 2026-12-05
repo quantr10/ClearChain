@@ -4,7 +4,6 @@ import android.content.ActivityNotFoundException
 import android.content.Intent
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Article
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
@@ -20,7 +19,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -30,6 +28,9 @@ import com.clearchain.app.data.local.SettingsStore
 import com.clearchain.app.domain.model.OrganizationType
 import com.clearchain.app.presentation.components.ClearChainSnackbarHost
 import com.clearchain.app.presentation.components.DashboardSection
+import com.clearchain.app.presentation.components.MenuRow
+import com.clearchain.app.presentation.components.MenuRowDivider
+import com.clearchain.app.presentation.components.MenuRowTrailingIcon
 import com.clearchain.app.presentation.components.ScreenTitleRow
 import com.clearchain.app.ui.theme.ButtonShape
 import com.clearchain.app.ui.theme.ScreenPadding
@@ -105,7 +106,7 @@ fun SettingsScreen(
                         onSelect = { viewModel.onEvent(SettingsEvent.ThemeChanged(it)) }
                     )
 
-                    SettingsRowDivider()
+                    MenuRowDivider()
 
                     SettingsDropdownRow(
                         icon = Icons.Default.Language,
@@ -134,7 +135,7 @@ fun SettingsScreen(
                             onCheckedChange = { viewModel.onEvent(SettingsEvent.NotifAdminRegistrationChanged(it)) }
                         )
 
-                        SettingsRowDivider()
+                        MenuRowDivider()
 
                         SettingsSwitchRow(
                             icon = Icons.Default.Gavel,
@@ -154,7 +155,7 @@ fun SettingsScreen(
                                 onCheckedChange = { viewModel.onEvent(SettingsEvent.NotifNewListingChanged(it)) }
                             )
 
-                            SettingsRowDivider()
+                            MenuRowDivider()
                         }
 
                         SettingsSwitchRow(
@@ -164,7 +165,7 @@ fun SettingsScreen(
                             onCheckedChange = { viewModel.onEvent(SettingsEvent.NotifRequestUpdateChanged(it)) }
                         )
 
-                        SettingsRowDivider()
+                        MenuRowDivider()
 
                         SettingsSwitchRow(
                             icon = Icons.Default.Timer,
@@ -182,25 +183,27 @@ fun SettingsScreen(
                 val privacyUrl = stringResource(R.string.url_privacy_policy)
 
                 DashboardSection(title = stringResource(R.string.about)) {
-                    SettingsRow(
+                    MenuRow(
                         icon = Icons.Default.Info,
                         title = stringResource(R.string.app_version, BuildConfig.VERSION_NAME)
                     )
 
-                    SettingsRowDivider()
+                    MenuRowDivider()
 
-                    SettingsRow(
+                    MenuRow(
                         icon = Icons.AutoMirrored.Filled.Article,
                         title = stringResource(R.string.terms_of_service),
-                        onClick = { openLink(termsUrl) }
+                        onClick = { openLink(termsUrl) },
+                        trailing = { MenuRowTrailingIcon(Icons.AutoMirrored.Filled.OpenInNew) }
                     )
 
-                    SettingsRowDivider()
+                    MenuRowDivider()
 
-                    SettingsRow(
+                    MenuRow(
                         icon = Icons.Default.PrivacyTip,
                         title = stringResource(R.string.privacy_policy),
-                        onClick = { openLink(privacyUrl) }
+                        onClick = { openLink(privacyUrl) },
+                        trailing = { MenuRowTrailingIcon(Icons.AutoMirrored.Filled.OpenInNew) }
                     )
                 }
             }
@@ -211,96 +214,8 @@ fun SettingsScreen(
 }
 
 // ── Sub-components ───────────────────────────────────────────────────────────
-// Rows share the icon tile, title weight and trailing affordance of DashboardActionCard, so a
-// settings group reads as the same furniture as the action lists on Profile and the dashboards.
-// They sit as rows inside one DashboardSection card rather than as separate cards, because a
-// setting is a line in a group, not a destination of its own.
-
-@Composable
-private fun SettingsIconTile(
-    icon: ImageVector,
-    containerColor: Color = MaterialTheme.colorScheme.primaryContainer,
-    tint: Color = MaterialTheme.colorScheme.primary,
-    size: Dp = 40.dp
-) {
-    Surface(
-        color = containerColor,
-        shape = RoundedCornerShape(12.dp),
-        modifier = Modifier.size(size)
-    ) {
-        Box(contentAlignment = Alignment.Center) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                modifier = Modifier.size(20.dp),
-                tint = tint
-            )
-        }
-    }
-}
-
-@Composable
-private fun SettingsRowDivider() {
-    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-}
-
-@Composable
-private fun SettingsRow(
-    icon: ImageVector,
-    title: String,
-    subtitle: String? = null,
-    onClick: (() -> Unit)? = null,
-    trailing: @Composable (() -> Unit)? = null
-) {
-    val context = LocalContext.current
-    val row: @Composable () -> Unit = {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            SettingsIconTile(icon)
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold
-                )
-                if (subtitle != null) {
-                    Text(
-                        text = subtitle,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
-            when {
-                trailing != null -> trailing()
-                onClick != null -> Icon(
-                    imageVector = Icons.AutoMirrored.Filled.OpenInNew,
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
-                )
-            }
-        }
-    }
-
-    if (onClick != null) {
-        Surface(
-            onClick = {
-                HapticUtils.tick(context)
-                onClick()
-            },
-            color = Color.Transparent,
-            shape = RoundedCornerShape(8.dp)
-        ) { row() }
-    } else {
-        row()
-    }
-}
+// Rows are the shared MenuRow, inside one DashboardSection card per group rather than as separate
+// cards, because a setting is a line in a group, not a destination of its own.
 
 /**
  * A setting whose value is one of a short, fixed list. The current value is the control: it sits
@@ -319,7 +234,7 @@ private fun SettingsDropdownRow(
     var expanded by remember { mutableStateOf(false) }
     val selectedLabel = options.firstOrNull { it.first == selected }?.second ?: selected
 
-    SettingsRow(
+    MenuRow(
         icon = icon,
         title = title,
         trailing = {
@@ -404,7 +319,7 @@ private fun SettingsSwitchRow(
         HapticUtils.tick(context)
         onCheckedChange(!checked)
     }
-    SettingsRow(
+    MenuRow(
         icon = icon,
         title = title,
         subtitle = subtitle,

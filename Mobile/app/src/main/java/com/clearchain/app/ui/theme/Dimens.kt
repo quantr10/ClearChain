@@ -52,6 +52,9 @@ val AvatarRingWidth = 2.dp
 /** Design system `icon-tile`: the rounded icon tile on dashboard action cards and Profile rows. */
 val IconTileSize = 48.dp
 
+/** The icon tile at the start of a menu row, in Settings and on Profile. No design-system token. */
+val MenuIconTileSize = 40.dp
+
 /** Design system `field-end-button`: the clear and visibility buttons at the end of a field. */
 val FieldEndButtonSize = 24.dp
 

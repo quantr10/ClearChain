@@ -143,6 +143,9 @@ The package is `com.clearchain.app`, split into `data` / `domain` / `presentatio
     plural (`countLabel`), and the sort goes below the count when both don't fit on one line.
     `EqualOrStackedRow` shares the width between its children, or stacks them when one of them doesn't
     fit its share on one line.
+  - **Menus.** A grouped menu (Settings, Profile) is a `DashboardSection` with a blank title holding
+    `MenuRow`s split by `MenuRowDivider`. A row that opens a screen ends in a chevron
+    (`MenuRowTrailingIcon`); one that opens a dialog has none.
   - **Maps.** Every map is a `ClearChainMap`, which follows the app's theme (Settings can override the
     system's). A search area is drawn with `SearchAreaCircle` and framed with `searchAreaZoom`, which
     fits the whole circle.

@@ -46,4 +46,7 @@ object Alpha {
 
     /** The activity sparkline's line and dots when every day is zero; no design-system token yet. */
     val SparklineMuted = 0.35f
+
+    /** A menu row's trailing chevron or link icon, as on-surface-variant at this alpha. No design-system token. */
+    val Chevron = 0.5f
 }
