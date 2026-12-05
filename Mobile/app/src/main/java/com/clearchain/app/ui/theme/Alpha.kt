@@ -13,7 +13,7 @@ object Alpha {
 
     /**
      * `logo-disc`: white at this alpha on the brand gradient: the logo disc, the header back
-     * circle, the step-bar track, the bell disc and the Profile avatar tile.
+     * circle, the step-bar track, the bell disc and the Profile avatar's fill.
      */
     val LogoDisc = 0.2f
 

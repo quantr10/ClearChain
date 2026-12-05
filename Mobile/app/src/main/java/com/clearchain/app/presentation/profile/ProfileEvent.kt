@@ -7,6 +7,7 @@ sealed class ProfileEvent {
     data class ChangePassword(val currentPassword: String, val newPassword: String) : ProfileEvent()
     object ClearChangePasswordError : ProfileEvent()
     data class DeleteAccount(val password: String) : ProfileEvent()
+    object ClearDeleteAccountError : ProfileEvent()
     object Logout : ProfileEvent()
 
     // Edit mode

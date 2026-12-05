@@ -3,7 +3,9 @@ package com.clearchain.app.presentation.profile
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.HelpOutline
 import androidx.compose.material.icons.automirrored.filled.Logout
@@ -13,19 +15,15 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import coil.compose.AsyncImage
-import coil.request.ImageRequest
 import com.clearchain.app.R
 import com.clearchain.app.domain.model.Organization
 import com.clearchain.app.domain.model.OrganizationType
@@ -55,10 +53,7 @@ fun ProfileScreen(
     LaunchedEffect(Unit) {
         viewModel.uiEvent.collect { event ->
             when (event) {
-                is UiEvent.ShowSnackbar -> snackbarHostState.showSnackbar(
-                    event.message,
-                    duration = SnackbarDuration.Short
-                )
+                is UiEvent.ShowSnackbar -> launchSnackbar(snackbarHostState, event.message)
                 is UiEvent.Navigate -> onLogout()
                 else -> Unit
             }
@@ -84,15 +79,15 @@ fun ProfileScreen(
                 LoadingState(Modifier.fillMaxWidth())
 
             state.user != null ->
-                ProfileViewContent(
-                    state = state,
-                    onChangePassword = onNavigateToChangePassword,
-                    onLogout = { showLogoutDialog = true },
-                    onDeleteAccount = { showDeleteAccountDialog = true },
-                    onNavigateToAnalytics = onNavigateToAnalytics,
-                    onNavigateToHelp = onNavigateToHelp,
+                ProfileMenu(
+                    isAdmin = state.user?.type == OrganizationType.ADMIN,
                     onNavigateToAccountDetail = onNavigateToAccountDetail,
-                    onNavigateToSettings = onNavigateToSettings
+                    onNavigateToAnalytics = onNavigateToAnalytics,
+                    onNavigateToSettings = onNavigateToSettings,
+                    onNavigateToHelp = onNavigateToHelp,
+                    onNavigateToChangePassword = onNavigateToChangePassword,
+                    onLogout = { showLogoutDialog = true },
+                    onDeleteAccount = { showDeleteAccountDialog = true }
                 )
 
             else ->
@@ -114,9 +109,9 @@ fun ProfileScreen(
         )
     }
 
-    // These dialogs stay open (confirm spinning) until their call settles.
+    // The photo dialog stays open (confirm spinning) until the upload settles. Delete account stays open
+    // until the account is gone, when the screen leaves; a failure shows in the dialog.
     DismissWhenFinished(state.isUploadingAvatar) { showAvatarPickerDialog = false }
-    DismissWhenFinished(state.isDeletingAccount) { showDeleteAccountDialog = false }
 
     if (showAvatarPickerDialog) {
         PhotoPickerDialog(
@@ -129,89 +124,122 @@ fun ProfileScreen(
         )
     }
 
-    if (showDeleteAccountDialog) {
+    val user = state.user
+    if (showDeleteAccountDialog && user != null) {
         DeleteAccountDialog(
+            type = user.type,
             isLoading = state.isDeletingAccount,
-            onDismiss = { showDeleteAccountDialog = false },
+            error = state.deleteAccountError,
+            onPasswordEdited = { viewModel.onEvent(ProfileEvent.ClearDeleteAccountError) },
+            onDismiss = {
+                showDeleteAccountDialog = false
+                viewModel.onEvent(ProfileEvent.ClearDeleteAccountError)
+            },
             onConfirm = { password -> viewModel.onEvent(ProfileEvent.DeleteAccount(password)) }
         )
     }
 }
 
-/** Profile's rows, straight onto the brand sheet: account, analytics, help, settings and the account actions. */
+/**
+ * Profile's menu on the brand sheet, in groups: your organization, the app, your sign-in, and Delete account
+ * set apart at the end. Rows that open a screen end in a chevron; Log out and Delete account open a dialog.
+ */
 @Composable
-private fun ProfileViewContent(
-    state: ProfileState,
-    onChangePassword: () -> Unit,
+private fun ProfileMenu(
+    isAdmin: Boolean,
+    onNavigateToAccountDetail: () -> Unit,
+    onNavigateToAnalytics: () -> Unit,
+    onNavigateToSettings: () -> Unit,
+    onNavigateToHelp: () -> Unit,
+    onNavigateToChangePassword: () -> Unit,
     onLogout: () -> Unit,
-    onDeleteAccount: () -> Unit,
-    onNavigateToAnalytics: () -> Unit = {},
-    onNavigateToHelp: () -> Unit = {},
-    onNavigateToAccountDetail: () -> Unit = {},
-    onNavigateToSettings: () -> Unit = {}
+    onDeleteAccount: () -> Unit
 ) {
-    val user = state.user!!
+    val chevron: @Composable () -> Unit = { MenuRowTrailingIcon(Icons.Default.ChevronRight) }
+    val errorContainer = MaterialTheme.colorScheme.errorContainer
+    val error = MaterialTheme.colorScheme.error
 
-    DashboardActionCard(
-        icon = Icons.Default.Info,
-        title = stringResource(R.string.account_detail),
-        onClick = onNavigateToAccountDetail
-    )
-    // Admins have their own Statistics tab; the analytics screen reports
-    // reputation and pickup figures that only apply to an NGO or grocery.
-    if (user.type != OrganizationType.ADMIN) {
-        DashboardActionCard(
-            icon = Icons.Default.BarChart,
-            title = stringResource(R.string.label_analytics),
-            onClick = onNavigateToAnalytics
+    DashboardSection(title = "") {
+        MenuRow(
+            icon = Icons.Default.Storefront,
+            title = stringResource(R.string.account_detail),
+            subtitle = stringResource(R.string.profile_menu_account_subtitle),
+            onClick = onNavigateToAccountDetail,
+            trailing = chevron
+        )
+        // Admins have their own Stats tab; the analytics screen reports
+        // reputation and pickup figures that only apply to an NGO or grocery.
+        if (!isAdmin) {
+            MenuRowDivider()
+            MenuRow(
+                icon = Icons.Default.BarChart,
+                title = stringResource(R.string.label_analytics),
+                subtitle = stringResource(R.string.profile_menu_analytics_subtitle),
+                onClick = onNavigateToAnalytics,
+                trailing = chevron
+            )
+        }
+    }
+    DashboardSection(title = "") {
+        MenuRow(
+            icon = Icons.Default.Settings,
+            title = stringResource(R.string.settings),
+            subtitle = stringResource(R.string.profile_menu_settings_subtitle),
+            onClick = onNavigateToSettings,
+            trailing = chevron
+        )
+        MenuRowDivider()
+        MenuRow(
+            icon = Icons.AutoMirrored.Filled.HelpOutline,
+            title = stringResource(R.string.label_help_faq),
+            onClick = onNavigateToHelp,
+            trailing = chevron
         )
     }
-    DashboardActionCard(
-        icon = Icons.AutoMirrored.Filled.HelpOutline,
-        title = stringResource(R.string.label_help_faq),
-        onClick = onNavigateToHelp
-    )
-    DashboardActionCard(
-        icon = Icons.Default.Settings,
-        title = stringResource(R.string.settings),
-        onClick = onNavigateToSettings
-    )
-    DashboardActionCard(
-        icon = Icons.Default.Lock,
-        title = stringResource(R.string.label_change_password),
-        onClick = onChangePassword
-    )
-    DashboardActionCard(
-        icon = Icons.AutoMirrored.Filled.Logout,
-        title = stringResource(R.string.logout),
-        iconContainerColor = MaterialTheme.colorScheme.errorContainer,
-        iconTint = MaterialTheme.colorScheme.error,
-        titleColor = MaterialTheme.colorScheme.error,
-        onClick = onLogout
-    )
-    DashboardActionCard(
-        icon = Icons.Default.DeleteForever,
-        title = stringResource(R.string.label_delete_account),
-        iconContainerColor = MaterialTheme.colorScheme.errorContainer,
-        iconTint = MaterialTheme.colorScheme.error,
-        titleColor = MaterialTheme.colorScheme.error,
-        onClick = onDeleteAccount
-    )
+    DashboardSection(title = "") {
+        MenuRow(
+            icon = Icons.Default.Lock,
+            title = stringResource(R.string.label_change_password),
+            onClick = onNavigateToChangePassword,
+            trailing = chevron
+        )
+        MenuRowDivider()
+        MenuRow(
+            icon = Icons.AutoMirrored.Filled.Logout,
+            title = stringResource(R.string.logout),
+            iconContainerColor = errorContainer,
+            iconTint = error,
+            titleColor = error,
+            onClick = onLogout
+        )
+    }
+    // A wider gap, so closing the account is never a slip from the row above.
+    Spacer(Modifier.height(ListGap))
+    DashboardSection(title = "") {
+        MenuRow(
+            icon = Icons.Default.DeleteForever,
+            title = stringResource(R.string.label_delete_account),
+            subtitle = stringResource(R.string.profile_menu_delete_subtitle),
+            iconContainerColor = errorContainer,
+            iconTint = error,
+            titleColor = error,
+            onClick = onDeleteAccount
+        )
+    }
 }
 
 /**
- * Profile's gradient header: the avatar tile (the picture, or the role icon standing in for it),
- * the organization's name and its type and verification badges. It wraps its content, so it
- * grows with large text instead of clipping.
+ * Profile's gradient header: the avatar (the picture, or the initial, ringed in white) with its camera disc,
+ * the organization's name, and its type and verification badges. The avatar is the one button that changes the
+ * photo; the disc beside it takes taps too but isn't read separately. It wraps its content, so it grows with
+ * large text instead of clipping.
  */
 @Composable
 private fun ProfileHero(
     user: Organization,
-    isUploadingAvatar: Boolean = false,
-    onChangeAvatar: () -> Unit = {}
+    isUploadingAvatar: Boolean,
+    onChangeAvatar: () -> Unit
 ) {
-    val context = LocalContext.current
-    val changeAvatarLabel = stringResource(R.string.cd_change_avatar)
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -220,71 +248,44 @@ private fun ProfileHero(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(ListGap)
     ) {
-        // Tapping the avatar (or the role icon standing in for it) opens the
-        // photo picker; every role owns a profile picture, so it is always enabled.
         Box(contentAlignment = Alignment.BottomEnd) {
-            Box(
-                modifier = Modifier
-                    .size(ProfileAvatarSize)
-                    .clip(MaterialTheme.shapes.large)
-                    .background(OnBrandGradient.copy(alpha = Alpha.LogoDisc))
-                    .clickable(
-                        enabled = !isUploadingAvatar,
-                        onClickLabel = changeAvatarLabel,
-                        onClick = onChangeAvatar
-                    ),
-                contentAlignment = Alignment.Center
-            ) {
-                if (!user.profilePictureUrl.isNullOrBlank()) {
-                    AsyncImage(
-                        model = ImageRequest.Builder(context)
-                            .data(user.profilePictureUrl).crossfade(true).build(),
-                        contentDescription = stringResource(R.string.cd_profile_photo_of, user.name),
-                        modifier = Modifier.fillMaxSize(),
-                        contentScale = ContentScale.Crop
-                    )
-                } else {
-                    Icon(
-                        imageVector = when (user.type) {
-                            OrganizationType.GROCERY -> Icons.Default.Store
-                            OrganizationType.NGO -> Icons.Default.VolunteerActivism
-                            OrganizationType.ADMIN -> Icons.Default.AdminPanelSettings
-                        },
-                        contentDescription = stringResource(R.string.cd_org_type, user.type.name.lowercase()),
-                        modifier = Modifier.size(ProfileAvatarIconSize),
-                        tint = OnBrandGradient
-                    )
-                }
+            AvatarImage(
+                imageUrl = user.profilePictureUrl,
+                name = user.name,
+                size = ProfileAvatarSize,
+                backgroundColor = OnBrandGradient.copy(alpha = Alpha.LogoDisc),
+                textColor = OnBrandGradient,
+                borderColor = OnBrandGradient,
+                onClick = onChangeAvatar.takeUnless { isUploadingAvatar },
+                clickLabel = stringResource(R.string.cd_change_avatar)
+            )
 
-                if (isUploadingAvatar) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .background(MaterialTheme.colorScheme.scrim.copy(alpha = Alpha.Scrim)),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        InlineSpinner(color = OnBrandGradient)
-                    }
+            if (isUploadingAvatar) {
+                Box(
+                    modifier = Modifier
+                        .size(ProfileAvatarSize)
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.scrim.copy(alpha = Alpha.Scrim)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    InlineSpinner(color = OnBrandGradient)
                 }
             }
 
-            // Hangs half a gap past the tile's corner, as a badge does.
+            // Hangs half a gap past the avatar's edge, as a badge does.
             Box(
                 modifier = Modifier
                     .offset(x = ListGap / 2, y = ListGap / 2)
                     .size(ActionIconButtonSize)
                     .clip(CircleShape)
                     .background(OnBrandGradient)
-                    .clickable(
-                        enabled = !isUploadingAvatar,
-                        onClickLabel = changeAvatarLabel,
-                        onClick = onChangeAvatar
-                    ),
+                    .clearAndSetSemantics { }
+                    .clickable(enabled = !isUploadingAvatar, onClick = onChangeAvatar),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = Icons.Default.PhotoCamera,
-                    contentDescription = changeAvatarLabel,
+                    contentDescription = null,
                     modifier = Modifier.size(DetailIconSize),
                     // Brand teal rather than the theme's primary: the disc is white in both themes.
                     tint = BrandTeal
@@ -351,7 +352,7 @@ private fun LogoutDialog(
     ConfirmDialog(
         onDismiss = onDismiss,
         onConfirm = onConfirm,
-        title = stringResource(R.string.logout),
+        title = stringResource(R.string.title_logout_confirm),
         message = stringResource(R.string.msg_logout_confirm),
         confirmLabel = stringResource(R.string.logout),
         dismissLabel = stringResource(R.string.cancel),
@@ -366,20 +367,38 @@ private fun LogoutDialog(
 
 // ── Delete account dialog ────────────────────────────────────────────────────
 
+/**
+ * Asks for the password before closing the account, and says what closing ends for this [type] of
+ * organization (from the server's `CloseAccountAsync`). A wrong password shows under the field as [error], and
+ * the dialog stays open with what was typed. Its body scrolls, so large text never pushes the buttons off.
+ */
 @Composable
 private fun DeleteAccountDialog(
+    type: OrganizationType,
     isLoading: Boolean,
+    error: String?,
+    onPasswordEdited: () -> Unit,
     onDismiss: () -> Unit,
     onConfirm: (String) -> Unit
 ) {
     var password by remember { mutableStateOf("") }
+    val effects = buildList {
+        when (type) {
+            OrganizationType.GROCERY -> {
+                add(R.string.delete_effect_listings)
+                add(R.string.delete_effect_ngo_requests_rejected)
+            }
+            OrganizationType.NGO -> add(R.string.delete_effect_requests_cancelled)
+            OrganizationType.ADMIN -> Unit
+        }
+        add(R.string.delete_effect_sign_in)
+    }
 
     ConfirmDialog(
         onDismiss = onDismiss,
         onConfirm = { if (password.isNotBlank()) onConfirm(password) },
         icon = Icons.Default.DeleteForever,
-        title = stringResource(R.string.label_delete_account),
-        message = stringResource(R.string.msg_delete_account_warning),
+        title = stringResource(R.string.title_delete_account_confirm),
         confirmLabel = stringResource(R.string.label_delete_account),
         dismissLabel = stringResource(R.string.cancel),
         isDestructive = true,
@@ -388,16 +407,51 @@ private fun DeleteAccountDialog(
         dismissEnabled = !isLoading,
         dismissible = !isLoading
     ) {
-        ClearChainTextField(
-            value = password,
-            onValueChange = { password = it },
-            label = stringResource(R.string.label_confirm_password),
-            keyboardType = KeyboardType.Password,
-            imeAction = ImeAction.Done,
-            isPassword = true,
-            unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
-            modifier = Modifier.fillMaxWidth(),
-            enabled = !isLoading
+        Column(
+            modifier = Modifier.verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(CardPadding)
+        ) {
+            Text(
+                text = stringResource(R.string.msg_delete_account_warning),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Column(verticalArrangement = Arrangement.spacedBy(LabelGap)) {
+                effects.forEach { BulletLine(stringResource(it)) }
+            }
+            ClearChainTextField(
+                value = password,
+                onValueChange = {
+                    password = it
+                    if (error != null) onPasswordEdited()
+                },
+                label = stringResource(R.string.label_confirm_password),
+                keyboardType = KeyboardType.Password,
+                imeAction = ImeAction.Done,
+                isPassword = true,
+                isError = error != null,
+                errorMessage = error,
+                unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
+                modifier = Modifier.fillMaxWidth(),
+                enabled = !isLoading
+            )
+        }
+    }
+}
+
+/** One line of a dialog's list, after a bullet, in the dialog message's style. */
+@Composable
+private fun BulletLine(text: String) {
+    Row(horizontalArrangement = Arrangement.spacedBy(IconGap)) {
+        Text(
+            text = "•",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Text(
+            text = text,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
 }

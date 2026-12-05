@@ -45,6 +45,8 @@ data class ProfileState(
     val isSavingProfile: Boolean = false,
 
     val isDeletingAccount: Boolean = false,
+    /** Why the account wasn't deleted, shown in the delete dialog until the password changes. */
+    val deleteAccountError: String? = null,
     val isLoggingOut: Boolean = false,
 
     val isUploadingAvatar: Boolean = false

@@ -513,7 +513,12 @@
     <string name="error_password_rules">Đáp ứng cả ba yêu cầu</string>
     <string name="error_current_password_incorrect">Mật khẩu hiện tại không đúng</string>
     <string name="label_delete_account">Xóa tài khoản</string>
-    <string name="label_confirm_password">Xác nhận mật khẩu của bạn</string>
+    <string name="profile_menu_account_subtitle">Những gì các tổ chức khác thấy</string>
+    <string name="profile_menu_analytics_subtitle">Lượt lấy hàng và tác động của bạn</string>
+    <string name="profile_menu_settings_subtitle">Giao diện, ngôn ngữ và thông báo</string>
+    <string name="profile_menu_delete_subtitle">Đóng tài khoản vĩnh viễn</string>
+    <string name="label_confirm_password">Nhập mật khẩu để xác nhận</string>
+    <string name="error_incorrect_password">Mật khẩu không đúng</string>
 
     <!-- Photo preview -->
     <string name="action_retake">Chụp lại</string>
@@ -527,8 +532,14 @@
 
     <!-- Profile -->
     <string name="action_change">Thay đổi</string>
-    <string name="msg_delete_account_warning">Thao tác này không thể hoàn tác và bạn sẽ không thể đăng nhập lại. Tin đăng và các yêu cầu lấy hàng đang mở của bạn sẽ bị hủy. Hồ sơ và các lần lấy hàng đã hoàn tất vẫn được lưu lại để đối soát.</string>
-    <string name="msg_logout_confirm">Bạn có chắc chắn muốn đăng xuất không?</string>
+    <string name="msg_delete_account_warning">Thao tác này không thể hoàn tác.</string>
+    <string name="title_delete_account_confirm">Xóa tài khoản của bạn?</string>
+    <string name="delete_effect_listings">Tin đăng của bạn bị gỡ.</string>
+    <string name="delete_effect_ngo_requests_rejected">Các yêu cầu đang mở từ các tổ chức bị từ chối.</string>
+    <string name="delete_effect_requests_cancelled">Các yêu cầu lấy hàng đang mở của bạn bị hủy, và thực phẩm được mở lại cho các tổ chức khác.</string>
+    <string name="delete_effect_sign_in">Bạn không thể đăng nhập lại. Các lượt lấy hàng đã hoàn tất vẫn được lưu lại.</string>
+    <string name="msg_logout_confirm">Bạn sẽ cần email và mật khẩu để đăng nhập lại.</string>
+    <string name="title_logout_confirm">Đăng xuất?</string>
 
     <!-- Request Detail -->
     <string name="action_mark_ready">Đánh dấu sẵn sàng</string>
@@ -629,7 +640,6 @@
     <string name="label_verified_badge">Đã xác minh</string>
     <string name="label_pending_review_badge">Đang xem xét</string>
     <string name="label_rejected_badge">Bị từ chối</string>
-    <string name="cd_profile_photo_of">Ảnh hồ sơ của %1$s</string>
     <string name="label_change_avatar">Đổi ảnh đại diện</string>
     <string name="msg_avatar_source">Chụp ảnh mới hoặc chọn một ảnh từ thư viện để làm ảnh đại diện.</string>
     <string name="msg_use_this_avatar">Dùng ảnh này làm ảnh đại diện?</string>
@@ -933,7 +943,6 @@
     <string name="sort_expiring_later">Hết hạn muộn hơn</string>
 
     <!-- Admin activity titles and descriptions -->
-    <string name="cd_org_type">Tổ chức %1$s</string>
     <string name="error_delete_listing_failed">Không thể xóa danh sách</string>
 
     <string name="error_load_inventory">Không thể tải tồn kho</string>

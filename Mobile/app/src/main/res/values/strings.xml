@@ -566,8 +566,13 @@
     <string name="password_rule_not_met">Not met</string>
     <string name="error_password_rules">Meet all three rules</string>
     <string name="error_current_password_incorrect">Current password is incorrect</string>
-    <string name="label_delete_account">Delete Account</string>
-    <string name="label_confirm_password">Confirm your password</string>
+    <string name="label_delete_account">Delete account</string>
+    <string name="profile_menu_account_subtitle">What other organizations see</string>
+    <string name="profile_menu_analytics_subtitle">Your pickups and impact</string>
+    <string name="profile_menu_settings_subtitle">Theme, language and notifications</string>
+    <string name="profile_menu_delete_subtitle">Close it for good</string>
+    <string name="label_confirm_password">Enter your password to confirm</string>
+    <string name="error_incorrect_password">Incorrect password</string>
 
     <!-- Photo preview -->
     <string name="action_retake">Retake</string>
@@ -581,8 +586,14 @@
 
     <!-- Profile -->
     <string name="action_change">Change</string>
-    <string name="msg_delete_account_warning">This can\'t be undone, and you won\'t be able to sign in again. Your listings and open pickup requests will be cancelled. Your profile and completed pickups are kept for audit purposes.</string>
-    <string name="msg_logout_confirm">Are you sure you want to log out?</string>
+    <string name="msg_delete_account_warning">This can\'t be undone.</string>
+    <string name="title_delete_account_confirm">Delete your account?</string>
+    <string name="delete_effect_listings">Your listings are removed.</string>
+    <string name="delete_effect_ngo_requests_rejected">Open requests from NGOs are rejected.</string>
+    <string name="delete_effect_requests_cancelled">Your open pickup requests are cancelled, and their food goes back on offer.</string>
+    <string name="delete_effect_sign_in">You can\'t sign in again. Completed pickups stay on record.</string>
+    <string name="msg_logout_confirm">You\'ll need your email and password to sign in again.</string>
+    <string name="title_logout_confirm">Log out?</string>
 
     <!-- Request Detail -->
     <string name="action_mark_ready">Mark as ready</string>
@@ -714,7 +725,6 @@
     <string name="label_verified_badge">Verified</string>
     <string name="label_pending_review_badge">Pending review</string>
     <string name="label_rejected_badge">Rejected</string>
-    <string name="cd_profile_photo_of">Profile photo of %1$s</string>
     <string name="label_change_avatar">Change Profile Photo</string>
     <string name="msg_avatar_source">Take a new photo or choose one from your gallery to use as your profile picture.</string>
     <string name="msg_use_this_avatar">Use this as your profile photo?</string>
@@ -1040,7 +1050,6 @@
     <string name="sort_expiring_later">Expiring Later</string>
 
     <!-- Admin activity titles and descriptions -->
-    <string name="cd_org_type">%1$s organization</string>
     <string name="error_delete_listing_failed">Failed to delete listing</string>
 
     <string name="error_load_inventory">Failed to load inventory</string>

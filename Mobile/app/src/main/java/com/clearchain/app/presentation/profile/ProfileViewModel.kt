@@ -64,6 +64,9 @@ class ProfileViewModel @Inject constructor(
             is ProfileEvent.DeleteAccount ->
                 deleteAccount(event.password)
 
+            ProfileEvent.ClearDeleteAccountError ->
+                _state.update { it.copy(deleteAccountError = null) }
+
             ProfileEvent.Logout -> logout()
 
             ProfileEvent.StartEdit -> startEdit()
@@ -372,7 +375,7 @@ class ProfileViewModel @Inject constructor(
     private fun deleteAccount(password: String) {
         if (_state.value.isDeletingAccount) return
         // Marked before launching, so a second tap can't send the request twice.
-        _state.update { it.copy(isDeletingAccount = true, error = null) }
+        _state.update { it.copy(isDeletingAccount = true, deleteAccountError = null, error = null) }
         viewModelScope.launch {
             try {
                 authApi.deleteAccount(DeleteAccountRequest(password))
@@ -383,12 +386,13 @@ class ProfileViewModel @Inject constructor(
                 Toast.makeText(context, R.string.snack_account_deleted, Toast.LENGTH_LONG).show()
                 _uiEvent.send(UiEvent.Navigate("logout"))
             } catch (e: Exception) {
-                _state.update { it.copy(isDeletingAccount = false) }
-                val msg = ApiErrorUtils.messageOr(
-                    e,
-                    context.getString(R.string.error_delete_account_failed)
-                )
-                _uiEvent.send(UiEvent.ShowSnackbar(msg))
+                // Shown in the dialog, which stays open: a snackbar would sit under its scrim.
+                val msg = if ((e as? HttpException)?.code() == HTTP_BAD_REQUEST) {
+                    context.getString(R.string.error_incorrect_password)
+                } else {
+                    ApiErrorUtils.messageOr(e, context.getString(R.string.error_delete_account_failed))
+                }
+                _state.update { it.copy(isDeletingAccount = false, deleteAccountError = msg) }
             }
         }
     }
