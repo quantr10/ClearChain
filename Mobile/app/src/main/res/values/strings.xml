@@ -666,9 +666,27 @@
     <!-- Public Profile stats -->
     <string name="profile_detail_no_reviews">No pickup reviews yet</string>
     <plurals name="profile_rating_summary">
-        <item quantity="one">%1$s rating - %2$d review</item>
-        <item quantity="other">%1$s rating - %2$d reviews</item>
+        <item quantity="one">%1$s · %2$d review</item>
+        <item quantity="other">%1$s · %2$d reviews</item>
     </plurals>
+    <plurals name="cd_rating_summary">
+        <item quantity="one">Rated %1$s from %2$d review</item>
+        <item quantity="other">Rated %1$s from %2$d reviews</item>
+    </plurals>
+    <string name="profile_no_reviews">No reviews yet</string>
+    <string name="profile_joined">Joined %1$s</string>
+    <string name="profile_contact_person">%1$s · contact person</string>
+    <plurals name="profile_impact_pickups">
+        <item quantity="one">pickup completed</item>
+        <item quantity="other">pickups completed</item>
+    </plurals>
+    <string name="profile_impact_food_given">food given</string>
+    <string name="profile_impact_food_distributed">food distributed</string>
+    <plurals name="profile_impact_meals">
+        <item quantity="one">meal</item>
+        <item quantity="other">meals</item>
+    </plurals>
+    <string name="profile_impact_none">No completed pickups yet</string>
     <string name="profile_section_impact">Impact</string>
     <string name="profile_stat_joined_since">Joined since</string>
     <string name="profile_stat_orders_processed">Orders processed</string>
@@ -677,7 +695,7 @@
 
     <!-- Profile view sections -->
     <string name="section_contact">Contact</string>
-    <string name="section_location_hours">Location &amp; Hours</string>
+    <string name="section_location_hours">Location and hours</string>
     <string name="section_team_members">Team Members</string>
     <string name="label_not_set">Not set</string>
     <string name="label_analytics">Analytics</string>
@@ -687,7 +705,7 @@
     <string name="label_invite_team_member">Invite Team Member</string>
     <string name="label_coming_soon">Coming soon</string>
     <string name="label_verified_badge">Verified</string>
-    <string name="label_pending_review_badge">Pending Review</string>
+    <string name="label_pending_review_badge">Pending review</string>
     <string name="label_rejected_badge">Rejected</string>
     <string name="cd_profile_photo_of">Profile photo of %1$s</string>
     <string name="label_change_avatar">Change Profile Photo</string>

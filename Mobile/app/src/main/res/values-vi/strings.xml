@@ -610,7 +610,7 @@
 
     <!-- Profile view sections -->
     <string name="section_contact">Liên hệ</string>
-    <string name="section_location_hours">Địa điểm &amp; Giờ hoạt động</string>
+    <string name="section_location_hours">Địa điểm và giờ hoạt động</string>
     <string name="section_team_members">Thành viên</string>
     <string name="label_not_set">Chưa đặt</string>
     <string name="label_analytics">Phân tích</string>
@@ -1019,8 +1019,23 @@
     <string name="error_opening_time_required">Giờ mở cửa là bắt buộc</string>
     <string name="error_closing_time_required">Giờ đóng cửa là bắt buộc</string>
     <plurals name="profile_rating_summary">
-        <item quantity="other">%1$s điểm - %2$d đánh giá</item>
+        <item quantity="other">%1$s · %2$d đánh giá</item>
     </plurals>
+    <plurals name="cd_rating_summary">
+        <item quantity="other">Được đánh giá %1$s từ %2$d lượt</item>
+    </plurals>
+    <string name="profile_no_reviews">Chưa có đánh giá</string>
+    <string name="profile_joined">Tham gia %1$s</string>
+    <string name="profile_contact_person">%1$s · người liên hệ</string>
+    <plurals name="profile_impact_pickups">
+        <item quantity="other">lượt lấy hàng hoàn tất</item>
+    </plurals>
+    <string name="profile_impact_food_given">thực phẩm đã trao</string>
+    <string name="profile_impact_food_distributed">thực phẩm đã phân phối</string>
+    <plurals name="profile_impact_meals">
+        <item quantity="other">bữa ăn</item>
+    </plurals>
+    <string name="profile_impact_none">Chưa có lượt lấy hàng nào hoàn tất</string>
     <string name="profile_detail_no_reviews">Chưa có đánh giá lượt lấy hàng</string>
 
     <!-- ── Screen titles (in-content back bar) ── -->

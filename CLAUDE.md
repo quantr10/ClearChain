@@ -146,6 +146,11 @@ The package is `com.clearchain.app`, split into `data` / `domain` / `presentatio
   - **Menus.** A grouped menu (Settings, Profile) is a `DashboardSection` with a blank title holding
     `MenuRow`s split by `MenuRowDivider`. A row that opens a screen ends in a chevron
     (`MenuRowTrailingIcon`); one that opens a dialog has none.
+  - **Organization page.** Account details and the public profile draw one page,
+    `OrganizationProfileSections`, from `OrganizationProfileInfo` (mapped from `Organization` or
+    `PublicProfileData`): the header card, About, Location and hours, Contact, and Impact for visitors.
+    The owner sees "Not set" for a blank; a visitor sees blanks left out. Only groceries have a rating
+    line or pickup instructions. The header grows with its content, so it never leaves an empty band.
   - **Maps.** Every map is a `ClearChainMap`, which follows the app's theme (Settings can override the
     system's). A search area is drawn with `SearchAreaCircle` and framed with `searchAreaZoom`, which
     fits the whole circle.
