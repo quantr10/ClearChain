@@ -1,0 +1,104 @@
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+<style>
+.light { --bg:#fafafa; --surf:#fff; --on:#111827; --var:#6b7280; --ov:#e5e7eb; --sv:#f3f4f6; --pri:#0d9488; --onpri:#fff; --pc:#f0fdfa; --err:#dc2626; --onerr:#fff; --ec:#fee2e2; }
+.dark  { --bg:#0f172a; --surf:#1e293b; --on:#f1f5f9; --var:#94a3b8; --ov:#334155; --sv:#334155; --pri:#2dd4bf; --onpri:#003733; --pc:#0f766e; --err:#fca5a5; --onerr:#601410; --ec:#7f1d1d; }
+.ph { width:360px; height:640px; zoom:.7; overflow:hidden; border:1px solid #9ca3af; border-radius:22px; font-family:Roboto, system-ui, sans-serif; background:var(--bg); color:var(--on); display:flex; flex-direction:column; font-size:12px; line-height:16px; text-align:left; flex:none; position:relative; }
+.ph * { box-sizing:border-box; } .ph .material-icons { font-size:18px; line-height:1; flex:none; }
+.sb { height:24px; display:flex; justify-content:space-between; align-items:center; padding:0 14px; font-size:12px; flex:none; }
+.gest { height:20px; flex:none; display:flex; align-items:center; justify-content:center; background:var(--surf); }
+.gest::after { content:""; width:108px; height:4px; border-radius:2px; background:var(--var); opacity:.8; }
+.scroll { flex:1; min-height:0; overflow:hidden; display:flex; flex-direction:column; gap:8px; padding:8px 16px 0; }
+.tr { display:flex; align-items:center; gap:12px; min-height:36px; padding:6px 16px; flex:none; }
+.tr .t { flex:1; min-width:0; font-size:16px; line-height:24px; font-weight:600; }
+.back { width:36px; height:36px; border-radius:50%; background:var(--sv); color:var(--var); display:flex; align-items:center; justify-content:center; flex:none; }
+.crd { background:var(--surf); border-radius:14px; box-shadow:0 1px 2px rgba(0,0,0,.2), 0 1px 3px 1px rgba(0,0,0,.07); padding:12px; display:flex; flex-direction:column; gap:6px; flex:none; }
+.dark .crd { box-shadow:0 1px 2px rgba(0,0,0,.4); }
+.fl { display:flex; flex-direction:column; gap:4px; }
+.fl .lb { font-weight:500; }
+.field { min-height:32px; border:1px solid var(--ov); border-radius:14px; display:flex; align-items:center; gap:6px; padding:6px 8px; font-weight:500; }
+.field .material-icons { color:var(--var); } .field .end { margin-left:auto; }
+.field.bad { border-color:var(--err); }
+.msg { color:var(--err); font-size:12px; padding-left:4px; font-weight:500; }
+.rules { display:flex; flex-direction:column; gap:2px; padding-left:4px; }
+.rules div { display:flex; gap:4px; align-items:center; color:var(--var); }
+.rules .ok { color:var(--pri); }
+.rules .material-icons { font-size:14px; }
+.bar { flex:none; background:var(--surf); border-top:1px solid var(--ov); padding:8px 16px; display:flex; flex-direction:column; gap:6px; }
+.fix { color:var(--err); font-weight:500; display:flex; gap:4px; align-items:center; justify-content:center; }
+.fix .material-icons { font-size:14px; }
+.btn { min-height:32px; border-radius:10px; background:var(--pri); color:var(--onpri); font-weight:500; display:flex; align-items:center; justify-content:center; gap:6px; padding:4px 12px; }
+.btn.e { background:var(--err); color:var(--onerr); }
+.obtn { min-height:32px; border-radius:10px; border:1px solid var(--ov); background:var(--surf); color:var(--pri); font-weight:500; display:flex; align-items:center; justify-content:center; padding:4px 12px; }
+.ghost { flex:1; background:var(--bg); }
+.scrim { position:absolute; inset:0; background:rgba(0,0,0,.32); display:flex; align-items:center; justify-content:center; padding:20px; }
+.dlg { background:var(--surf); border-radius:28px; padding:24px; display:flex; flex-direction:column; gap:12px; width:100%; }
+.dlg .ic { align-self:center; color:var(--err); font-size:24px !important; }
+.dlg .dt { font-size:22px; line-height:28px; font-weight:600; text-align:center; color:var(--err); }
+.dlg .dm { font-size:14px; line-height:20px; color:var(--var); }
+.dlg ul { margin:0; padding-left:18px; font-size:14px; line-height:20px; color:var(--var); display:flex; flex-direction:column; gap:4px; }
+.dlg .db { display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap; }
+.row { display:flex; gap:14px; flex-wrap:wrap; align-items:flex-start; margin:10px 0 24px; }
+.cap { font-size:12px; color:var(--text-secondary); margin:4px 0 0 2px; max-width:252px; line-height:16px; }
+</style>
+
+<h2>Log out, Delete account, and the Change password screen</h2>
+<p class="subtitle">Both dialogs keep the app's dialog shell. Delete account says what closing ends for your role, and stays open on a wrong password.</p>
+
+<div class="row">
+
+<div><div class="ph light">
+  <div class="sb"><span>10:15</span><span class="material-icons" style="font-size:13px">signal_cellular_alt</span></div>
+  <div class="ghost"></div><div class="gest"></div>
+  <div class="scrim"><div class="dlg">
+    <span class="material-icons ic">logout</span>
+    <div class="dt">Log out?</div>
+    <div class="dm">You'll need your email and password to sign in again.</div>
+    <div class="db"><div class="obtn">Cancel</div><div class="btn e">Log out</div></div>
+  </div></div>
+</div>
+<p class="cap"><b>Log out.</b> The title asks the question, and the message says what it costs. The button spins until the session ends.</p></div>
+
+<div><div class="ph light">
+  <div class="sb"><span>10:15</span><span class="material-icons" style="font-size:13px">signal_cellular_alt</span></div>
+  <div class="ghost"></div><div class="gest"></div>
+  <div class="scrim"><div class="dlg">
+    <span class="material-icons ic">delete_forever</span>
+    <div class="dt">Delete your account?</div>
+    <div class="dm">This can't be undone.</div>
+    <ul><li>Your listings are removed.</li><li>Open requests from NGOs are rejected.</li><li>You can't sign in again. Completed pickups stay on record.</li></ul>
+    <div class="fl"><span class="lb">Enter your password to confirm</span><div class="field bad">••••••••<span class="material-icons end">visibility_off</span></div><div class="msg">Incorrect password</div></div>
+    <div class="db"><div class="obtn">Cancel</div><div class="btn e">Delete account</div></div>
+  </div></div>
+</div>
+<p class="cap"><b>A grocery, after a wrong password.</b> The dialog stays open with the error under the field. Delete account is enabled once there's a password. The body scrolls when large text needs it.</p></div>
+
+<div><div class="ph light">
+  <div class="sb"><span>10:15</span><span class="material-icons" style="font-size:13px">signal_cellular_alt</span></div>
+  <div class="ghost"></div><div class="gest"></div>
+  <div class="scrim"><div class="dlg">
+    <span class="material-icons ic">delete_forever</span>
+    <div class="dt">Xóa tài khoản của bạn?</div>
+    <div class="dm">Thao tác này không thể hoàn tác.</div>
+    <ul><li>Các yêu cầu lấy hàng đang mở của bạn bị hủy, và thực phẩm được mở lại cho các tổ chức khác.</li><li>Bạn không thể đăng nhập lại. Các lượt lấy hàng đã hoàn tất vẫn được lưu lại.</li></ul>
+    <div class="fl"><span class="lb">Nhập mật khẩu để xác nhận</span><div class="field">&nbsp;<span class="material-icons end">visibility_off</span></div></div>
+    <div class="db"><div class="obtn">Hủy</div><div class="btn e" style="opacity:.38">Xóa tài khoản</div></div>
+  </div></div>
+</div>
+<p class="cap"><b>An NGO, in Vietnamese.</b> An admin's dialog has only the last line, because admins have no listings or requests.</p></div>
+
+<div><div class="ph dark">
+  <div class="sb"><span>10:16</span><span class="material-icons" style="font-size:13px">signal_cellular_alt</span></div>
+  <div class="tr"><div class="back"><span class="material-icons">arrow_back</span></div><div class="t">Đổi mật khẩu</div></div>
+  <div class="scroll">
+    <div class="crd"><div class="fl"><span class="lb">Mật khẩu hiện tại</span><div class="field">••••••••<span class="material-icons end">visibility_off</span></div></div></div>
+    <div class="crd"><div class="fl"><span class="lb">Mật khẩu mới</span><div class="field">••••••••••<span class="material-icons end">visibility_off</span></div>
+      <div class="rules"><div class="ok"><span class="material-icons">check_circle</span>Ít nhất 8 ký tự</div><div class="ok"><span class="material-icons">check_circle</span>Có chữ in hoa và chữ thường</div><div class="ok"><span class="material-icons">check_circle</span>Có ít nhất một số</div></div></div></div>
+    <div class="crd"><div class="fl"><span class="lb">Xác nhận mật khẩu mới</span><div class="field bad">•••••••••<span class="material-icons end">visibility_off</span></div><div class="msg">Mật khẩu không khớp</div></div></div>
+  </div>
+  <div class="bar"><div class="fix"><span class="material-icons">error</span>Sửa 1 trường để đổi mật khẩu</div><div class="btn"><span class="material-icons">lock</span>Đổi mật khẩu</div></div>
+  <div class="gest"></div>
+</div>
+<p class="cap"><b>Change password, dark, Vietnamese, after a press with a mismatch.</b> The rules tick as you type, and the button stays enabled. A press with problems marks them, as the other forms do.</p></div>
+
+</div>

@@ -1,0 +1,249 @@
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+<style>
+.light { --bg:#fafafa; --surf:#fff; --on:#111827; --var:#6b7280; --ov:#e5e7eb; --sv:#f3f4f6; --pri:#0d9488; --onpri:#fff; --pc:#f0fdfa; --opc:#0f766e; --err:#dc2626; --ec:#fee2e2; }
+.ph { width:360px; height:640px; zoom:.7; overflow:hidden; border:1px solid #9ca3af; border-radius:22px; font-family:Roboto, system-ui, sans-serif; background:var(--bg); color:var(--on); display:flex; flex-direction:column; font-size:12px; line-height:16px; text-align:left; flex:none; }
+.ph * { box-sizing:border-box; } .ph .material-icons { font-size:18px; line-height:1; flex:none; }
+.sb { height:24px; display:flex; justify-content:space-between; align-items:center; padding:0 14px; font-size:12px; flex:none; }
+.sb.w { color:#fff; background:#0d9488; }
+.gest { height:20px; flex:none; display:flex; align-items:center; justify-content:center; background:var(--surf); }
+.gest::after { content:""; width:108px; height:4px; border-radius:2px; background:var(--var); opacity:.8; }
+.grad { background:linear-gradient(#0d9488, #16a34a); color:#fff; flex:none; padding:12px 16px 28px; display:flex; flex-direction:column; align-items:center; gap:8px; }
+.hav { width:64px; height:64px; border-radius:16px; background:rgba(255,255,255,.2); display:flex; align-items:center; justify-content:center; position:relative; }
+.hav.round { border-radius:50%; }
+.hav .material-icons { font-size:32px; }
+.cam { position:absolute; right:-6px; bottom:-6px; width:24px; height:24px; border-radius:50%; background:#fff; color:#0d9488; display:flex; align-items:center; justify-content:center; }
+.cam .material-icons { font-size:14px; }
+.hname { font-size:24px; line-height:32px; font-weight:700; }
+.hb { display:flex; gap:8px; }
+.hb span { background:rgba(255,255,255,.2); border-radius:6px; padding:4px 10px; font-weight:600; display:flex; align-items:center; gap:3px; }
+.hb .material-icons { font-size:12px; }
+.sheet { background:var(--bg); border-radius:28px 28px 0 0; margin-top:-16px; flex:1; min-height:0; overflow:hidden; padding:16px 16px 0; display:flex; flex-direction:column; gap:8px; }
+.scroll { flex:1; min-height:0; overflow:hidden; display:flex; flex-direction:column; gap:8px; padding:8px 16px 0; }
+.tr { display:flex; align-items:center; gap:12px; min-height:36px; padding:6px 16px; flex:none; }
+.tr .t { flex:1; min-width:0; font-size:16px; line-height:24px; font-weight:600; }
+.back { width:36px; height:36px; border-radius:50%; background:var(--sv); color:var(--var); display:flex; align-items:center; justify-content:center; flex:none; }
+.aib { width:32px; height:32px; border-radius:50%; background:var(--sv); color:var(--var); display:flex; align-items:center; justify-content:center; flex:none; }
+.crd { background:var(--surf); border-radius:14px; box-shadow:0 1px 2px rgba(0,0,0,.2), 0 1px 3px 1px rgba(0,0,0,.07); padding:12px; display:flex; flex-direction:column; gap:6px; flex:none; }
+.crd.flush { padding:0; gap:0; border-radius:16px; }
+.ct { font-weight:700; font-size:12px; }
+.cdr { display:flex; align-items:flex-start; gap:6px; font-weight:600; }
+.cdr .material-icons { font-size:14px; margin-top:1px; color:var(--var); }
+.cdr .link { color:var(--pri); }
+.mut { color:var(--var); font-weight:400; }
+.mrow { display:flex; align-items:center; gap:12px; padding:10px 12px; min-height:48px; }
+.mrow + .mrow { border-top:1px solid var(--ov); }
+.tile { width:36px; height:36px; border-radius:12px; background:var(--pc); color:var(--pri); display:flex; align-items:center; justify-content:center; flex:none; }
+.tile.e { background:var(--ec); color:var(--err); }
+.mrow .tx { flex:1; min-width:0; display:flex; flex-direction:column; }
+.mrow .tt { font-size:14px; line-height:20px; font-weight:600; }
+.mrow .tt.e { color:var(--err); }
+.mrow .chev { color:var(--var); opacity:.5; }
+.acard { background:var(--surf); border-radius:16px; box-shadow:0 1px 2px rgba(0,0,0,.2); display:flex; align-items:center; gap:12px; padding:12px; flex:none; }
+.acard .tile { width:48px; height:48px; }
+.acard .tt { flex:1; font-size:14px; font-weight:600; }
+.acard .tt.e { color:var(--err); }
+.hdr { display:flex; gap:12px; align-items:center; }
+.av { width:56px; height:56px; border-radius:50%; background:var(--pc); color:var(--opc); font-size:20px; font-weight:700; display:flex; align-items:center; justify-content:center; flex:none; }
+.nm { font-size:16px; line-height:24px; font-weight:600; }
+.badge { display:inline-flex; align-items:center; gap:3px; border-radius:6px; padding:4px 10px; font-weight:600; font-size:12px; white-space:nowrap; }
+.badge .material-icons { font-size:12px; }
+.b-neu { background:var(--sv); color:var(--on); }
+.b-ok { background:#dcfce7; color:#166534; }
+.bl { display:flex; gap:6px; flex-wrap:wrap; }
+.star { color:#f59e0b; }
+.nav { flex:none; min-height:60px; background:var(--surf); border-top:1px solid var(--ov); display:flex; }
+.nav div { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; color:var(--var); font-size:12px; font-weight:500; }
+.nav .i { width:48px; height:26px; border-radius:13px; display:flex; align-items:center; justify-content:center; }
+.nav .sel { color:var(--on); font-weight:600; } .nav .sel .i { background:color-mix(in srgb, var(--pri) 10%, transparent); color:var(--pri); }
+.fl { display:flex; flex-direction:column; gap:4px; }
+.fl .lb { font-weight:500; }
+.field { min-height:32px; border:1px solid var(--ov); border-radius:14px; display:flex; align-items:center; gap:6px; padding:6px 8px; font-weight:500; }
+.field .material-icons { color:var(--var); }
+.bar { flex:none; background:var(--surf); border-top:1px solid var(--ov); padding:8px 16px; display:flex; gap:8px; }
+.btn { flex:1; min-height:32px; border-radius:10px; background:var(--pri); color:var(--onpri); font-weight:500; display:flex; align-items:center; justify-content:center; gap:6px; }
+.more { text-align:center; color:var(--var); font-size:11px; padding:2px 0; }
+.pair { display:flex; gap:14px; flex-wrap:wrap; margin-top:10px; }
+.cap { font-size:12px; color:var(--text-secondary); margin:4px 0 0 2px; max-width:252px; }
+.option .content p { max-width:640px; }
+</style>
+
+<h2>How should the account screens fit together?</h2>
+<p class="subtitle">Walmart's own Profile tab and Account details, light, English, 360×640. The public profile follows Account details in A and B.</p>
+
+<div class="options">
+
+<!-- ── A ─────────────────────────────────────────────────────────────── -->
+<div class="option" data-choice="a" onclick="toggleSelect(this)">
+<div class="letter">A</div>
+<div class="content">
+<h3>One profile page, two viewers (my pick)</h3>
+<p>Profile becomes a short menu in groups. Account details shows your organization the way others see it, with a pencil to edit. The public profile uses the same page, with contact buttons, track record and "More from this store". The routes don't change.</p>
+<div class="pair">
+<div>
+<div class="ph light">
+  <div class="sb w"><span>10:43</span><span class="material-icons" style="font-size:13px">signal_cellular_alt</span></div>
+  <div class="grad">
+    <div class="hav round"><span class="material-icons">store</span><div class="cam"><span class="material-icons">photo_camera</span></div></div>
+    <div class="hname">Walmart</div>
+    <div class="hb"><span>Grocery</span><span><i class="material-icons">check_circle</i>Verified</span></div>
+  </div>
+  <div class="sheet">
+    <div class="crd flush">
+      <div class="mrow"><div class="tile"><span class="material-icons">storefront</span></div><div class="tx"><span class="tt">Account details</span><span class="mut">What other organizations see</span></div><span class="material-icons chev">chevron_right</span></div>
+      <div class="mrow"><div class="tile"><span class="material-icons">bar_chart</span></div><div class="tx"><span class="tt">Analytics</span></div><span class="material-icons chev">chevron_right</span></div>
+    </div>
+    <div class="crd flush">
+      <div class="mrow"><div class="tile"><span class="material-icons">settings</span></div><div class="tx"><span class="tt">Settings</span></div><span class="material-icons chev">chevron_right</span></div>
+      <div class="mrow"><div class="tile"><span class="material-icons">help_outline</span></div><div class="tx"><span class="tt">Help and FAQ</span></div><span class="material-icons chev">chevron_right</span></div>
+    </div>
+    <div class="crd flush">
+      <div class="mrow"><div class="tile"><span class="material-icons">lock</span></div><div class="tx"><span class="tt">Change password</span></div><span class="material-icons chev">chevron_right</span></div>
+      <div class="mrow"><div class="tile e"><span class="material-icons">logout</span></div><div class="tx"><span class="tt e">Log out</span></div></div>
+    </div>
+  </div>
+  <div class="nav"><div><span class="i material-icons">home</span>Home</div><div><span class="i material-icons">list</span>Listings</div><div><span class="i material-icons">add_circle</span>Add</div><div><span class="i material-icons">local_shipping</span>Requests</div><div class="sel"><span class="i material-icons">person</span>Profile</div></div>
+  <div class="gest"></div>
+</div>
+<p class="cap">Profile. Delete account sits below Log out, apart, one short scroll down.</p>
+</div>
+<div>
+<div class="ph light">
+  <div class="sb"><span>10:43</span><span class="material-icons" style="font-size:13px">signal_cellular_alt</span></div>
+  <div class="tr"><div class="back"><span class="material-icons">arrow_back</span></div><div class="t">Account details</div><div class="aib"><span class="material-icons">edit</span></div></div>
+  <div class="scroll">
+    <div class="crd">
+      <div class="hdr"><div class="av">W</div><div style="display:flex;flex-direction:column;gap:4px;min-width:0"><span class="nm">Walmart</span><div class="bl"><span class="badge b-neu">Grocery</span><span class="badge b-ok"><i class="material-icons">check_circle</i>Verified</span></div></div></div>
+      <div class="cdr"><span class="material-icons star" style="color:#f59e0b">star</span><span>3.7 <span class="mut">· 3 reviews from NGOs</span></span></div>
+    </div>
+    <div class="crd"><span class="ct">About</span><span class="mut">Grocery Store</span></div>
+    <div class="crd"><span class="ct">Visit</span>
+      <div class="cdr"><span class="material-icons">place</span><span class="link">408 South Locust Street, Greencastle, Indiana, 46135</span></div>
+      <div class="cdr"><span class="material-icons">schedule</span><span>08:00 - 19:00</span></div>
+      <div class="cdr"><span class="material-icons">directions_walk</span><span class="mut">No pickup instructions yet</span></div>
+    </div>
+    <div class="crd"><span class="ct">Contact</span>
+      <div class="cdr"><span class="material-icons">person</span><span>AB Tran <span class="mut">· contact person</span></span></div>
+      <div class="cdr"><span class="material-icons">email</span><span class="link">pickups@walmart.example</span></div>
+      <div class="cdr"><span class="material-icons">phone</span><span class="link">(765) 555-0142</span></div>
+    </div>
+  </div>
+  <div class="gest"></div>
+</div>
+<p class="cap">Account details. No empty band, no "Invite Team Member". The address wraps instead of cutting off.</p>
+</div>
+</div>
+</div>
+</div>
+
+<!-- ── B ─────────────────────────────────────────────────────────────── -->
+<div class="option" data-choice="b" onclick="toggleSelect(this)">
+<div class="letter">B</div>
+<div class="content">
+<h3>Profile is your page</h3>
+<p>The Profile tab shows your organization's details under the header, with the menu below them. Account details becomes only the edit form. You see yourself with one tap fewer, but the tab gets long, Log out ends up two screens down, and a menu tab doubles as a details page.</p>
+<div class="pair">
+<div>
+<div class="ph light">
+  <div class="sb w"><span>10:43</span><span class="material-icons" style="font-size:13px">signal_cellular_alt</span></div>
+  <div class="grad">
+    <div class="hav round"><span class="material-icons">store</span><div class="cam"><span class="material-icons">photo_camera</span></div></div>
+    <div class="hname">Walmart</div>
+    <div class="hb"><span>Grocery</span><span><i class="material-icons">check_circle</i>Verified</span><span><i class="material-icons">star</i>3.7</span></div>
+  </div>
+  <div class="sheet">
+    <div class="crd"><span class="ct">About</span><span class="mut">Grocery Store</span></div>
+    <div class="crd"><span class="ct">Visit</span>
+      <div class="cdr"><span class="material-icons">place</span><span class="link">408 South Locust Street, Greencastle, Indiana, 46135</span></div>
+      <div class="cdr"><span class="material-icons">schedule</span><span>08:00 - 19:00</span></div>
+    </div>
+    <div class="crd"><span class="ct">Contact</span>
+      <div class="cdr"><span class="material-icons">person</span><span>AB Tran <span class="mut">· contact person</span></span></div>
+      <div class="cdr"><span class="material-icons">email</span><span class="link">pickups@walmart.example</span></div>
+    </div>
+    <div class="more">Edit details · Analytics · Settings · Help · Password · Log out below ↓</div>
+  </div>
+  <div class="nav"><div><span class="i material-icons">home</span>Home</div><div><span class="i material-icons">list</span>Listings</div><div><span class="i material-icons">add_circle</span>Add</div><div><span class="i material-icons">local_shipping</span>Requests</div><div class="sel"><span class="i material-icons">person</span>Profile</div></div>
+  <div class="gest"></div>
+</div>
+<p class="cap">Profile, first screen.</p>
+</div>
+<div>
+<div class="ph light">
+  <div class="sb"><span>10:43</span><span class="material-icons" style="font-size:13px">signal_cellular_alt</span></div>
+  <div class="tr"><div class="back"><span class="material-icons">arrow_back</span></div><div class="t">Edit details</div></div>
+  <div class="scroll">
+    <div class="crd"><div class="fl"><span class="lb">Organization name</span><div class="field"><span class="material-icons">business</span>Walmart</div></div></div>
+    <div class="crd"><div class="fl"><span class="lb">Description <span class="mut">(optional)</span></span><div class="field"><span class="material-icons">description</span>Grocery Store</div></div></div>
+    <div class="crd"><div class="fl"><span class="lb">Email</span><div class="field"><span class="material-icons">email</span>pickups@walmart.example</div></div></div>
+    <div class="crd"><div class="fl"><span class="lb">Phone</span><div class="field"><span class="material-icons">phone</span>(765) 555-0142</div></div></div>
+    <div class="crd"><div class="fl"><span class="lb">Street address</span><div class="field"><span class="material-icons">home</span>408 South Locust Street</div></div></div>
+  </div>
+  <div class="bar"><div class="btn"><span class="material-icons">save</span>Save changes</div></div>
+  <div class="gest"></div>
+</div>
+<p class="cap">Account details, now only the form.</p>
+</div>
+</div>
+</div>
+</div>
+
+<!-- ── C ─────────────────────────────────────────────────────────────── -->
+<div class="option" data-choice="c" onclick="toggleSelect(this)">
+<div class="letter">C</div>
+<div class="content">
+<h3>Tidy each screen as it is</h3>
+<p>Keep today's layout: seven separate cards on Profile, and today's sections on Account details and the public profile. Swap the summary card for one that wraps (finding 8), and move to tokens and translated strings. This is the smallest change, but Profile stays two screens long, and Account details and the public profile stay two copies that drift apart.</p>
+<div class="pair">
+<div>
+<div class="ph light">
+  <div class="sb w"><span>10:43</span><span class="material-icons" style="font-size:13px">signal_cellular_alt</span></div>
+  <div class="grad">
+    <div class="hav"><span class="material-icons">store</span><div class="cam"><span class="material-icons">photo_camera</span></div></div>
+    <div class="hname">Walmart</div>
+    <div class="hb"><span>Grocery</span><span><i class="material-icons">check_circle</i>Verified</span></div>
+  </div>
+  <div class="sheet">
+    <div class="acard"><div class="tile"><span class="material-icons">info</span></div><span class="tt">Account details</span><span class="material-icons" style="color:var(--var);opacity:.5">chevron_right</span></div>
+    <div class="acard"><div class="tile"><span class="material-icons">bar_chart</span></div><span class="tt">Analytics</span><span class="material-icons" style="color:var(--var);opacity:.5">chevron_right</span></div>
+    <div class="acard"><div class="tile"><span class="material-icons">help_outline</span></div><span class="tt">Help &amp; FAQ</span><span class="material-icons" style="color:var(--var);opacity:.5">chevron_right</span></div>
+    <div class="acard"><div class="tile"><span class="material-icons">settings</span></div><span class="tt">Settings</span><span class="material-icons" style="color:var(--var);opacity:.5">chevron_right</span></div>
+  </div>
+  <div class="nav"><div><span class="i material-icons">home</span>Home</div><div><span class="i material-icons">list</span>Listings</div><div><span class="i material-icons">add_circle</span>Add</div><div><span class="i material-icons">local_shipping</span>Requests</div><div class="sel"><span class="i material-icons">person</span>Profile</div></div>
+  <div class="gest"></div>
+</div>
+<p class="cap">Profile. Change Password, Log out and Delete Account are below the fold.</p>
+</div>
+<div>
+<div class="ph light">
+  <div class="sb"><span>10:43</span><span class="material-icons" style="font-size:13px">signal_cellular_alt</span></div>
+  <div class="tr"><div class="back"><span class="material-icons">arrow_back</span></div><div class="t">Account details</div></div>
+  <div class="scroll">
+    <div class="crd" style="position:relative">
+      <div class="aib" style="position:absolute;top:12px;right:12px;width:24px;height:24px"><span class="material-icons" style="font-size:14px">edit</span></div>
+      <div class="hdr"><div class="av">W</div><div style="display:flex;flex-direction:column;gap:4px"><span class="nm">Walmart</span><div class="bl"><span class="badge b-neu">Grocery</span><span class="material-icons" style="color:#16a34a;font-size:14px">verified</span></div><span class="mut"><span class="star">★</span> 3.7 rating - 3 reviews</span></div></div>
+    </div>
+    <div class="crd"><span class="ct">About</span><span class="mut">Grocery Store</span></div>
+    <div class="crd"><span class="ct">Contact</span>
+      <div class="cdr"><span class="material-icons">email</span><span class="link">pickups@walmart.example</span></div>
+      <div class="cdr"><span class="material-icons">phone</span><span class="link">(765) 555-0142</span></div>
+    </div>
+    <div class="crd"><span class="ct">Location &amp; Hours</span>
+      <div class="cdr"><span class="material-icons">home</span><span class="link">408 South Locust Street, Greencastle, India…</span></div>
+      <div class="cdr"><span class="material-icons">schedule</span><span>08:00 - 19:00</span></div>
+    </div>
+    <div class="crd"><span class="ct">Pickup Instructions</span><span class="mut">Not set</span></div>
+    <div class="crd"><span class="ct">Team Members</span>
+      <div class="cdr"><span class="material-icons">person</span><span>AB Tran</span></div>
+      <div class="cdr"><span class="material-icons">person_add</span><span class="mut">Invite Team Member · Coming soon</span></div>
+    </div>
+  </div>
+  <div class="gest"></div>
+</div>
+<p class="cap">Account details: the same cards, without the empty band.</p>
+</div>
+</div>
+</div>
+</div>
+
+</div>

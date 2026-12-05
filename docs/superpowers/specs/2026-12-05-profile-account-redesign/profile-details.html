@@ -1,0 +1,244 @@
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+<style>
+.light { --bg:#fafafa; --surf:#fff; --on:#111827; --var:#6b7280; --ov:#e5e7eb; --sv:#f3f4f6; --pri:#0d9488; --onpri:#fff; --pc:#f0fdfa; --opc:#0f766e; --err:#dc2626; --onerr:#fff; --ec:#fee2e2; }
+.dark  { --bg:#0f172a; --surf:#1e293b; --on:#f1f5f9; --var:#94a3b8; --ov:#334155; --sv:#334155; --pri:#2dd4bf; --onpri:#003733; --pc:#0f766e; --opc:#a7f3d0; --err:#fca5a5; --onerr:#601410; --ec:#7f1d1d; }
+.ph { width:360px; height:640px; zoom:.7; overflow:hidden; border:1px solid #9ca3af; border-radius:22px; font-family:Roboto, system-ui, sans-serif; background:var(--bg); color:var(--on); display:flex; flex-direction:column; font-size:12px; line-height:16px; text-align:left; flex:none; position:relative; }
+.ph * { box-sizing:border-box; } .ph .material-icons { font-size:18px; line-height:1; flex:none; }
+.sb { height:24px; display:flex; justify-content:space-between; align-items:center; padding:0 14px; font-size:12px; flex:none; }
+.sb.w { color:#fff; background:#0d9488; }
+.gest { height:20px; flex:none; display:flex; align-items:center; justify-content:center; background:var(--surf); }
+.gest::after { content:""; width:108px; height:4px; border-radius:2px; background:var(--var); opacity:.8; }
+.grad { background:linear-gradient(#0d9488, #16a34a); color:#fff; flex:none; padding:12px 16px 28px; display:flex; flex-direction:column; align-items:center; gap:8px; text-align:center; }
+.hav { width:64px; height:64px; border-radius:50%; background:rgba(255,255,255,.2); border:2px solid #fff; display:flex; align-items:center; justify-content:center; position:relative; font-size:24px; font-weight:700; }
+.cam { position:absolute; right:-6px; bottom:-6px; width:24px; height:24px; border-radius:50%; background:#fff; color:#0d9488; display:flex; align-items:center; justify-content:center; }
+.cam .material-icons { font-size:14px; }
+.hname { font-size:24px; line-height:32px; font-weight:700; overflow-wrap:anywhere; }
+.hb { display:flex; gap:8px; flex-wrap:wrap; justify-content:center; }
+.hb span { background:rgba(255,255,255,.2); border-radius:6px; padding:4px 10px; font-weight:600; display:flex; align-items:center; gap:3px; }
+.hb .material-icons { font-size:12px; }
+.sheet { background:var(--bg); border-radius:28px 28px 0 0; margin-top:-16px; flex:1; min-height:0; overflow:hidden; padding:16px 16px 0; display:flex; flex-direction:column; gap:8px; }
+.scroll { flex:1; min-height:0; overflow:hidden; display:flex; flex-direction:column; gap:8px; padding:8px 16px 0; }
+.tr { display:flex; align-items:center; gap:12px; min-height:36px; padding:6px 16px; flex:none; }
+.tr .t { flex:1; min-width:0; font-size:16px; line-height:24px; font-weight:600; }
+.back { width:36px; height:36px; border-radius:50%; background:var(--sv); color:var(--var); display:flex; align-items:center; justify-content:center; flex:none; }
+.aib { width:32px; height:32px; border-radius:50%; background:var(--sv); color:var(--var); display:flex; align-items:center; justify-content:center; flex:none; }
+.crd { background:var(--surf); border-radius:14px; box-shadow:0 1px 2px rgba(0,0,0,.2), 0 1px 3px 1px rgba(0,0,0,.07); padding:12px; display:flex; flex-direction:column; gap:6px; flex:none; }
+.dark .crd { box-shadow:0 1px 2px rgba(0,0,0,.4); }
+.crd.menu { padding:0; gap:0; border-radius:16px; }
+.ct { font-weight:700; font-size:12px; }
+.cdr { display:flex; align-items:flex-start; gap:6px; font-weight:600; }
+.cdr .material-icons { font-size:14px; margin-top:1px; color:var(--var); }
+.link { color:var(--pri); }
+.mut { color:var(--var); font-weight:400; }
+.mrow { display:flex; align-items:center; gap:16px; padding:8px 12px 8px 16px; min-height:56px; }
+.mrow + .mrow { border-top:1px solid var(--ov); }
+.mrow > .material-icons:first-child { font-size:24px; color:var(--pri); }
+.mrow.e > .material-icons:first-child, .mrow.e .tt { color:var(--err); }
+.mrow .tx { flex:1; min-width:0; display:flex; flex-direction:column; }
+.mrow .tt { font-size:14px; line-height:20px; font-weight:600; }
+.mrow .chev { color:var(--var); opacity:.5; font-size:24px !important; }
+.hdr { display:flex; gap:12px; align-items:center; }
+.av { width:64px; height:64px; border-radius:50%; background:var(--pc); color:var(--opc); font-size:20px; font-weight:700; display:flex; align-items:center; justify-content:center; flex:none; }
+.nm { font-size:16px; line-height:24px; font-weight:600; overflow-wrap:anywhere; }
+.badge { display:inline-flex; align-items:center; gap:3px; border-radius:6px; padding:4px 10px; font-weight:600; font-size:12px; white-space:nowrap; }
+.badge .material-icons { font-size:12px; }
+.b-neu { background:var(--sv); color:var(--on); }
+.b-ok { background:#dcfce7; color:#166534; }
+.bl { display:flex; gap:6px; flex-wrap:wrap; }
+.star { color:#f59e0b !important; }
+.nav { flex:none; min-height:60px; background:var(--surf); border-top:1px solid var(--ov); display:flex; }
+.nav div { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; color:var(--var); font-size:12px; font-weight:500; text-align:center; }
+.nav .i { width:48px; height:26px; border-radius:13px; display:flex; align-items:center; justify-content:center; }
+.nav .sel { color:var(--on); font-weight:600; } .nav .sel .i { background:color-mix(in srgb, var(--pri) 10%, transparent); color:var(--pri); }
+.fl { display:flex; flex-direction:column; gap:4px; }
+.fl .lb { font-weight:500; }
+.field { min-height:32px; border:1px solid var(--ov); border-radius:14px; display:flex; align-items:center; gap:6px; padding:6px 8px; font-weight:500; }
+.field .material-icons { color:var(--var); }
+.field.bad { border-color:var(--err); }
+.field.foc { border-color:var(--pri); }
+.msg { color:var(--err); font-size:12px; padding-left:4px; font-weight:500; }
+.note { color:var(--var); font-size:12px; padding-left:4px; display:flex; gap:4px; }
+.note .material-icons { font-size:14px; }
+.two { display:flex; gap:8px; } .two > * { flex:1; min-width:0; }
+.bar { flex:none; background:var(--surf); border-top:1px solid var(--ov); padding:8px 16px; display:flex; flex-direction:column; gap:6px; }
+.fix { color:var(--err); font-weight:500; display:flex; gap:4px; align-items:center; justify-content:center; }
+.fix .material-icons { font-size:14px; }
+.btn { min-height:32px; border-radius:10px; background:var(--pri); color:var(--onpri); font-weight:500; display:flex; align-items:center; justify-content:center; gap:6px; padding:4px 12px; }
+.obtn { min-height:32px; border-radius:10px; border:1px solid var(--ov); background:var(--surf); color:var(--pri); font-weight:500; display:flex; align-items:center; justify-content:center; padding:4px 12px; }
+.scrim { position:absolute; inset:0; background:rgba(0,0,0,.32); display:flex; align-items:center; justify-content:center; padding:24px; }
+.dlg { background:var(--surf); border-radius:28px; padding:24px; display:flex; flex-direction:column; gap:16px; width:100%; }
+.dlg .dt { font-size:22px; line-height:28px; font-weight:600; }
+.dlg .dm { font-size:14px; line-height:20px; color:var(--var); }
+.dlg .db { display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap; }
+.big { font-size:24px; line-height:32px; }
+.big .nm { font-size:32px; line-height:44px; }
+.big .badge { font-size:24px; line-height:32px; padding:6px 12px; }
+.big .badge .material-icons { font-size:24px; }
+.big .ct { font-size:24px; line-height:32px; }
+.big .cdr .material-icons { font-size:28px; }
+.big .tr .t { font-size:32px; line-height:44px; }
+.row { display:flex; gap:14px; flex-wrap:wrap; align-items:flex-start; margin:10px 0 24px; }
+.cap { font-size:12px; color:var(--text-secondary); margin:4px 0 0 2px; max-width:252px; line-height:16px; }
+</style>
+
+<h2>Profile and Account details, in detail</h2>
+<p class="subtitle">Approach A. Light and dark, English and Vietnamese, 360×640. The third Account details phone is at 200% text.</p>
+
+<h3>Profile tab</h3>
+<div class="row">
+
+<div><div class="ph light">
+  <div class="sb w"><span>10:43</span><span class="material-icons" style="font-size:13px">signal_cellular_alt</span></div>
+  <div class="grad">
+    <div class="hav">W<div class="cam"><span class="material-icons">photo_camera</span></div></div>
+    <div class="hname">Walmart</div>
+    <div class="hb"><span>Grocery</span><span><i class="material-icons">check_circle</i>Verified</span></div>
+  </div>
+  <div class="sheet">
+    <div class="crd menu">
+      <div class="mrow"><span class="material-icons">storefront</span><div class="tx"><span class="tt">Account details</span><span class="mut">What other organizations see</span></div><span class="material-icons chev">chevron_right</span></div>
+      <div class="mrow"><span class="material-icons">bar_chart</span><div class="tx"><span class="tt">Analytics</span><span class="mut">Your pickups and impact</span></div><span class="material-icons chev">chevron_right</span></div>
+    </div>
+    <div class="crd menu">
+      <div class="mrow"><span class="material-icons">settings</span><div class="tx"><span class="tt">Settings</span><span class="mut">Theme, language and notifications</span></div><span class="material-icons chev">chevron_right</span></div>
+      <div class="mrow"><span class="material-icons">help_outline</span><div class="tx"><span class="tt">Help and FAQ</span></div><span class="material-icons chev">chevron_right</span></div>
+    </div>
+    <div class="crd menu">
+      <div class="mrow"><span class="material-icons">lock</span><div class="tx"><span class="tt">Change password</span></div><span class="material-icons chev">chevron_right</span></div>
+      <div class="mrow e"><span class="material-icons">logout</span><div class="tx"><span class="tt">Log out</span></div></div>
+    </div>
+  </div>
+  <div class="nav"><div><span class="i material-icons">home</span>Home</div><div><span class="i material-icons">list</span>Listings</div><div><span class="i material-icons">add_circle</span>Add</div><div><span class="i material-icons">local_shipping</span>Requests</div><div class="sel"><span class="i material-icons">person</span>Profile</div></div>
+  <div class="gest"></div>
+</div>
+<p class="cap"><b>Grocery, light, English.</b> The avatar is a circle with the initial or picture, as everywhere else. Tapping it or the camera changes the photo.</p></div>
+
+<div><div class="ph light">
+  <div class="sb w"><span>11:03</span><span class="material-icons" style="font-size:13px">signal_cellular_alt</span></div>
+  <div class="grad">
+    <div class="hav">A<div class="cam"><span class="material-icons">photo_camera</span></div></div>
+    <div class="hname">AmericanRedCross</div>
+    <div class="hb"><span>Tổ chức</span><span><i class="material-icons">check_circle</i>Đã xác minh</span></div>
+  </div>
+  <div class="sheet">
+    <div class="crd menu">
+      <div class="mrow"><span class="material-icons">storefront</span><div class="tx"><span class="tt">Chi tiết tài khoản</span><span class="mut">Những gì các tổ chức khác thấy</span></div><span class="material-icons chev">chevron_right</span></div>
+      <div class="mrow"><span class="material-icons">bar_chart</span><div class="tx"><span class="tt">Phân tích</span><span class="mut">Lượt lấy hàng và tác động của bạn</span></div><span class="material-icons chev">chevron_right</span></div>
+    </div>
+    <div class="crd menu">
+      <div class="mrow"><span class="material-icons">settings</span><div class="tx"><span class="tt">Cài đặt</span><span class="mut">Giao diện, ngôn ngữ và thông báo</span></div><span class="material-icons chev">chevron_right</span></div>
+      <div class="mrow"><span class="material-icons">help_outline</span><div class="tx"><span class="tt">Trợ giúp và câu hỏi thường gặp</span></div><span class="material-icons chev">chevron_right</span></div>
+    </div>
+    <div class="crd menu">
+      <div class="mrow"><span class="material-icons">lock</span><div class="tx"><span class="tt">Đổi mật khẩu</span></div><span class="material-icons chev">chevron_right</span></div>
+      <div class="mrow e"><span class="material-icons">logout</span><div class="tx"><span class="tt">Đăng xuất</span></div></div>
+    </div>
+  </div>
+  <div class="nav"><div><span class="i material-icons">home</span>Trang chủ</div><div><span class="i material-icons">inventory_2</span>Kho hàng</div><div><span class="i material-icons">storefront</span>Duyệt</div><div><span class="i material-icons">local_shipping</span>Yêu cầu</div><div class="sel"><span class="i material-icons">person</span>Hồ sơ</div></div>
+  <div class="gest"></div>
+</div>
+<p class="cap"><b>NGO, light, Vietnamese.</b> Subtitles wrap to a second line rather than cut off.</p></div>
+
+<div><div class="ph dark">
+  <div class="sb"><span>9:47</span><span class="material-icons" style="font-size:13px">signal_cellular_alt</span></div>
+  <div class="sheet" style="margin-top:0;border-radius:0;padding-top:8px">
+    <div class="crd menu">
+      <div class="mrow"><span class="material-icons">storefront</span><div class="tx"><span class="tt">Account details</span><span class="mut">What other organizations see</span></div><span class="material-icons chev">chevron_right</span></div>
+    </div>
+    <div class="crd menu">
+      <div class="mrow"><span class="material-icons">settings</span><div class="tx"><span class="tt">Settings</span><span class="mut">Theme, language and notifications</span></div><span class="material-icons chev">chevron_right</span></div>
+      <div class="mrow"><span class="material-icons">help_outline</span><div class="tx"><span class="tt">Help and FAQ</span></div><span class="material-icons chev">chevron_right</span></div>
+    </div>
+    <div class="crd menu">
+      <div class="mrow"><span class="material-icons">lock</span><div class="tx"><span class="tt">Change password</span></div><span class="material-icons chev">chevron_right</span></div>
+      <div class="mrow e"><span class="material-icons">logout</span><div class="tx"><span class="tt">Log out</span></div></div>
+    </div>
+    <div class="crd menu" style="margin-top:16px">
+      <div class="mrow e"><span class="material-icons">delete_forever</span><div class="tx"><span class="tt">Delete account</span><span class="mut">Close it for good</span></div></div>
+    </div>
+  </div>
+  <div class="nav"><div><span class="i material-icons">home</span>Home</div><div><span class="i material-icons">verified_user</span>Verify</div><div><span class="i material-icons">bar_chart</span>Stats</div><div><span class="i material-icons">history</span>History</div><div class="sel"><span class="i material-icons">person</span>Profile</div></div>
+  <div class="gest"></div>
+</div>
+<p class="cap"><b>Admin, dark, scrolled to the end.</b> No Analytics row (admins have Stats). Delete account stands alone after a wider gap.</p></div>
+
+</div>
+
+<h3>Account details</h3>
+<div class="row">
+
+<div><div class="ph light">
+  <div class="sb"><span>10:43</span><span class="material-icons" style="font-size:13px">signal_cellular_alt</span></div>
+  <div class="tr"><div class="back"><span class="material-icons">arrow_back</span></div><div class="t">Account details</div><div class="aib"><span class="material-icons">edit</span></div></div>
+  <div class="scroll">
+    <div class="crd">
+      <div class="hdr"><div class="av">W</div><div style="display:flex;flex-direction:column;gap:4px;min-width:0"><span class="nm">Walmart</span><div class="bl"><span class="badge b-neu">Grocery</span><span class="badge b-ok"><i class="material-icons">check_circle</i>Verified</span></div></div></div>
+      <div class="cdr"><span class="material-icons star">star</span><span>3.7 <span class="mut">· 3 reviews</span></span></div>
+      <div class="cdr"><span class="material-icons">event</span><span class="mut">Joined Oct 7, 2026</span></div>
+    </div>
+    <div class="crd"><span class="ct">About</span><span class="mut">Grocery Store</span></div>
+    <div class="crd"><span class="ct">Location and hours</span>
+      <div class="cdr"><span class="material-icons">place</span><span class="link">408 South Locust Street, Greencastle, Indiana, 46135</span></div>
+      <div class="cdr"><span class="material-icons">schedule</span><span>08:00 - 19:00</span></div>
+      <div class="cdr"><span class="material-icons">directions_walk</span><span>Use the loading dock behind the store and ring the bell.</span></div>
+    </div>
+    <div class="crd"><span class="ct">Contact</span>
+      <div class="cdr"><span class="material-icons">person</span><span>AB Tran <span class="mut">· contact person</span></span></div>
+      <div class="cdr"><span class="material-icons">email</span><span class="link">pickups@walmart.example</span></div>
+      <div class="cdr"><span class="material-icons">phone</span><span class="link">(765) 555-0142</span></div>
+    </div>
+  </div>
+  <div class="gest"></div>
+</div>
+<p class="cap"><b>View.</b> The pencil ("Edit account details") opens the form on this screen. An empty field shows "Not set" here, and is left out on the public profile.</p></div>
+
+<div><div class="ph light">
+  <div class="sb"><span>10:44</span><span class="material-icons" style="font-size:13px">signal_cellular_alt</span></div>
+  <div class="tr"><div class="back"><span class="material-icons">arrow_back</span></div><div class="t">Edit account details</div></div>
+  <div class="scroll">
+    <div class="crd"><div class="fl"><span class="lb">Contact person</span><div class="field"><span class="material-icons">person</span>AB Tran</div></div></div>
+    <div class="crd"><div class="fl"><span class="lb">Email</span><div class="field foc"><span class="material-icons">email</span>dock@walmart.example</div><div class="note"><span class="material-icons">info</span>You'll need to confirm the new address before you can sign in with it.</div></div></div>
+    <div class="crd"><div class="fl"><span class="lb">Phone</span><div class="field bad"><span class="material-icons">phone</span>555-01</div><div class="msg">Enter a valid phone number</div></div></div>
+    <div class="crd"><div class="fl"><span class="lb">Street address</span><div class="field"><span class="material-icons">home</span>408 South Locust Street</div></div></div>
+  </div>
+  <div class="bar"><div class="fix"><span class="material-icons">error</span>Fix 1 field to save</div><div class="btn"><span class="material-icons">save</span>Save changes</div></div>
+  <div class="gest"></div>
+</div>
+<p class="cap"><b>Edit, after a press of Save with a bad phone number.</b> The fields follow the view's order: About, Location and hours, Contact. Save sits in a bottom bar, and the form scrolls to the first problem. Back with changes asks "Discard changes?" (next phone).</p></div>
+
+<div><div class="ph light">
+  <div class="sb"><span>10:44</span><span class="material-icons" style="font-size:13px">signal_cellular_alt</span></div>
+  <div class="tr"><div class="back"><span class="material-icons">arrow_back</span></div><div class="t">Edit account details</div></div>
+  <div class="scroll">
+    <div class="crd"><div class="fl"><span class="lb">Organization name</span><div class="field"><span class="material-icons">business</span>Walmart</div></div></div>
+    <div class="crd"><div class="fl"><span class="lb">Description <span class="mut">(optional)</span></span><div class="field"><span class="material-icons">description</span>Grocery Store</div></div></div>
+  </div>
+  <div class="bar"><div class="btn"><span class="material-icons">save</span>Save changes</div></div>
+  <div class="gest"></div>
+  <div class="scrim"><div class="dlg">
+    <div class="dt">Discard changes?</div>
+    <div class="dm">Your edits to your account details won't be saved.</div>
+    <div class="db"><div class="obtn">Keep editing</div><div class="btn" style="background:var(--err);color:var(--onerr)">Discard</div></div>
+  </div></div>
+</div>
+<p class="cap"><b>Leaving with changes.</b> Back from the form asks first, as Edit listing does. With nothing changed, it returns straight to the view.</p></div>
+
+<div><div class="ph light big">
+  <div class="sb"><span>11:22</span><span class="material-icons" style="font-size:13px">signal_cellular_alt</span></div>
+  <div class="tr"><div class="back"><span class="material-icons">arrow_back</span></div><div class="t">Chi tiết tài khoản</div><div class="aib"><span class="material-icons">edit</span></div></div>
+  <div class="scroll">
+    <div class="crd">
+      <div class="hdr"><div class="av">A</div><span class="nm">American&shy;RedCross</span></div>
+      <div class="bl"><span class="badge b-neu">Tổ chức</span><span class="badge b-ok"><i class="material-icons">check_circle</i>Đã xác minh</span></div>
+      <div class="cdr"><span class="material-icons">event</span><span class="mut">Tham gia 7 thg 10, 2026</span></div>
+    </div>
+    <div class="crd"><span class="ct">Địa điểm và giờ hoạt động</span>
+      <div class="cdr"><span class="material-icons">place</span><span class="link">309 East Seminary Street, Greencastle, Indiana, 46135</span></div>
+    </div>
+  </div>
+  <div class="gest"></div>
+</div>
+<p class="cap"><b>NGO, Vietnamese, 200% text.</b> The card grows with its content, so there's never an empty band (finding 8). The badges drop below the name when they don't fit beside it. NGOs and admins have no rating line, because only groceries get rated.</p></div>
+
+</div>
