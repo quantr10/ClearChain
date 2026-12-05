@@ -462,6 +462,7 @@ public class OrganizationsController : ControllerBase
                 latitude = org.Latitude,
                 longitude = org.Longitude,
                 contactPerson = org.ContactPerson,
+                pickupInstructions = org.Type == "grocery" ? org.PickupInstructions : null,
                 verified = org.Verified,
                 verificationStatus = org.VerificationStatus,
                 createdAt = org.CreatedAt.ToString("o"),

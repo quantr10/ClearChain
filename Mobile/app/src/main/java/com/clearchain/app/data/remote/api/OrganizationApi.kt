@@ -24,6 +24,8 @@ data class PublicProfileData(
     val latitude: Double? = null,
     val longitude: Double? = null,
     val contactPerson: String? = null,
+    // A grocery's pickup instructions; null for other types.
+    val pickupInstructions: String? = null,
     val verified: Boolean = false,
     val verificationStatus: String = "pending",
     val createdAt: String,
