@@ -5,6 +5,7 @@ import android.net.Uri
 sealed class ProfileEvent {
     object Refresh : ProfileEvent()
     data class ChangePassword(val currentPassword: String, val newPassword: String) : ProfileEvent()
+    object ClearChangePasswordError : ProfileEvent()
     data class DeleteAccount(val password: String) : ProfileEvent()
     object Logout : ProfileEvent()
 

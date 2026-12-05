@@ -52,6 +52,7 @@ import com.clearchain.app.presentation.notifications.NotificationInboxScreen
 import com.clearchain.app.presentation.onboarding.OnboardingScreen
 import com.clearchain.app.presentation.pendingreview.PendingReviewScreen
 import com.clearchain.app.presentation.profile.AccountDetailScreen
+import com.clearchain.app.presentation.profile.ChangePasswordScreen
 import com.clearchain.app.presentation.profile.ProfileScreen
 import com.clearchain.app.presentation.publicprofile.PublicProfileScreen
 import com.clearchain.app.presentation.settings.SettingsScreen
@@ -456,6 +457,11 @@ fun NavGraph(
             AccountDetailScreen(onNavigateBack = { navController.navigateUp() })
         }
 
+        destination(Screen.ChangePassword.route, SystemBarInsets.StatusBar) {
+            LaunchedEffect(Unit) { onShowBottomBar(false, null) }
+            ChangePasswordScreen(onNavigateBack = { navController.navigateUp() })
+        }
+
         destination(Screen.Help.route, SystemBarInsets.Both) {
             LaunchedEffect(Unit) { onShowBottomBar(false, null) }
             HelpScreen(onNavigateBack = { navController.navigateUp() })
@@ -521,6 +527,7 @@ fun NavGraph(
                 onNavigateToAnalytics = { navController.navigate(Screen.Analytics.route) },
                 onNavigateToHelp = { navController.navigate(Screen.Help.route) },
                 onNavigateToAccountDetail = { navController.navigate(Screen.AccountDetail.route) },
+                onNavigateToChangePassword = { navController.navigate(Screen.ChangePassword.route) },
                 onNavigateToSettings = { navController.navigate(Screen.Settings.route) }
             )
         }

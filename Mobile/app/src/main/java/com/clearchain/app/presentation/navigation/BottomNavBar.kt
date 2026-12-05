@@ -63,6 +63,7 @@ fun BottomNavBar(
     val profileRoutes = setOf(
         Screen.Profile.route,
         Screen.AccountDetail.route,
+        Screen.ChangePassword.route,
         Screen.Analytics.route,
         Screen.Help.route
     )

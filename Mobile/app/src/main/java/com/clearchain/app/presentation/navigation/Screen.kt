@@ -64,6 +64,7 @@ sealed class Screen(val route: String) {
     object Settings : Screen("settings")
     object NotificationInbox : Screen("notifications")
     object AccountDetail : Screen("account_detail")
+    object ChangePassword : Screen("change_password")
     object Analytics : Screen("analytics")
     object Help : Screen("help")
 

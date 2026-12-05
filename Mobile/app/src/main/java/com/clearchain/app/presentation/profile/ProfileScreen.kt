@@ -42,13 +42,13 @@ fun ProfileScreen(
     onNavigateToHelp: () -> Unit = {},
     onNavigateToAccountDetail: () -> Unit = {},
     onNavigateToSettings: () -> Unit = {},
+    onNavigateToChangePassword: () -> Unit = {},
     viewModel: ProfileViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsState()
     BlockBackWhile(state.isUploadingAvatar)
     val snackbarHostState = remember { SnackbarHostState() }
     var showLogoutDialog by remember { mutableStateOf(false) }
-    var showChangePasswordDialog by remember { mutableStateOf(false) }
     var showDeleteAccountDialog by remember { mutableStateOf(false) }
     var showAvatarPickerDialog by remember { mutableStateOf(false) }
 
@@ -86,7 +86,7 @@ fun ProfileScreen(
             state.user != null ->
                 ProfileViewContent(
                     state = state,
-                    onChangePassword = { showChangePasswordDialog = true },
+                    onChangePassword = onNavigateToChangePassword,
                     onLogout = { showLogoutDialog = true },
                     onDeleteAccount = { showDeleteAccountDialog = true },
                     onNavigateToAnalytics = onNavigateToAnalytics,
@@ -115,19 +115,8 @@ fun ProfileScreen(
     }
 
     // These dialogs stay open (confirm spinning) until their call settles.
-    DismissWhenFinished(state.isChangingPassword) { showChangePasswordDialog = false }
     DismissWhenFinished(state.isUploadingAvatar) { showAvatarPickerDialog = false }
     DismissWhenFinished(state.isDeletingAccount) { showDeleteAccountDialog = false }
-
-    if (showChangePasswordDialog) {
-        ChangePasswordDialog(
-            isLoading = state.isChangingPassword,
-            onDismiss = { showChangePasswordDialog = false },
-            onConfirm = { current, newPassword ->
-                viewModel.onEvent(ProfileEvent.ChangePassword(current, newPassword))
-            }
-        )
-    }
 
     if (showAvatarPickerDialog) {
         PhotoPickerDialog(
@@ -347,104 +336,6 @@ private fun ProfileHero(
                         icon = Icons.Default.Cancel
                     )
             }
-        }
-    }
-}
-
-// ── Change password dialog ───────────────────────────────────────────────────
-
-@Composable
-private fun ChangePasswordDialog(
-    isLoading: Boolean,
-    onDismiss: () -> Unit,
-    onConfirm: (String, String) -> Unit
-) {
-    var currentPassword by remember { mutableStateOf("") }
-    var newPassword by remember { mutableStateOf("") }
-    var confirmNewPassword by remember { mutableStateOf("") }
-    var error by remember { mutableStateOf<String?>(null) }
-
-    val errCurrentRequired = stringResource(R.string.error_current_password_required)
-    val errNewRequired = stringResource(R.string.error_new_password_required)
-    val errMinLength = stringResource(R.string.error_password_min_length)
-    val errNeedsUppercase = stringResource(R.string.error_password_needs_uppercase)
-    val errNeedsLowercase = stringResource(R.string.error_password_needs_lowercase)
-    val errNeedsNumber = stringResource(R.string.error_password_needs_number)
-    val errDontMatch = stringResource(R.string.error_passwords_dont_match)
-
-    ConfirmDialog(
-        onDismiss = onDismiss,
-        icon = Icons.Default.Lock,
-        title = stringResource(R.string.label_change_password),
-        message = stringResource(R.string.msg_change_password),
-        confirmLabel = stringResource(R.string.action_change),
-        dismissLabel = stringResource(R.string.cancel),
-        confirmEnabled = !isLoading,
-        confirmLoading = isLoading,
-        onConfirm = {
-            when {
-                currentPassword.isBlank() -> error = errCurrentRequired
-                newPassword.isBlank() -> error = errNewRequired
-                newPassword.length < 8 -> error = errMinLength
-                !newPassword.any { it.isUpperCase() } -> error = errNeedsUppercase
-                !newPassword.any { it.isLowerCase() } -> error = errNeedsLowercase
-                !newPassword.any { it.isDigit() } -> error = errNeedsNumber
-                newPassword != confirmNewPassword -> error = errDontMatch
-                else -> onConfirm(currentPassword, newPassword)
-            }
-        }
-    ) {
-        ClearChainTextField(
-            value = currentPassword,
-            onValueChange = {
-                currentPassword = it
-                error = null
-            },
-            label = stringResource(R.string.label_current_password),
-            enabled = !isLoading,
-            modifier = Modifier.fillMaxWidth(),
-            keyboardType = KeyboardType.Password,
-            imeAction = ImeAction.Next,
-            isPassword = true,
-            focusedBorderColor = MaterialTheme.colorScheme.primary,
-            unfocusedBorderColor = MaterialTheme.colorScheme.outline
-        )
-        ClearChainTextField(
-            value = newPassword,
-            onValueChange = {
-                newPassword = it
-                error = null
-            },
-            label = stringResource(R.string.label_new_password),
-            enabled = !isLoading,
-            modifier = Modifier.fillMaxWidth(),
-            keyboardType = KeyboardType.Password,
-            imeAction = ImeAction.Next,
-            isPassword = true,
-            focusedBorderColor = MaterialTheme.colorScheme.primary,
-            unfocusedBorderColor = MaterialTheme.colorScheme.outline
-        )
-        ClearChainTextField(
-            value = confirmNewPassword,
-            onValueChange = {
-                confirmNewPassword = it
-                error = null
-            },
-            label = stringResource(R.string.label_confirm_new_password),
-            enabled = !isLoading,
-            modifier = Modifier.fillMaxWidth(),
-            keyboardType = KeyboardType.Password,
-            imeAction = ImeAction.Done,
-            isPassword = true,
-            focusedBorderColor = MaterialTheme.colorScheme.primary,
-            unfocusedBorderColor = MaterialTheme.colorScheme.outline
-        )
-        error?.let {
-            Text(
-                it,
-                color = MaterialTheme.colorScheme.error,
-                style = MaterialTheme.typography.bodySmall
-            )
         }
     }
 }

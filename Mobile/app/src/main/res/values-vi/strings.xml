@@ -501,10 +501,17 @@
 
     <!-- Profile -->
     <string name="label_change_password">Đổi mật khẩu</string>
-    <string name="msg_change_password">Nhập mật khẩu hiện tại và chọn mật khẩu mới.</string>
     <string name="label_current_password">Mật khẩu hiện tại</string>
+    <string name="label_change_password_new">Mật khẩu mới</string>
     <string name="label_new_password">Mật khẩu mới</string>
     <string name="label_confirm_new_password">Xác nhận mật khẩu mới</string>
+    <string name="password_rule_length">Ít nhất 8 ký tự</string>
+    <string name="password_rule_case">Có chữ in hoa và chữ thường</string>
+    <string name="password_rule_number">Có ít nhất một số</string>
+    <string name="password_rule_met">Đã đạt</string>
+    <string name="password_rule_not_met">Chưa đạt</string>
+    <string name="error_password_rules">Đáp ứng cả ba yêu cầu</string>
+    <string name="error_current_password_incorrect">Mật khẩu hiện tại không đúng</string>
     <string name="label_delete_account">Xóa tài khoản</string>
     <string name="label_confirm_password">Xác nhận mật khẩu của bạn</string>
 
@@ -636,11 +643,6 @@
 
     <!-- Password dialog errors -->
     <string name="error_current_password_required">Cần nhập mật khẩu hiện tại</string>
-    <string name="error_new_password_required">Cần nhập mật khẩu mới</string>
-    <string name="error_password_min_length">Ít nhất 8 ký tự</string>
-    <string name="error_password_needs_uppercase">Cần có chữ in hoa</string>
-    <string name="error_password_needs_lowercase">Cần có chữ thường</string>
-    <string name="error_password_needs_number">Cần có số</string>
     <string name="error_passwords_dont_match">Mật khẩu không khớp</string>
 
     <!-- My Listings delete confirm -->
@@ -767,7 +769,7 @@
     <string name="snack_listing_created">Đã đăng niêm yết</string>
     <string name="snack_profile_updated">Cập nhật hồ sơ thành công</string>
     <string name="snack_profile_updated_verify_email">Đã cập nhật hồ sơ. Kiểm tra email mới để lấy mã xác minh — bạn sẽ cần mã này để đăng nhập lại.</string>
-    <string name="snack_password_changed">Đổi mật khẩu thành công</string>
+    <string name="snack_password_changed">Đã đổi mật khẩu</string>
     <string name="snack_avatar_updated">Cập nhật ảnh đại diện thành công</string>
     <string name="snack_account_deleted">Xóa tài khoản thành công</string>
     <string name="snack_new_inventory_item">Nhận mặt hàng mới: %1$s</string>
@@ -1206,6 +1208,9 @@
     <plurals name="form_fix_fields_save">
         <item quantity="other">Sửa %d mục để lưu</item>
     </plurals>
+    <plurals name="form_fix_fields_change_password">
+        <item quantity="other">Sửa %d mục để đổi mật khẩu</item>
+    </plurals>
     <string name="action_view_requests">Xem yêu cầu</string>
     <string name="empty_no_available_listings">Không có niêm yết nào đang có sẵn</string>
     <string name="empty_no_reserved_listings">Hiện chưa có niêm yết nào được đặt</string>
@@ -1237,6 +1242,7 @@
     <string name="label_photo_locked">Không thể đổi ảnh ở đây.</string>
     <string name="dialog_discard_changes_title">Bỏ thay đổi?</string>
     <string name="dialog_discard_changes_message">Thay đổi của bạn cho \"%1$s\" sẽ không được lưu.</string>
+    <string name="dialog_discard_password_message">Mật khẩu mới sẽ không được lưu.</string>
     <string name="action_keep_editing">Tiếp tục sửa</string>
     <string name="action_discard">Bỏ</string>
     <string name="title_create_listing">Tạo niêm yết</string>

@@ -26,6 +26,7 @@ import javax.inject.Inject
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
+import retrofit2.HttpException
 
 @HiltViewModel
 class ProfileViewModel @Inject constructor(
@@ -56,6 +57,9 @@ class ProfileViewModel @Inject constructor(
 
             is ProfileEvent.ChangePassword ->
                 changePassword(event.currentPassword, event.newPassword)
+
+            ProfileEvent.ClearChangePasswordError ->
+                _state.update { it.copy(changePasswordError = null) }
 
             is ProfileEvent.DeleteAccount ->
                 deleteAccount(event.password)
@@ -308,16 +312,27 @@ class ProfileViewModel @Inject constructor(
 
     private fun changePassword(currentPassword: String, newPassword: String) {
         viewModelScope.launch {
-            _state.update { it.copy(isChangingPassword = true, error = null) }
+            _state.update { it.copy(isChangingPassword = true, changePasswordError = null, error = null) }
             changePasswordUseCase(currentPassword, newPassword).fold(
                 onSuccess = {
                     _state.update { it.copy(isChangingPassword = false) }
-                    _uiEvent.send(UiEvent.ShowSnackbar(context.getString(R.string.snack_password_changed)))
+                    // The screen leaves and says so on Profile, where the snackbar would still be seen.
+                    _uiEvent.send(UiEvent.NavigateUp)
                 },
                 onFailure = { e ->
-                    val msg = e.message ?: context.getString(R.string.error_change_password_failed)
-                    _state.update { it.copy(isChangingPassword = false) }
-                    _uiEvent.send(UiEvent.ShowSnackbar(msg))
+                    if ((e as? HttpException)?.code() == HTTP_BAD_REQUEST) {
+                        // The server's only 400 here, since the screen checks the new password's rules first.
+                        _state.update {
+                            it.copy(
+                                isChangingPassword = false,
+                                changePasswordError = context.getString(R.string.error_current_password_incorrect)
+                            )
+                        }
+                    } else {
+                        _state.update { it.copy(isChangingPassword = false) }
+                        val msg = ApiErrorUtils.messageOr(e, context.getString(R.string.error_change_password_failed))
+                        _uiEvent.send(UiEvent.ShowSnackbar(msg))
+                    }
                 }
             )
         }
@@ -378,3 +393,6 @@ class ProfileViewModel @Inject constructor(
         }
     }
 }
+
+/** The status the server answers a wrong password with. */
+private const val HTTP_BAD_REQUEST = 400

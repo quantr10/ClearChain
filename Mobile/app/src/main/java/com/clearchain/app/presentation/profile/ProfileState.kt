@@ -10,6 +10,8 @@ data class ProfileState(
     val reviewCount: Int = 0,
 
     val isChangingPassword: Boolean = false,
+    /** Why the server refused the current password, shown under that field until it changes. */
+    val changePasswordError: String? = null,
 
     // Edit mode
     val isEditing: Boolean = false,
