@@ -105,8 +105,8 @@ The package is `com.clearchain.app`, split into `data` / `domain` / `presentatio
     Stats, Create listing (a tab with no search row, so its title row has no back button) and every
     screen opened from a tab start with `ScreenTitleRow`, padded by `ScreenHPadding`. Its title wraps and
     is a heading. A screen's extra actions are icon buttons (`ClearChainActionIconButton`) at the end of
-    that row, like Create's Preview, the pencil on listing details, and request details' Messages
-    ("Messages with Walmart") or Share receipt.
+    that row, like Create's Preview, the pencil on listing details and on Account details, and request
+    details' Messages ("Messages with Walmart") or Share receipt.
   - **List states.** A list screen's states go through `ListArea`/`ListAreaState`, which keeps loading,
     error and empty states inside the pull area. Pull is off during the first load and on errors;
     `HapticPullToRefreshBox(enabled = …)` and `BrandScaffold(refreshEnabled = …)` do the same elsewhere.
@@ -129,10 +129,9 @@ The package is `com.clearchain.app`, split into `data` / `domain` / `presentatio
   - **Bottom action bars.** A screen that keeps its main action at the bottom (listing details, the
     location picker, the pickup form, Create and Edit listing, My listings' and Inventory's bulk
     actions, request details and its report form, item details, Account details' edit form, Change
-    password) puts it in a
-    `BottomActionBar`, whose KDoc gives the `Scaffold` to use. The bar rides above the keyboard and
-    wraps. Two buttons side by side go in an `EqualOrStackedRow`, so they stack when either doesn't
-    fit. On a tab screen the bar sits above the tab bar. A grocery's own listing gets a bar that follows
+    password) puts it in a `BottomActionBar`, whose KDoc gives the `Scaffold` to use. The bar rides
+    above the keyboard and wraps. Two buttons side by side go in an `EqualOrStackedRow`, so they stack
+    when either doesn't fit. On a tab screen the bar sits above the tab bar. A grocery's own listing gets a bar that follows
     its status (archive or restore beside delete, delete alone, or the way to Requests when reserved).
     Request details' bar (`RequestDetailBar`) follows the viewer and status the same way.
   - **Cart controls.** On Browse's cards and map pop-up, the cart control is `ListingCartAction`: a
@@ -143,7 +142,8 @@ The package is `com.clearchain.app`, split into `data` / `domain` / `presentatio
   - **Rows that wrap.** `ResultsCountAndSort` is a list's count and its sort. It takes the count's
     plural (`countLabel`), and the sort goes below the count when both don't fit on one line.
     `EqualOrStackedRow` shares the width between its children, or stacks them when one of them doesn't
-    fit its share on one line.
+    fit its share on one line. With `equalHeights`, children side by side all take the tallest one's
+    height, so tiles with a background line up (the public profile's Impact tiles).
   - **Menus.** A grouped menu (Settings, Profile) is a `DashboardSection` with a blank title holding
     `MenuRow`s split by `MenuRowDivider`. A row that opens a screen ends in a chevron
     (`MenuRowTrailingIcon`); one that opens a dialog has none.
@@ -151,7 +151,9 @@ The package is `com.clearchain.app`, split into `data` / `domain` / `presentatio
     `OrganizationProfileSections`, from `OrganizationProfileInfo` (mapped from `Organization` or
     `PublicProfileData`): the header card, About, Location and hours, Contact, and Impact for visitors.
     The owner sees "Not set" for a blank; a visitor sees blanks left out. Only groceries have a rating
-    line or pickup instructions. The header grows with its content, so it never leaves an empty band.
+    line or pickup instructions. The header grows with its content, so it never leaves an empty band,
+    and its badge shows the verification status. The address, email and phone are link rows named by
+    what they do (directions, send an email, call).
   - **Maps.** Every map is a `ClearChainMap`, which follows the app's theme (Settings can override the
     system's). A search area is drawn with `SearchAreaCircle` and framed with `searchAreaZoom`, which
     fits the whole circle.
@@ -311,9 +313,16 @@ The package is `com.clearchain.app`, split into `data` / `domain` / `presentatio
     fields, shows `FixFieldsLine` (a shared component: "Fix 2 fields to …") above the button and
     scrolls to the first (`ListingFormScroll.showFirst` on the listing form). The NGO's report form on
     request details (`ReportIssueScreen`), Account details' edit form and Change password
-    (`ChangePasswordScreen`, whose rules tick as the new password is typed) work the same way. The report form swaps in for the details while it's
-    open, as Create swaps in its preview. Leaving a form with unsaved input asks first ("Discard this
-    listing?" on Create, "Discard changes?" on Edit).
+    (`ChangePasswordScreen`, whose rules tick as the new password is typed) work the same way. The
+    report form swaps in for the details while it's open, as Create swaps in its preview. Leaving a
+    form with unsaved input asks first ("Discard this listing?" on Create, "Discard changes?" on Edit,
+    Account details and Change password).
+  - **Rejected input.** When the server refuses what was typed (a wrong current password on Change
+    password, a wrong password in Delete account's dialog), the ViewModel keeps a translated message in
+    state (`changePasswordError`, `deleteAccountError`) rather than sending a snackbar. The field shows
+    it as its error and keeps what was typed, a form counts it in `FixFieldsLine`, and typing in the
+    field clears it. A dialog like that stays open until its call succeeds, and scrolls its own
+    `content`, because `ConfirmDialog`'s body doesn't scroll.
   - **Optional fields** set `isOptional`, which adds the translated "(optional)" after the label
     (`OptionalFieldLabel`). The label's own string leaves it out.
   - **Radio groups** are `RadioOptionRow`s in a `Modifier.selectableGroup()` column. The whole row
