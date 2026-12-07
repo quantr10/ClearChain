@@ -194,6 +194,9 @@ val GoalBarHeight = 8.dp
 /** The trophy beside the weekly goal's title; no design-system token yet. */
 val GoalIconSize = 16.dp
 
+/** The unread dot on an inbox row; no design-system token yet. */
+val UnreadDotSize = 8.dp
+
 // ── Maps ─────────────────────────────────────────────────────────────────────
 
 /** Design system `map-pin`: a grocery's pin, and the location picker's. */

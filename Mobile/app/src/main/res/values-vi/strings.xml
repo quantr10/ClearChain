@@ -1134,8 +1134,6 @@
     <plurals name="time_days_ago">
         <item quantity="other">%d ngày trước</item>
     </plurals>
-    <string name="time_minutes_ago_compact">%1$d phút trước</string>
-    <string name="time_hours_ago_compact">%1$d giờ trước</string>
 
     <string name="error_save_location_failed">Không thể lưu vị trí</string>
     <string name="label_selected_location">Vị trí đã chọn</string>
@@ -1363,4 +1361,17 @@
     <string name="notif_org_ngo">tổ chức từ thiện</string>
     <string name="notif_channel_name">ClearChain</string>
     <string name="notif_channel_description">Cập nhật về yêu cầu, niêm yết, kho hàng và tài khoản</string>
+    <string name="notif_day_today">Hôm nay</string>
+    <string name="notif_day_yesterday">Hôm qua</string>
+    <string name="cd_unread">Chưa đọc</string>
+    <plurals name="title_clear_notifications">
+        <item quantity="other">Xóa tất cả %d thông báo?</item>
+    </plurals>
+    <string name="msg_clear_notifications">Thao tác này không thể hoàn tác.</string>
+    <string name="action_clear_all_notifications">Xóa tất cả</string>
+    <plurals name="notif_retention_line">
+        <item quantity="other">Thông báo được giữ trong %d ngày.</item>
+    </plurals>
+    <string name="error_load_notifications">Không tải được thông báo</string>
+    <string name="error_refresh_notifications">Không làm mới được thông báo</string>
 </resources>

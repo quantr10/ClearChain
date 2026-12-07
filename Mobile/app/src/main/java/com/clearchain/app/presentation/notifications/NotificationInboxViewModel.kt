@@ -47,7 +47,7 @@ class NotificationInboxViewModel @Inject constructor(
 
         // Catches up on anything that arrived while the app was closed, or whose push was
         // dropped — neither reaches FCMService, so Room alone would be missing it.
-        refresh()
+        syncQuietly()
 
         // While the inbox is open, a notification should appear as it is sent rather than on the
         // next manual refresh.
@@ -58,10 +58,36 @@ class NotificationInboxViewModel @Inject constructor(
         }
     }
 
-    fun refresh() {
+    /** The sync the screen starts with: no indicator, and a failure only shows when there's nothing cached. */
+    private fun syncQuietly() {
         viewModelScope.launch {
-            notificationRepository.sync().onSuccess { retention ->
-                _state.update { it.copy(retention = retention) }
+            val result = notificationRepository.sync()
+            _state.update {
+                it.copy(
+                    retention = result.getOrNull() ?: it.retention,
+                    isSyncing = false,
+                    syncFailed = result.isFailure
+                )
+            }
+        }
+    }
+
+    /** A pull to refresh, or Try again: shows the indicator, and says so when it fails. */
+    fun refresh() {
+        if (_state.value.isRefreshing) return
+        viewModelScope.launch {
+            _state.update { it.copy(isRefreshing = true) }
+            val result = notificationRepository.sync()
+            _state.update {
+                it.copy(
+                    retention = result.getOrNull() ?: it.retention,
+                    isSyncing = false,
+                    isRefreshing = false,
+                    syncFailed = result.isFailure
+                )
+            }
+            if (result.isFailure) {
+                _uiEvent.send(UiEvent.ShowSnackbar(context.getString(R.string.error_refresh_notifications)))
             }
         }
     }

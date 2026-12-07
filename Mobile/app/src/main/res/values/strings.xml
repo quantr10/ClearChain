@@ -1232,8 +1232,6 @@
         <item quantity="one">%d day ago</item>
         <item quantity="other">%d days ago</item>
     </plurals>
-    <string name="time_minutes_ago_compact">%1$dm ago</string>
-    <string name="time_hours_ago_compact">%1$dh ago</string>
 
     <string name="error_save_location_failed">Failed to save location</string>
     <string name="label_selected_location">Selected location</string>
@@ -1436,4 +1434,19 @@
     <string name="notif_org_ngo">NGO</string>
     <string name="notif_channel_name">ClearChain</string>
     <string name="notif_channel_description">Requests, listings, inventory and account updates</string>
+    <string name="notif_day_today">Today</string>
+    <string name="notif_day_yesterday">Yesterday</string>
+    <string name="cd_unread">Unread</string>
+    <plurals name="title_clear_notifications">
+        <item quantity="one">Clear all %d notification?</item>
+        <item quantity="other">Clear all %d notifications?</item>
+    </plurals>
+    <string name="msg_clear_notifications">This can\'t be undone.</string>
+    <string name="action_clear_all_notifications">Clear all</string>
+    <plurals name="notif_retention_line">
+        <item quantity="one">Notifications are kept for %d day.</item>
+        <item quantity="other">Notifications are kept for %d days.</item>
+    </plurals>
+    <string name="error_load_notifications">Couldn\'t load notifications</string>
+    <string name="error_refresh_notifications">Couldn\'t refresh notifications</string>
 </resources>

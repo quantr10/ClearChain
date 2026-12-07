@@ -223,6 +223,11 @@ The package is `com.clearchain.app`, split into `data` / `domain` / `presentatio
     less than half the width. `ActivityItemData.route()` says what a row opens (the request, listing or
     inventory item), and `pickupRequestStatusOf(key)` reads the API's lowercase status key, for today's
     pickups too.
+  - **Inbox.** Notifications are grouped by the day they arrived ("Today", "Yesterday", then the date),
+    each day a heading over a card of rows. A row is written by `notificationText` and laid out like
+    an activity row; an unread row is tinted, bold and dotted, and read as "Unread". Each row opens
+    `notificationDestination`, announced by where it goes, and a row with no destination isn't
+    clickable. Mark all as read and Clear all are title-row icon buttons, and Clear all asks first.
   - **Feed sheets.** A sheet that pages through a feed (`ActivitySheet`, the admin's `DisputesSheet`)
     opens fully expanded, starts with `FeedSheetHeader` (the title as a heading, an optional count and
     a full-size close button) and ends with `PagedFeedFooter`. A row that opens another screen hides

@@ -507,15 +507,7 @@ fun NavGraph(
             LaunchedEffect(Unit) { onShowBottomBar(false, null) }
             NotificationInboxScreen(
                 onNavigateBack = { navController.navigateUp() },
-                onNavigateToDetail = { type, id ->
-                    when (type) {
-                        "pickup_request" -> navController.navigate(Screen.RequestDetail.createRoute(id))
-                        "listing" -> navController.navigate(Screen.ListingDetail.createRoute(id))
-                        "inventory" -> navController.navigate(Screen.InventoryDetail.createRoute(id))
-                        "organization" -> navController.navigate(Screen.PublicProfile.createRoute(id))
-                        else -> Unit
-                    }
-                }
+                onOpen = { navController.openNotificationDestination(it) }
             )
         }
 
