@@ -115,11 +115,14 @@ The package is `com.clearchain.app`, split into `data` / `domain` / `presentatio
   - **List states.** A list screen's states go through `ListArea`/`ListAreaState`, which keeps loading,
     error and empty states inside the pull area. Pull is off during the first load and on errors;
     `HapticPullToRefreshBox(enabled = …)` and `BrandScaffold(refreshEnabled = …)` do the same elsewhere.
-    A sectioned list (My listings, both request lists, Inventory) heads each section with
-    `ListSectionHeading`. The request lists group by whose turn it is through `requestSectionItems`
-    (`RequestSections.kt`): the grocery's needs your action, waiting for pickup, finished; the NGO's ready
-    to pick up, waiting for the grocery, finished. Inventory groups by what to hand out next
-    (`InventorySection`): expiring soon, in stock, expired, distributed. Each section keeps the list's sort.
+    A sectioned list (My listings, both request lists, Inventory, and the admin's Verify and History) heads
+    each section with `ListSectionHeading`. The request lists group by whose turn it is through
+    `requestSectionItems` (`RequestSections.kt`): the grocery's needs your action, waiting for pickup,
+    finished; the NGO's ready to pick up, waiting for the grocery, finished. History groups by what an admin
+    might act on (`adminRequestSectionItems`, same file): open disputes, waiting over 3 days, under way,
+    finished. Verify groups by verification status (`verificationSectionItems`): waiting for review,
+    approved, rejected. Inventory groups by what to hand out next (`InventorySection`): expiring soon, in
+    stock, expired, distributed. Each section keeps the list's sort.
     "Expiring soon" is `EXPIRING_SOON_DAYS` (three days, beside `daysUntil` in `ListingCard.kt`) for My
     listings and Inventory alike, as for the photo strip and the expiry colour.
   - **Loading and empty.** `LoadingIndicators.kt` holds the three kinds of waiting. The area spinner
@@ -162,7 +165,12 @@ The package is `com.clearchain.app`, split into `data` / `domain` / `presentatio
     The owner sees "Not set" for a blank; a visitor sees blanks left out. Only groceries have a rating
     line or pickup instructions. The header grows with its content, so it never leaves an empty band,
     and its badge shows the verification status. The address, email and phone are link rows named by
-    what they do (directions, send an email, call).
+    what they do (directions, send an email, call). The admin's organization review draws the same page
+    as its owner sees it (blanks as "Not set") with `forReview`, which leaves out the rating line and the
+    pickup instructions, and puts the rejection reason and the verification document in `afterHeader`.
+  - **Full-screen photos.** `FullPhotoDialog` shows a photo on black in both themes (`PhotoViewerBackground`),
+    with pinch-to-zoom. Pass `contentDescription` to say what it shows ("Kroger's verification
+    document"); without one it reads as a proof photo.
   - **Maps.** Every map is a `ClearChainMap`, which follows the app's theme (Settings can override the
     system's). A search area is drawn with `SearchAreaCircle` and framed with `searchAreaZoom`, which
     fits the whole circle.
@@ -298,7 +306,8 @@ The package is `com.clearchain.app`, split into `data` / `domain` / `presentatio
   resources in that language too, so a ViewModel's `context.getString` through `@ApplicationContext`
   is translated.
 - **Theme tokens.** `ui/theme` mirrors the ClearChain design system: `Color.kt` (with `ExpiryColors`,
-  `OnBrandGradient`, and `LabelColors` for the printed QR label, which has no design-system token),
+  `OnBrandGradient`, and `LabelColors` for the printed QR label and the `PhotoViewer` colours, which have no
+  design-system token),
   `Type.kt` (plus the wordmark and eyebrow styles), `Shape.kt`, `Spacing.kt`, `Dimens.kt` (component sizes)
   and `Alpha.kt` (opacities). Each declaration's KDoc names its design system token. Shared components use
   these names rather than repeating dp, alpha or colour literals, so a change to a token is one edit. Code
