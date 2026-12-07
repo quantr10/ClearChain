@@ -160,21 +160,35 @@ private fun joinedDate(createdAt: String): String? =
  * figures. The owner ([isOwner]) sees "Not set" where a value is blank, so they know what to fill in; a visitor
  * sees blanks left out, and a section with nothing in it goes. Only groceries have a rating line and pickup
  * instructions; only groceries and NGOs have a contact person and Impact.
+ *
+ * The admin's review of an organization uses `isOwner = true`, so blanks read "Not set", and [forReview], which
+ * leaves out the rating line and the pickup instructions: the admin's data doesn't carry them, and the review
+ * doesn't need them. [afterHeader] is drawn right after the header card, spaced like the sections.
  */
 @Composable
-fun OrganizationProfileSections(info: OrganizationProfileInfo, isOwner: Boolean, modifier: Modifier = Modifier) {
+fun OrganizationProfileSections(
+    info: OrganizationProfileInfo,
+    isOwner: Boolean,
+    modifier: Modifier = Modifier,
+    forReview: Boolean = false,
+    afterHeader: @Composable () -> Unit = {}
+) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(ListGap)) {
-        OrganizationHeaderCard(info)
+        OrganizationHeaderCard(info, showRating = !forReview)
+        afterHeader()
         AboutSection(info, isOwner)
-        LocationSection(info, isOwner)
+        LocationSection(info, isOwner, showPickupInstructions = !forReview)
         ContactSection(info, isOwner)
         if (!isOwner) info.impact?.let { ImpactSection(it, info.type) }
     }
 }
 
-/** Avatar, name and badges, then the rating for a grocery and the date it joined. Grows with its content. */
+/**
+ * Avatar, name and badges, then the rating for a grocery (unless [showRating] is off) and the date it joined.
+ * Grows with its content.
+ */
 @Composable
-private fun OrganizationHeaderCard(info: OrganizationProfileInfo) {
+private fun OrganizationHeaderCard(info: OrganizationProfileInfo, showRating: Boolean) {
     SectionCard(title = "") {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -207,7 +221,7 @@ private fun OrganizationHeaderCard(info: OrganizationProfileInfo) {
                 }
             )
         }
-        if (info.type == OrganizationType.GROCERY) RatingLine(info.averageRating, info.reviewCount)
+        if (showRating && info.type == OrganizationType.GROCERY) RatingLine(info.averageRating, info.reviewCount)
         joinedDate(info.createdAt)?.let {
             CompactDetailRow(
                 icon = Icons.Default.Event,
@@ -294,10 +308,10 @@ private fun AboutSection(info: OrganizationProfileInfo, isOwner: Boolean) {
 }
 
 @Composable
-private fun LocationSection(info: OrganizationProfileInfo, isOwner: Boolean) {
+private fun LocationSection(info: OrganizationProfileInfo, isOwner: Boolean, showPickupInstructions: Boolean) {
     val context = LocalContext.current
-    val isGrocery = info.type == OrganizationType.GROCERY
-    val hasAny = info.address != null || info.hours != null || info.pickupInstructions != null
+    val hasInstructionsRow = info.type == OrganizationType.GROCERY && showPickupInstructions
+    val hasAny = info.address != null || info.hours != null || (hasInstructionsRow && info.pickupInstructions != null)
     if (!hasAny && !isOwner) return
     SectionCard(stringResource(R.string.section_location_hours)) {
         val address = info.address
@@ -309,7 +323,7 @@ private fun LocationSection(info: OrganizationProfileInfo, isOwner: Boolean) {
             NotSetRow(Icons.Default.Place)
         }
         ValueRow(Icons.Default.Schedule, info.hours, isOwner)
-        if (isGrocery) ValueRow(Icons.AutoMirrored.Filled.DirectionsWalk, info.pickupInstructions, isOwner)
+        if (hasInstructionsRow) ValueRow(Icons.AutoMirrored.Filled.DirectionsWalk, info.pickupInstructions, isOwner)
     }
 }
 
