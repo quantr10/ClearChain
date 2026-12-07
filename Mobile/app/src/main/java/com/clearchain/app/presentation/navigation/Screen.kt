@@ -35,6 +35,11 @@ sealed class Screen(val route: String) {
     // ── Admin ────────────────────────────────────────────────────────────────
     object AdminDashboard : Screen("admin_dashboard")
     object Verification : Screen("admin/verification")
+
+    /** One organization's review, opened from Verify; it shares Verify's ViewModel, so it has no deep link. */
+    object VerificationReview : Screen("admin/verification/review/{orgId}") {
+        fun createRoute(orgId: String) = "admin/verification/review/$orgId"
+    }
     object Transactions : Screen("admin/transactions")
 
     /** The section argument opens the screen scrolled to one card; omit it to open at the top. */

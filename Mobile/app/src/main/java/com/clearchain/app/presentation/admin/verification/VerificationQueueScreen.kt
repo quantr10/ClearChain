@@ -48,26 +48,32 @@ fun VerificationQueueScreen(
             }
         }
     }
+    val scope = rememberCoroutineScope()
+    LaunchedEffect(Unit) {
+        viewModel.decided.collect { message -> scope.launchSnackbar(snackbarHostState, message) }
+    }
 
-    state.showChecklistForId?.let {
-        ApprovalChecklistDialog(
+    state.showChecklistForId?.let { orgId ->
+        ApproveOrganizationDialog(
+            orgName = state.organizations.firstOrNull { it.id == orgId }?.name.orEmpty(),
             checkedItems = state.checkedItems,
+            checklistComplete = state.checklistComplete,
+            isSubmitting = state.isProcessing,
             onToggle = { idx -> viewModel.onEvent(VerificationQueueEvent.ToggleChecklistItem(idx)) },
             onConfirm = { viewModel.onEvent(VerificationQueueEvent.ConfirmApprove) },
-            onDismiss = { viewModel.onEvent(VerificationQueueEvent.DismissChecklist) },
-            checklistComplete = state.checklistComplete,
-            isSubmitting = state.isProcessing
+            onDismiss = { viewModel.onEvent(VerificationQueueEvent.DismissChecklist) }
         )
     }
 
-    state.showRejectDialogForId?.let {
-        RejectOrgDialog(
+    state.showRejectDialogForId?.let { orgId ->
+        RejectOrganizationDialog(
+            orgName = state.organizations.firstOrNull { it.id == orgId }?.name.orEmpty(),
             reason = state.rejectionReason,
+            isSubmitting = state.isProcessing,
             onReasonChange = { viewModel.onEvent(VerificationQueueEvent.RejectionReasonChanged(it)) },
             onSelectTemplate = { viewModel.onEvent(VerificationQueueEvent.SelectRejectionTemplate(it)) },
             onConfirm = { viewModel.onEvent(VerificationQueueEvent.ConfirmReject) },
-            onDismiss = { viewModel.onEvent(VerificationQueueEvent.DismissRejectDialog) },
-            isSubmitting = state.isProcessing
+            onDismiss = { viewModel.onEvent(VerificationQueueEvent.DismissRejectDialog) }
         )
     }
 
@@ -518,127 +524,6 @@ private fun OrganizationCard(
                     )
                 }
             }
-        }
-    }
-}
-
-// ── Approval checklist dialog ────────────────────────────────────────────────
-
-@Composable
-private fun ApprovalChecklistDialog(
-    checkedItems: Set<Int>,
-    onToggle: (Int) -> Unit,
-    onConfirm: () -> Unit,
-    onDismiss: () -> Unit,
-    checklistComplete: Boolean,
-    isSubmitting: Boolean
-) {
-    val checklistItems = listOf(
-        stringResource(R.string.verify_check_1),
-        stringResource(R.string.verify_check_2),
-        stringResource(R.string.verify_check_3),
-        stringResource(R.string.verify_check_4),
-        stringResource(R.string.verify_check_5),
-        stringResource(R.string.verify_check_6)
-    )
-    ConfirmDialog(
-        onDismiss = onDismiss,
-        onConfirm = onConfirm,
-        icon = Icons.Default.Checklist,
-        title = stringResource(R.string.verification_checklist_title),
-        message = stringResource(R.string.verification_confirm_items),
-        confirmLabel = stringResource(R.string.verification_approve_org),
-        dismissLabel = stringResource(R.string.cancel),
-        confirmEnabled = checklistComplete,
-        confirmLoading = isSubmitting
-    ) {
-        Column(
-            modifier = Modifier.verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(4.dp)
-        ) {
-            checklistItems.forEachIndexed { idx, item ->
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    // Same shrunk touch target as the "Remember me" checkbox on Login —
-                    // the default Checkbox reserves ~40dp for its touch target, which would
-                    // make these rows look far apart despite the 4dp Column spacing.
-                    Checkbox(
-                        checked = idx in checkedItems,
-                        onCheckedChange = { onToggle(idx) },
-                        enabled = !isSubmitting,
-                        modifier = Modifier.size(24.dp)
-                    )
-                    Text(
-                        item,
-                        style = MaterialTheme.typography.bodySmall,
-                        modifier = Modifier.disabledIf(isSubmitting)
-                    )
-                }
-            }
-        }
-    }
-}
-
-// ── Rejection dialog with template reasons ───────────────────────────────────
-
-@Composable
-private fun RejectOrgDialog(
-    reason: String,
-    onReasonChange: (String) -> Unit,
-    onSelectTemplate: (String) -> Unit,
-    onConfirm: () -> Unit,
-    onDismiss: () -> Unit,
-    isSubmitting: Boolean
-) {
-    val rejectionTemplates = listOf(
-        stringResource(R.string.reject_template_1),
-        stringResource(R.string.reject_template_2),
-        stringResource(R.string.reject_template_3),
-        stringResource(R.string.reject_template_4),
-        stringResource(R.string.reject_template_5),
-        stringResource(R.string.reject_template_6)
-    )
-    ConfirmDialog(
-        onDismiss = onDismiss,
-        onConfirm = onConfirm,
-        icon = Icons.Default.Cancel,
-        title = stringResource(R.string.verification_reject_org),
-        message = stringResource(R.string.verification_select_reason),
-        confirmLabel = stringResource(R.string.reject),
-        dismissLabel = stringResource(R.string.cancel),
-        isDestructive = true,
-        confirmEnabled = reason.isNotBlank(),
-        confirmLoading = isSubmitting
-    ) {
-        Column(
-            modifier = Modifier.verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                rejectionTemplates.forEach { template ->
-                    SuggestionChip(
-                        onClick = { onSelectTemplate(template) },
-                        enabled = !isSubmitting,
-                        label = { Text(template, style = MaterialTheme.typography.labelSmall) },
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
-            }
-
-            ClearChainTextField(
-                value = reason,
-                onValueChange = onReasonChange,
-                label = stringResource(R.string.label_rejection_reason),
-                placeholder = stringResource(R.string.hint_rejection_reason),
-                enabled = !isSubmitting,
-                singleLine = false,
-                minLines = 2,
-                maxLines = 4,
-                modifier = Modifier.fillMaxWidth()
-            )
         }
     }
 }

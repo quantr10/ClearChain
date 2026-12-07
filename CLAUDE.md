@@ -297,8 +297,8 @@ The package is `com.clearchain.app`, split into `data` / `domain` / `presentatio
   first-run routes (Splash, Login, Register, ForgotPassword, EmailVerification, Onboarding,
   PendingReview), which draw behind both bars; `NavigationBar` for the three dashboards and Profile,
   whose gradient runs behind the status bar; `StatusBar` for listing details, Edit listing, the location
-  picker, the pickup form, request details, item details, Account details and Change password, whose
-  `BottomActionBar` runs behind the navigation bar; `Both` for everything else.
+  picker, the pickup form, request details, item details, Account details, Change password and the admin's
+  organization review, whose `BottomActionBar` runs behind the navigation bar; `Both` for everything else.
   It also provides each destination's transition as `LocalDestinationTransition`.
 - **Dashboards.**
   - **The page.** Each dashboard leads with `WaitingOnYouCard`: what's waiting on the viewer, one row

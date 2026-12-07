@@ -448,11 +448,7 @@
 
     <!-- Dialog and action strings -->
     <string name="action_restore">Khôi phục</string>
-    <string name="verification_checklist_title">Danh sách xác minh</string>
-    <string name="verification_confirm_items">Vui lòng xác nhận tất cả trước khi duyệt:</string>
-    <string name="verification_approve_org">Duyệt tổ chức</string>
-    <string name="verification_reject_org">Từ chối tổ chức</string>
-    <string name="verification_select_reason">Chọn lý do mẫu hoặc nhập lý do tùy chỉnh:</string>
+    <string name="verification_confirm_items">Đánh dấu từng mục sau khi bạn đã kiểm tra.</string>
     <string name="label_rejection_reason">Lý do từ chối</string>
 
     <!-- Statistics Screen -->
@@ -812,8 +808,6 @@
     <string name="snack_new_transaction">Giao dịch: %1$s</string>
     <string name="snack_new_dispute">Tranh chấp mới: %1$s từ %2$s</string>
     <string name="snack_new_registration">%1$s mới đăng ký: %2$s</string>
-    <string name="snack_org_approved">Đã duyệt tổ chức</string>
-    <string name="snack_org_rejected">Đã từ chối tổ chức</string>
     <string name="snack_no_data_export">Không có dữ liệu để xuất</string>
     <string name="snack_pdf_saved">PDF đã lưu vào Tải xuống</string>
     <string name="snack_pdf_failed">Lưu PDF thất bại</string>
@@ -859,6 +853,25 @@
     <string name="reject_template_4">Thông tin liên hệ có vẻ không hợp lệ</string>
     <string name="reject_template_5">Phát hiện tài khoản trùng lặp</string>
     <string name="reject_template_6">Không đáp ứng tiêu chí đủ điều kiện</string>
+
+    <!-- The admin's review of an organization -->
+    <string name="verify_review_title">Xét duyệt %1$s</string>
+    <string name="verify_org_gone">Tổ chức này không còn trong danh sách.</string>
+    <string name="verify_reason_given">Lý do đã đưa ra</string>
+    <string name="verify_document_title">Giấy tờ xác minh</string>
+    <string name="verify_document_pdf">Tài liệu PDF</string>
+    <string name="verify_no_document">Chưa tải lên giấy tờ</string>
+    <string name="action_open">Mở</string>
+    <string name="cd_open_document_of">Mở giấy tờ xác minh của %1$s</string>
+    <string name="cd_document_of">Giấy tờ xác minh của %1$s</string>
+    <string name="error_no_pdf_app">Điện thoại này không có ứng dụng mở được PDF</string>
+    <string name="verify_approve">Duyệt</string>
+    <string name="verify_approve_title">Duyệt %1$s?</string>
+    <string name="verify_reject_title">Từ chối %1$s?</string>
+    <string name="verify_reject_message">%1$s sẽ thấy lý do này và có thể sửa rồi gửi lại thông tin.</string>
+    <string name="verify_reject_other">Lý do khác</string>
+    <string name="snack_org_approved_named">Đã duyệt %1$s</string>
+    <string name="snack_org_rejected_named">Đã từ chối %1$s</string>
 
     <!-- PDF label keys -->
     <string name="pdf_generated_by">Được tạo bởi ClearChain</string>

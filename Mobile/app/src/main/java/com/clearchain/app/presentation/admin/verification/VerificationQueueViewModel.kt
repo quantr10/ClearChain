@@ -32,6 +32,15 @@ class VerificationQueueViewModel @Inject constructor(
     private val _uiEvent = Channel<UiEvent>()
     val uiEvent = _uiEvent.receiveAsFlow()
 
+    private val _decided = Channel<String>()
+
+    /**
+     * One message per successful approval or rejection, naming the organization ("Kroger approved"). Only the
+     * review screen collects it: it closes and lands the message on the queue. The queue screen leaves it alone,
+     * since acting on it there would leave the Verify tab.
+     */
+    val decided: Flow<String> = _decided.receiveAsFlow()
+
     init {
         loadOrganizations()
         setupSignalR()
@@ -191,12 +200,13 @@ class VerificationQueueViewModel @Inject constructor(
 
     private fun approveOrganization() {
         val orgId = _state.value.showChecklistForId ?: return
+        val orgName = organizationName(orgId)
         viewModelScope.launch {
             // The checklist dialog stays open (confirm spinning) until the call settles.
             _state.update { it.copy(isProcessing = true) }
             try {
                 adminApi.verifyOrganization(orgId)
-                _uiEvent.send(UiEvent.ShowSnackbar(context.getString(R.string.snack_org_approved)))
+                _decided.send(context.getString(R.string.snack_org_approved_named, orgName))
                 loadOrganizations()
             } catch (e: Exception) {
                 _uiEvent.send(UiEvent.ShowSnackbar(e.message ?: context.getString(R.string.error_approve_failed)))
@@ -208,11 +218,12 @@ class VerificationQueueViewModel @Inject constructor(
     private fun rejectOrganization() {
         val orgId = _state.value.showRejectDialogForId ?: return
         val reason = _state.value.rejectionReason.trim().ifBlank { null }
+        val orgName = organizationName(orgId)
         viewModelScope.launch {
             _state.update { it.copy(isProcessing = true) }
             try {
                 adminApi.unverifyOrganization(orgId, RejectOrganizationBody(reason))
-                _uiEvent.send(UiEvent.ShowSnackbar(context.getString(R.string.snack_org_rejected)))
+                _decided.send(context.getString(R.string.snack_org_rejected_named, orgName))
                 loadOrganizations()
             } catch (e: Exception) {
                 _uiEvent.send(UiEvent.ShowSnackbar(e.message ?: context.getString(R.string.error_reject_failed)))
@@ -220,6 +231,10 @@ class VerificationQueueViewModel @Inject constructor(
             _state.update { it.copy(isProcessing = false, showRejectDialogForId = null) }
         }
     }
+
+    /** The name of the organization with [orgId] in the loaded list, or "" when it isn't there. */
+    private fun organizationName(orgId: String): String =
+        _state.value.organizations.firstOrNull { it.id == orgId }?.name.orEmpty()
 
     private fun loadOrganizations() {
         viewModelScope.launch {

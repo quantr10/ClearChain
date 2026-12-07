@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NamedNavArgument
@@ -26,6 +27,7 @@ import com.clearchain.app.presentation.admin.analytics.AdminAnalyticsScreen
 import com.clearchain.app.presentation.admin.dashboard.AdminDashboardScreen
 import com.clearchain.app.presentation.admin.transactions.TransactionsScreen
 import com.clearchain.app.presentation.admin.verification.VerificationQueueScreen
+import com.clearchain.app.presentation.admin.verification.VerificationReviewScreen
 import com.clearchain.app.presentation.analytics.AnalyticsScreen
 import com.clearchain.app.presentation.auth.forgot.ForgotPasswordScreen
 import com.clearchain.app.presentation.auth.login.LoginScreen
@@ -426,6 +428,21 @@ fun NavGraph(
                 onNavigateToPublicProfile = { orgId ->
                     navController.navigate(Screen.PublicProfile.createRoute(orgId))
                 }
+            )
+        }
+
+        destination(
+            route = Screen.VerificationReview.route,
+            insets = SystemBarInsets.StatusBar,
+            arguments = listOf(navArgument("orgId") { type = NavType.StringType })
+        ) { entry ->
+            LaunchedEffect(Unit) { onShowBottomBar(false, null) }
+            // The review reads and decides through the Verify tab's ViewModel, which sits below it.
+            val verifyEntry = remember(entry) { navController.getBackStackEntry(Screen.Verification.route) }
+            VerificationReviewScreen(
+                orgId = entry.arguments?.getString("orgId").orEmpty(),
+                viewModel = hiltViewModel(verifyEntry),
+                onNavigateBack = { navController.navigateUp() }
             )
         }
 
