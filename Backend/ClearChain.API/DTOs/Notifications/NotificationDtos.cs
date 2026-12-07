@@ -9,6 +9,10 @@ public class NotificationDto
     public string Title { get; set; } = string.Empty;
     public string Body { get; set; } = string.Empty;
     public string? RelatedId { get; set; }
+
+    /// <summary>What the app writes the notification from; null for rows written before facts existed.</summary>
+    public NotificationFacts? Facts { get; set; }
+
     public bool IsRead { get; set; }
     public string CreatedAt { get; set; } = string.Empty;
 
@@ -19,6 +23,7 @@ public class NotificationDto
         Title = n.Title,
         Body = n.Body,
         RelatedId = n.RelatedId,
+        Facts = NotificationFacts.FromJson(n.Facts),
         IsRead = n.IsRead,
         CreatedAt = n.CreatedAt.ToString("o")
     };

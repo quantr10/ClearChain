@@ -1,6 +1,7 @@
 using ClearChain.API.DTOs.Admin;
 using ClearChain.API.DTOs.Inventory;
 using ClearChain.API.DTOs.Listings;
+using ClearChain.API.DTOs.Notifications;
 using ClearChain.API.DTOs.PickupRequests;
 
 namespace ClearChain.API.Services;
@@ -47,8 +48,16 @@ public interface IPushNotificationService
 
     // ── Generic sender ───────────────────────────────────────────────────────
 
-    /// <summary>Persists, pushes and broadcasts one notification.</summary>
-    Task SendNotificationAsync(Guid userId, string title, string body, Dictionary<string, string> data);
+    /// <summary>
+    /// Persists, pushes and broadcasts one notification. The title and body are the English text for
+    /// clients that predate <paramref name="facts"/>; current clients write their own from the facts.
+    /// </summary>
+    Task SendNotificationAsync(
+        Guid userId,
+        string title,
+        string body,
+        Dictionary<string, string> data,
+        NotificationFacts? facts = null);
 
     /// <summary>
     /// Drops one device's token at logout so the next person to use that device doesn't

@@ -407,13 +407,14 @@ public class PushNotificationService : IPushNotificationService
         Guid userId,
         string title,
         string body,
-        Dictionary<string, string> data)
+        Dictionary<string, string> data,
+        NotificationFacts? facts = null)
     {
-        var dto = await PersistAsync(userId, title, body, data);
+        var dto = await PersistAsync(userId, title, body, data, facts);
         if (dto == null) return;
 
         await BroadcastAsync(userId, dto);
-        await PushToUserAsync(userId, title, body, data, dto.Id);
+        await PushToUserAsync(userId, title, body, data, facts, dto.Id);
     }
 
     /// <summary>
@@ -425,7 +426,8 @@ public class PushNotificationService : IPushNotificationService
         string organizationType,
         string title,
         string body,
-        Dictionary<string, string> data)
+        Dictionary<string, string> data,
+        NotificationFacts? facts = null)
     {
         // Unverified organizations are blocked from the screens these notifications point at
         // (see RequireVerifiedOrganizationAttribute), so notifying them is noise they can't act
@@ -444,6 +446,7 @@ public class PushNotificationService : IPushNotificationService
         var relatedId = DeriveRelatedId(data);
         var type = data.GetValueOrDefault("type", "general");
         var now = DateTime.UtcNow;
+        var factsJson = facts?.ToJson();
 
         var rows = recipientIds.Select(id => new NotificationRow
         {
@@ -453,6 +456,7 @@ public class PushNotificationService : IPushNotificationService
             Title = title,
             Body = body,
             RelatedId = relatedId,
+            Facts = factsJson,
             IsRead = false,
             CreatedAt = now
         }).ToList();
@@ -480,15 +484,16 @@ public class PushNotificationService : IPushNotificationService
             .ToListAsync();
 
         // The inbox id is per-recipient here, so the multicast carries none. A client that
-        // receives both this push and its SignalR twin dedupes on type + relatedId instead.
-        await PushToTokensAsync(tokens, title, body, data, notificationId: null);
+        // receives it syncs to fetch its own row instead of saving a copy under another id.
+        await PushToTokensAsync(tokens, title, body, data, facts, notificationId: null);
     }
 
     private async Task<NotificationDto?> PersistAsync(
         Guid userId,
         string title,
         string body,
-        IReadOnlyDictionary<string, string> data)
+        IReadOnlyDictionary<string, string> data,
+        NotificationFacts? facts)
     {
         try
         {
@@ -502,6 +507,7 @@ public class PushNotificationService : IPushNotificationService
                 Title = title,
                 Body = body,
                 RelatedId = relatedId,
+                Facts = facts?.ToJson(),
                 IsRead = false,
                 CreatedAt = DateTime.UtcNow
             };
@@ -542,6 +548,7 @@ public class PushNotificationService : IPushNotificationService
         string title,
         string body,
         IReadOnlyDictionary<string, string> data,
+        NotificationFacts? facts,
         string notificationId)
     {
         var tokens = await _context.FCMTokens
@@ -558,7 +565,7 @@ public class PushNotificationService : IPushNotificationService
             return;
         }
 
-        await PushToTokensAsync(tokens, title, body, data, notificationId);
+        await PushToTokensAsync(tokens, title, body, data, facts, notificationId);
     }
 
     private async Task PushToTokensAsync(
@@ -566,6 +573,7 @@ public class PushNotificationService : IPushNotificationService
         string title,
         string body,
         IReadOnlyDictionary<string, string> data,
+        NotificationFacts? facts,
         string? notificationId)
     {
         if (!_firebaseInitialized || tokens.Count == 0) return;
@@ -580,6 +588,8 @@ public class PushNotificationService : IPushNotificationService
             ["body"] = body
         };
         if (notificationId != null) payload["notificationId"] = notificationId;
+        // FCM data is a map of strings, so the facts ride as one JSON string.
+        if (facts != null) payload["facts"] = facts.ToJson();
 
         for (var offset = 0; offset < tokens.Count; offset += _multicastBatchSize)
         {
