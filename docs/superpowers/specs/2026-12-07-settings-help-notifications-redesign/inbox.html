@@ -1,0 +1,216 @@
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+<style>
+.light { --bg:#fafafa; --surf:#fff; --on:#111827; --var:#6b7280; --ov:#e5e7eb; --sv:#f3f4f6; --pri:#0d9488; --onpri:#fff; --pc:#f0fdfa; --opc:#0f766e; --err:#dc2626; --onerr:#fff; --ec:#fee2e2; }
+.dark  { --bg:#0f172a; --surf:#1e293b; --on:#f1f5f9; --var:#94a3b8; --ov:#334155; --sv:#334155; --pri:#2dd4bf; --onpri:#003733; --pc:#0f766e; --opc:#a7f3d0; --err:#fca5a5; --onerr:#601410; --ec:#7f1d1d; }
+.ph { width:360px; height:640px; zoom:.7; overflow:hidden; border:1px solid #9ca3af; border-radius:22px; font-family:Roboto, system-ui, sans-serif; background:var(--bg); color:var(--on); display:flex; flex-direction:column; font-size:12px; line-height:16px; text-align:left; flex:none; position:relative; }
+.ph * { box-sizing:border-box; } .ph .material-icons { font-size:18px; line-height:1; flex:none; }
+.sb { height:24px; display:flex; justify-content:space-between; align-items:center; padding:0 14px; font-size:12px; flex:none; }
+.sb.w { color:#fff; background:#0d9488; }
+.gest { height:20px; flex:none; display:flex; align-items:center; justify-content:center; background:var(--surf); }
+.gest::after { content:""; width:108px; height:4px; border-radius:2px; background:var(--var); opacity:.8; }
+.grad { background:linear-gradient(#0d9488, #16a34a); color:#fff; flex:none; padding:12px 16px 28px; display:flex; flex-direction:column; align-items:center; gap:8px; text-align:center; }
+.hav { width:64px; height:64px; border-radius:50%; background:rgba(255,255,255,.2); border:2px solid #fff; display:flex; align-items:center; justify-content:center; position:relative; font-size:24px; font-weight:700; }
+.cam { position:absolute; right:-6px; bottom:-6px; width:24px; height:24px; border-radius:50%; background:#fff; color:#0d9488; display:flex; align-items:center; justify-content:center; }
+.cam .material-icons { font-size:14px; }
+.hname { font-size:24px; line-height:32px; font-weight:700; overflow-wrap:anywhere; }
+.hb { display:flex; gap:8px; flex-wrap:wrap; justify-content:center; }
+.hb span { background:rgba(255,255,255,.2); border-radius:6px; padding:4px 10px; font-weight:600; display:flex; align-items:center; gap:3px; }
+.hb .material-icons { font-size:12px; }
+.sheet { background:var(--bg); border-radius:28px 28px 0 0; margin-top:-16px; flex:1; min-height:0; overflow:hidden; padding:16px 16px 0; display:flex; flex-direction:column; gap:8px; }
+.scroll { flex:1; min-height:0; overflow:hidden; display:flex; flex-direction:column; gap:8px; padding:8px 16px 0; }
+.tr { display:flex; align-items:center; gap:12px; min-height:36px; padding:6px 16px; flex:none; }
+.tr .t { flex:1; min-width:0; font-size:16px; line-height:24px; font-weight:600; }
+.back { width:36px; height:36px; border-radius:50%; background:var(--sv); color:var(--var); display:flex; align-items:center; justify-content:center; flex:none; }
+.aib { width:32px; height:32px; border-radius:50%; background:var(--sv); color:var(--var); display:flex; align-items:center; justify-content:center; flex:none; }
+.crd { background:var(--surf); border-radius:14px; box-shadow:0 1px 2px rgba(0,0,0,.2), 0 1px 3px 1px rgba(0,0,0,.07); padding:12px; display:flex; flex-direction:column; gap:6px; flex:none; }
+.dark .crd { box-shadow:0 1px 2px rgba(0,0,0,.4); }
+.crd.menu { padding:0; gap:0; border-radius:16px; }
+.ct { font-weight:700; font-size:12px; }
+.cdr { display:flex; align-items:flex-start; gap:6px; font-weight:600; }
+.cdr .material-icons { font-size:14px; margin-top:1px; color:var(--var); }
+.link { color:var(--pri); }
+.mut { color:var(--var); font-weight:400; }
+.mrow { display:flex; align-items:center; gap:16px; padding:8px 12px 8px 16px; min-height:56px; }
+.mrow + .mrow { border-top:1px solid var(--ov); }
+.mrow > .material-icons:first-child { font-size:24px; color:var(--pri); }
+.mrow.e > .material-icons:first-child, .mrow.e .tt { color:var(--err); }
+.mrow .tx { flex:1; min-width:0; display:flex; flex-direction:column; }
+.mrow .tt { font-size:14px; line-height:20px; font-weight:600; }
+.mrow .chev { color:var(--var); opacity:.5; font-size:24px !important; }
+.hdr { display:flex; gap:12px; align-items:center; }
+.av { width:64px; height:64px; border-radius:50%; background:var(--pc); color:var(--opc); font-size:20px; font-weight:700; display:flex; align-items:center; justify-content:center; flex:none; }
+.nm { font-size:16px; line-height:24px; font-weight:600; overflow-wrap:anywhere; }
+.badge { display:inline-flex; align-items:center; gap:3px; border-radius:6px; padding:4px 10px; font-weight:600; font-size:12px; white-space:nowrap; }
+.badge .material-icons { font-size:12px; }
+.b-neu { background:var(--sv); color:var(--on); }
+.b-ok { background:#dcfce7; color:#166534; }
+.bl { display:flex; gap:6px; flex-wrap:wrap; }
+.star { color:#f59e0b !important; }
+.nav { flex:none; min-height:60px; background:var(--surf); border-top:1px solid var(--ov); display:flex; }
+.nav div { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; color:var(--var); font-size:12px; font-weight:500; text-align:center; }
+.nav .i { width:48px; height:26px; border-radius:13px; display:flex; align-items:center; justify-content:center; }
+.nav .sel { color:var(--on); font-weight:600; } .nav .sel .i { background:color-mix(in srgb, var(--pri) 10%, transparent); color:var(--pri); }
+.fl { display:flex; flex-direction:column; gap:4px; }
+.fl .lb { font-weight:500; }
+.field { min-height:32px; border:1px solid var(--ov); border-radius:14px; display:flex; align-items:center; gap:6px; padding:6px 8px; font-weight:500; }
+.field .material-icons { color:var(--var); }
+.field.bad { border-color:var(--err); }
+.field.foc { border-color:var(--pri); }
+.msg { color:var(--err); font-size:12px; padding-left:4px; font-weight:500; }
+.note { color:var(--var); font-size:12px; padding-left:4px; display:flex; gap:4px; }
+.note .material-icons { font-size:14px; }
+.two { display:flex; gap:8px; } .two > * { flex:1; min-width:0; }
+.bar { flex:none; background:var(--surf); border-top:1px solid var(--ov); padding:8px 16px; display:flex; flex-direction:column; gap:6px; }
+.fix { color:var(--err); font-weight:500; display:flex; gap:4px; align-items:center; justify-content:center; }
+.fix .material-icons { font-size:14px; }
+.btn { min-height:32px; border-radius:10px; background:var(--pri); color:var(--onpri); font-weight:500; display:flex; align-items:center; justify-content:center; gap:6px; padding:4px 12px; }
+.obtn { min-height:32px; border-radius:10px; border:1px solid var(--ov); background:var(--surf); color:var(--pri); font-weight:500; display:flex; align-items:center; justify-content:center; padding:4px 12px; }
+.scrim { position:absolute; inset:0; background:rgba(0,0,0,.32); display:flex; align-items:center; justify-content:center; padding:24px; }
+.dlg { background:var(--surf); border-radius:28px; padding:24px; display:flex; flex-direction:column; gap:16px; width:100%; }
+.dlg .dt { font-size:22px; line-height:28px; font-weight:600; }
+.dlg .dm { font-size:14px; line-height:20px; color:var(--var); }
+.dlg .db { display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap; }
+.big { font-size:24px; line-height:32px; }
+.big .nm { font-size:32px; line-height:44px; }
+.big .badge { font-size:24px; line-height:32px; padding:6px 12px; }
+.big .badge .material-icons { font-size:24px; }
+.big .ct { font-size:24px; line-height:32px; }
+.big .cdr .material-icons { font-size:28px; }
+.big .tr .t { font-size:32px; line-height:44px; }
+.row { display:flex; gap:14px; flex-wrap:wrap; align-items:flex-start; margin:10px 0 24px; }
+.cap { font-size:12px; color:var(--text-secondary); margin:4px 0 0 2px; max-width:252px; line-height:16px; }
+.sh { font-size:12px; font-weight:700; color:var(--var); padding:4px 4px 0; flex:none; }
+.lst { background:var(--surf); border-radius:16px; box-shadow:0 1px 2px rgba(0,0,0,.2), 0 1px 3px 1px rgba(0,0,0,.07); flex:none; overflow:hidden; }
+.dark .lst { box-shadow:0 1px 2px rgba(0,0,0,.4); }
+.nr { display:flex; gap:10px; padding:8px 12px; align-items:flex-start; }
+.nr + .nr { border-top:1px solid var(--ov); }
+.nr.un { background:color-mix(in srgb, var(--pri) 10%, transparent); }
+.disc { width:32px; height:32px; border-radius:50%; background:color-mix(in srgb, var(--pri) 10%, transparent); color:var(--pri); display:flex; align-items:center; justify-content:center; flex:none; }
+.disc .material-icons { font-size:18px; }
+.nt { flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
+.nh { display:flex; gap:6px; align-items:baseline; }
+.nh .t { flex:1; min-width:0; font-size:14px; line-height:20px; font-weight:500; }
+.un .nh .t { font-weight:700; }
+.dot { width:8px; height:8px; border-radius:50%; background:var(--pri); flex:none; align-self:center; }
+.nb { color:var(--var); }
+.tm { color:var(--var); font-size:11px; }
+.foot { text-align:center; color:var(--var); padding:4px 0 8px; flex:none; }
+.tr .acts { display:flex; gap:8px; }
+.tr .acts .aib.e { color:var(--err); }
+</style>
+
+<h2>Notifications: how should the inbox be grouped?</h2>
+<p class="subtitle">Both use the app's own wording (your option B from earlier). 360×640. The rest of my proposals are under the phones.</p>
+
+<div class="options">
+<div class="option" data-choice="by-day" onclick="toggleSelect(this)">
+  <div class="letter">A</div>
+  <div class="content">
+    <h3>By day: Today, Yesterday, then the date</h3>
+    <p>Rows stay where they are when you read them. Unread rows are tinted, bold and dotted, and announced "Unread".</p>
+  </div>
+</div>
+<div class="option" data-choice="new-earlier" onclick="toggleSelect(this)">
+  <div class="letter">B</div>
+  <div class="content">
+    <h3>New, then Earlier</h3>
+    <p>What you haven't seen sits on top. But a row you open moves to Earlier, so the list has shifted when you come back.</p>
+  </div>
+</div>
+</div>
+
+<h3>A. By day</h3>
+<div class="row">
+
+<div><div class="ph light">
+  <div class="sb"><span>10:43</span><span class="material-icons" style="font-size:13px">signal_cellular_alt</span></div>
+  <div class="tr"><div class="back"><span class="material-icons">arrow_back</span></div><span class="t">Notifications</span><span class="acts"><span class="aib"><span class="material-icons">done_all</span></span><span class="aib e"><span class="material-icons">delete_sweep</span></span></span></div>
+  <div class="scroll">
+    <span class="sh">Today</span>
+    <div class="lst">
+      <div class="nr un"><span class="disc"><span class="material-icons">add_shopping_cart</span></span><div class="nt"><div class="nh"><span class="t">New request</span><span class="dot"></span></div><span class="nb">AmericanRedCross wants 3 kg of Bananas.</span><span class="tm">2 hours ago</span></div></div>
+      <div class="nr un"><span class="disc"><span class="material-icons">timer</span></span><div class="nt"><div class="nh"><span class="t">Listing expires tomorrow</span><span class="dot"></span></div><span class="nb">Chicken sausages expires on Dec 8, 2026.</span><span class="tm">5 hours ago</span></div></div>
+      <div class="nr"><span class="disc"><span class="material-icons">task_alt</span></span><div class="nt"><div class="nh"><span class="t">Picked up</span></div><span class="nb">AmericanRedCross picked up Bananas, Milk.</span><span class="tm">9 hours ago</span></div></div>
+    </div>
+    <span class="sh">Yesterday</span>
+    <div class="lst">
+      <div class="nr"><span class="disc"><span class="material-icons">cancel</span></span><div class="nt"><div class="nh"><span class="t">Request cancelled</span></div><span class="nb">Food Bank NW cancelled its request for Bread.</span><span class="tm">1 day ago</span></div></div>
+      <div class="nr"><span class="disc"><span class="material-icons">gavel</span></span><div class="nt"><div class="nh"><span class="t">Report resolved</span></div><span class="nb">An admin resolved AmericanRedCross's report about Chicken sausages in your favour.</span><span class="tm">1 day ago</span></div></div>
+    </div>
+  </div>
+  <div class="nav"><div class="sel"><span class="i material-icons">home</span>Home</div><div><span class="i material-icons">list</span>Listings</div><div><span class="i material-icons">add_circle</span>Add</div><div><span class="i material-icons">local_shipping</span>Requests</div><div><span class="i material-icons">person</span>Profile</div></div>
+  <div class="gest"></div>
+</div>
+<p class="cap"><b>Grocery, light, English.</b> Each icon follows the type. The body is never cut off. Tapping a row marks it read and opens what it's about.</p></div>
+
+<div><div class="ph dark">
+  <div class="sb"><span>10:43</span><span class="material-icons" style="font-size:13px">signal_cellular_alt</span></div>
+  <div class="tr"><div class="back"><span class="material-icons">arrow_back</span></div><span class="t">Thông báo</span><span class="acts"><span class="aib"><span class="material-icons">done_all</span></span><span class="aib e"><span class="material-icons">delete_sweep</span></span></span></div>
+  <div class="scroll">
+    <span class="sh">Hôm nay</span>
+    <div class="lst">
+      <div class="nr un"><span class="disc"><span class="material-icons">thumb_up</span></span><div class="nt"><div class="nh"><span class="t">Yêu cầu đã được duyệt</span><span class="dot"></span></div><span class="nb">Walmart đã duyệt yêu cầu Chuối, Sữa của bạn.</span><span class="tm">2 giờ trước</span></div></div>
+      <div class="nr"><span class="disc"><span class="material-icons">storefront</span></span><div class="nt"><div class="nh"><span class="t">Thực phẩm mới</span></div><span class="nb">Walmart vừa đăng 5 kg Táo.</span><span class="tm">6 giờ trước</span></div></div>
+    </div>
+    <span class="sh">4 thg 12, 2026</span>
+    <div class="lst">
+      <div class="nr"><span class="disc"><span class="material-icons">inventory_2</span></span><div class="nt"><div class="nh"><span class="t">Đã thêm vào kho hàng</span></div><span class="nb">Đã thêm 3 kg Chuối vào kho hàng.</span><span class="tm">3 ngày trước</span></div></div>
+    </div>
+    <div class="foot">Thông báo được giữ trong 30 ngày.</div>
+  </div>
+  <div class="nav"><div class="sel"><span class="i material-icons">home</span>Trang chủ</div><div><span class="i material-icons">inventory_2</span>Kho hàng</div><div><span class="i material-icons">storefront</span>Duyệt</div><div><span class="i material-icons">local_shipping</span>Yêu cầu</div><div><span class="i material-icons">person</span>Hồ sơ</div></div>
+  <div class="gest"></div>
+</div>
+<p class="cap"><b>NGO, dark, Vietnamese, at the end.</b> Dates read "4 thg 12, 2026". The last line says how long notifications are kept.</p></div>
+
+<div><div class="ph light">
+  <div class="sb"><span>10:43</span><span class="material-icons" style="font-size:13px">signal_cellular_alt</span></div>
+  <div class="tr"><div class="back"><span class="material-icons">arrow_back</span></div><span class="t">Notifications</span><span class="acts"><span class="aib"><span class="material-icons">done_all</span></span><span class="aib e"><span class="material-icons">delete_sweep</span></span></span></div>
+  <div class="scroll"><div class="lst"><div class="nr"><span class="disc"><span class="material-icons">task_alt</span></span><div class="nt"><div class="nh"><span class="t">Picked up</span></div><span class="nb">AmericanRedCross picked up Bananas, Milk.</span><span class="tm">9 hours ago</span></div></div></div></div>
+  <div class="scrim">
+    <div class="dlg">
+      <span class="dt">Clear all 12 notifications?</span>
+      <span class="dm">They'll be removed from your inbox on every device. This can't be undone.</span>
+      <div class="db"><span class="link" style="font-weight:500;padding:8px">Cancel</span><span style="font-weight:500;padding:8px;color:var(--err)">Clear all</span></div>
+    </div>
+  </div>
+  <div class="gest"></div>
+</div>
+<p class="cap"><b>Clear all asks first</b>, with the count in the title. Today it deletes straight away.</p></div>
+
+</div>
+
+<h3>B. New, then Earlier</h3>
+<div class="row">
+
+<div><div class="ph light">
+  <div class="sb"><span>10:43</span><span class="material-icons" style="font-size:13px">signal_cellular_alt</span></div>
+  <div class="tr"><div class="back"><span class="material-icons">arrow_back</span></div><span class="t">Notifications</span><span class="acts"><span class="aib"><span class="material-icons">done_all</span></span><span class="aib e"><span class="material-icons">delete_sweep</span></span></span></div>
+  <div class="scroll">
+    <span class="sh">New</span>
+    <div class="lst">
+      <div class="nr un"><span class="disc"><span class="material-icons">add_shopping_cart</span></span><div class="nt"><div class="nh"><span class="t">New request</span><span class="dot"></span></div><span class="nb">AmericanRedCross wants 3 kg of Bananas.</span><span class="tm">2 hours ago</span></div></div>
+      <div class="nr un"><span class="disc"><span class="material-icons">timer</span></span><div class="nt"><div class="nh"><span class="t">Listing expires tomorrow</span><span class="dot"></span></div><span class="nb">Chicken sausages expires on Dec 8, 2026.</span><span class="tm">5 hours ago</span></div></div>
+    </div>
+    <span class="sh">Earlier</span>
+    <div class="lst">
+      <div class="nr"><span class="disc"><span class="material-icons">task_alt</span></span><div class="nt"><div class="nh"><span class="t">Picked up</span></div><span class="nb">AmericanRedCross picked up Bananas, Milk.</span><span class="tm">9 hours ago</span></div></div>
+      <div class="nr"><span class="disc"><span class="material-icons">cancel</span></span><div class="nt"><div class="nh"><span class="t">Request cancelled</span></div><span class="nb">Food Bank NW cancelled its request for Bread.</span><span class="tm">1 day ago</span></div></div>
+    </div>
+  </div>
+  <div class="nav"><div class="sel"><span class="i material-icons">home</span>Home</div><div><span class="i material-icons">list</span>Listings</div><div><span class="i material-icons">add_circle</span>Add</div><div><span class="i material-icons">local_shipping</span>Requests</div><div><span class="i material-icons">person</span>Profile</div></div>
+  <div class="gest"></div>
+</div>
+<p class="cap"><b>Grocery, light, English.</b> Same rows; only the grouping differs.</p></div>
+
+</div>
+
+<h3>Proposed for the inbox, in both</h3>
+<ul style="font-size:14px;line-height:22px;max-width:780px">
+<li><b>Every row opens what it's about</b> and is announced by it ("Open request details"). A request's news opens the request, a listing's opens the listing, an inventory item's opens the item. New food opens the listing, a new registration opens Verify, a new dispute opens the disputed request, and "added to inventory" opens Inventory. Verification news opens Account details, and Welcome opens Help. Today no row opens anything.</li>
+<li><b>Mark all as read and Clear all</b> are icon buttons at the end of the title row, like other screens' extra actions. They're named and only shown when they'd do something. Clear all asks first.</li>
+<li><b>No delete for a single row.</b> The server has no way to do it, and rows go after 30 days anyway; the last line says so.</li>
+<li><b>Loading, errors and pull to refresh</b> go through the app's shared list states, which the inbox doesn't have today. Its snackbars stop holding up the next one (a TODO.md item).</li>
+<li><b>Times read like the activity feed</b> ("2 hours ago", then the date after a week), in the app's language, which fixes the inbox's part of finding 18.</li>
+</ul>

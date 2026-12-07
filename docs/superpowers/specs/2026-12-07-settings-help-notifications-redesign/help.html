@@ -1,0 +1,211 @@
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+<style>
+.light { --bg:#fafafa; --surf:#fff; --on:#111827; --var:#6b7280; --ov:#e5e7eb; --sv:#f3f4f6; --pri:#0d9488; --onpri:#fff; --pc:#f0fdfa; --opc:#0f766e; --err:#dc2626; --onerr:#fff; --ec:#fee2e2; }
+.dark  { --bg:#0f172a; --surf:#1e293b; --on:#f1f5f9; --var:#94a3b8; --ov:#334155; --sv:#334155; --pri:#2dd4bf; --onpri:#003733; --pc:#0f766e; --opc:#a7f3d0; --err:#fca5a5; --onerr:#601410; --ec:#7f1d1d; }
+.ph { width:360px; height:640px; zoom:.7; overflow:hidden; border:1px solid #9ca3af; border-radius:22px; font-family:Roboto, system-ui, sans-serif; background:var(--bg); color:var(--on); display:flex; flex-direction:column; font-size:12px; line-height:16px; text-align:left; flex:none; position:relative; }
+.ph * { box-sizing:border-box; } .ph .material-icons { font-size:18px; line-height:1; flex:none; }
+.sb { height:24px; display:flex; justify-content:space-between; align-items:center; padding:0 14px; font-size:12px; flex:none; }
+.sb.w { color:#fff; background:#0d9488; }
+.gest { height:20px; flex:none; display:flex; align-items:center; justify-content:center; background:var(--surf); }
+.gest::after { content:""; width:108px; height:4px; border-radius:2px; background:var(--var); opacity:.8; }
+.grad { background:linear-gradient(#0d9488, #16a34a); color:#fff; flex:none; padding:12px 16px 28px; display:flex; flex-direction:column; align-items:center; gap:8px; text-align:center; }
+.hav { width:64px; height:64px; border-radius:50%; background:rgba(255,255,255,.2); border:2px solid #fff; display:flex; align-items:center; justify-content:center; position:relative; font-size:24px; font-weight:700; }
+.cam { position:absolute; right:-6px; bottom:-6px; width:24px; height:24px; border-radius:50%; background:#fff; color:#0d9488; display:flex; align-items:center; justify-content:center; }
+.cam .material-icons { font-size:14px; }
+.hname { font-size:24px; line-height:32px; font-weight:700; overflow-wrap:anywhere; }
+.hb { display:flex; gap:8px; flex-wrap:wrap; justify-content:center; }
+.hb span { background:rgba(255,255,255,.2); border-radius:6px; padding:4px 10px; font-weight:600; display:flex; align-items:center; gap:3px; }
+.hb .material-icons { font-size:12px; }
+.sheet { background:var(--bg); border-radius:28px 28px 0 0; margin-top:-16px; flex:1; min-height:0; overflow:hidden; padding:16px 16px 0; display:flex; flex-direction:column; gap:8px; }
+.scroll { flex:1; min-height:0; overflow:hidden; display:flex; flex-direction:column; gap:8px; padding:8px 16px 0; }
+.tr { display:flex; align-items:center; gap:12px; min-height:36px; padding:6px 16px; flex:none; }
+.tr .t { flex:1; min-width:0; font-size:16px; line-height:24px; font-weight:600; }
+.back { width:36px; height:36px; border-radius:50%; background:var(--sv); color:var(--var); display:flex; align-items:center; justify-content:center; flex:none; }
+.aib { width:32px; height:32px; border-radius:50%; background:var(--sv); color:var(--var); display:flex; align-items:center; justify-content:center; flex:none; }
+.crd { background:var(--surf); border-radius:14px; box-shadow:0 1px 2px rgba(0,0,0,.2), 0 1px 3px 1px rgba(0,0,0,.07); padding:12px; display:flex; flex-direction:column; gap:6px; flex:none; }
+.dark .crd { box-shadow:0 1px 2px rgba(0,0,0,.4); }
+.crd.menu { padding:0; gap:0; border-radius:16px; }
+.ct { font-weight:700; font-size:12px; }
+.cdr { display:flex; align-items:flex-start; gap:6px; font-weight:600; }
+.cdr .material-icons { font-size:14px; margin-top:1px; color:var(--var); }
+.link { color:var(--pri); }
+.mut { color:var(--var); font-weight:400; }
+.mrow { display:flex; align-items:center; gap:16px; padding:8px 12px 8px 16px; min-height:56px; }
+.mrow + .mrow { border-top:1px solid var(--ov); }
+.mrow > .material-icons:first-child { font-size:24px; color:var(--pri); }
+.mrow.e > .material-icons:first-child, .mrow.e .tt { color:var(--err); }
+.mrow .tx { flex:1; min-width:0; display:flex; flex-direction:column; }
+.mrow .tt { font-size:14px; line-height:20px; font-weight:600; }
+.mrow .chev { color:var(--var); opacity:.5; font-size:24px !important; }
+.hdr { display:flex; gap:12px; align-items:center; }
+.av { width:64px; height:64px; border-radius:50%; background:var(--pc); color:var(--opc); font-size:20px; font-weight:700; display:flex; align-items:center; justify-content:center; flex:none; }
+.nm { font-size:16px; line-height:24px; font-weight:600; overflow-wrap:anywhere; }
+.badge { display:inline-flex; align-items:center; gap:3px; border-radius:6px; padding:4px 10px; font-weight:600; font-size:12px; white-space:nowrap; }
+.badge .material-icons { font-size:12px; }
+.b-neu { background:var(--sv); color:var(--on); }
+.b-ok { background:#dcfce7; color:#166534; }
+.bl { display:flex; gap:6px; flex-wrap:wrap; }
+.star { color:#f59e0b !important; }
+.nav { flex:none; min-height:60px; background:var(--surf); border-top:1px solid var(--ov); display:flex; }
+.nav div { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; color:var(--var); font-size:12px; font-weight:500; text-align:center; }
+.nav .i { width:48px; height:26px; border-radius:13px; display:flex; align-items:center; justify-content:center; }
+.nav .sel { color:var(--on); font-weight:600; } .nav .sel .i { background:color-mix(in srgb, var(--pri) 10%, transparent); color:var(--pri); }
+.fl { display:flex; flex-direction:column; gap:4px; }
+.fl .lb { font-weight:500; }
+.field { min-height:32px; border:1px solid var(--ov); border-radius:14px; display:flex; align-items:center; gap:6px; padding:6px 8px; font-weight:500; }
+.field .material-icons { color:var(--var); }
+.field.bad { border-color:var(--err); }
+.field.foc { border-color:var(--pri); }
+.msg { color:var(--err); font-size:12px; padding-left:4px; font-weight:500; }
+.note { color:var(--var); font-size:12px; padding-left:4px; display:flex; gap:4px; }
+.note .material-icons { font-size:14px; }
+.two { display:flex; gap:8px; } .two > * { flex:1; min-width:0; }
+.bar { flex:none; background:var(--surf); border-top:1px solid var(--ov); padding:8px 16px; display:flex; flex-direction:column; gap:6px; }
+.fix { color:var(--err); font-weight:500; display:flex; gap:4px; align-items:center; justify-content:center; }
+.fix .material-icons { font-size:14px; }
+.btn { min-height:32px; border-radius:10px; background:var(--pri); color:var(--onpri); font-weight:500; display:flex; align-items:center; justify-content:center; gap:6px; padding:4px 12px; }
+.obtn { min-height:32px; border-radius:10px; border:1px solid var(--ov); background:var(--surf); color:var(--pri); font-weight:500; display:flex; align-items:center; justify-content:center; padding:4px 12px; }
+.scrim { position:absolute; inset:0; background:rgba(0,0,0,.32); display:flex; align-items:center; justify-content:center; padding:24px; }
+.dlg { background:var(--surf); border-radius:28px; padding:24px; display:flex; flex-direction:column; gap:16px; width:100%; }
+.dlg .dt { font-size:22px; line-height:28px; font-weight:600; }
+.dlg .dm { font-size:14px; line-height:20px; color:var(--var); }
+.dlg .db { display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap; }
+.big { font-size:24px; line-height:32px; }
+.big .nm { font-size:32px; line-height:44px; }
+.big .badge { font-size:24px; line-height:32px; padding:6px 12px; }
+.big .badge .material-icons { font-size:24px; }
+.big .ct { font-size:24px; line-height:32px; }
+.big .cdr .material-icons { font-size:28px; }
+.big .tr .t { font-size:32px; line-height:44px; }
+.row { display:flex; gap:14px; flex-wrap:wrap; align-items:flex-start; margin:10px 0 24px; }
+.cap { font-size:12px; color:var(--text-secondary); margin:4px 0 0 2px; max-width:252px; line-height:16px; }
+.crd.menu.tl { padding-top:12px; }
+.crd.menu.tl > .ct { padding:0 12px 4px; }
+.q { display:flex; align-items:flex-start; gap:12px; padding:10px 12px 10px 16px; min-height:48px; }
+.q + .q { border-top:1px solid var(--ov); }
+.q .qt { flex:1; min-width:0; font-size:14px; line-height:20px; font-weight:600; }
+.q .material-icons { color:var(--var); opacity:.5; font-size:24px !important; margin-top:-2px; }
+.q.open { flex-wrap:wrap; }
+.q.open .ans { flex-basis:100%; color:var(--var); font-size:12px; line-height:16px; margin-top:-4px; padding-right:24px; }
+.sup { background:var(--pc); color:var(--opc); border-radius:16px; display:flex; align-items:center; gap:12px; padding:12px 12px 12px 16px; flex:none; }
+.sup .tx { flex:1; min-width:0; display:flex; flex-direction:column; }
+.sup .tt { font-size:14px; line-height:20px; font-weight:600; }
+.sup .material-icons:first-child { font-size:24px; }
+.sup .end { opacity:.5; }
+.topic .mut { font-size:12px; }
+.art { display:flex; flex-direction:column; gap:4px; }
+.art + .art { border-top:1px solid var(--ov); padding-top:10px; }
+.art .qt { font-size:14px; line-height:20px; font-weight:600; }
+.art .ans { color:var(--var); }
+</style>
+
+<h2>Help: how should the questions be laid out?</h2>
+<p class="subtitle">Both use the role lists you picked (A). The text is a sample; the full questions go in the design doc. 360×640, light.</p>
+
+<div class="options">
+
+<div class="option" data-choice="folding" onclick="toggleSelect(this)">
+  <div class="letter">A</div>
+  <div class="content">
+    <h3>One page, questions fold open</h3>
+    <p>Groups are titled cards, like Settings. A question opens its answer in place, and the chevron turns. Screen readers hear "How do I post food?, collapsed, double-tap to expand". "Email support" closes the page.</p>
+  </div>
+</div>
+
+<div class="option" data-choice="topics" onclick="toggleSelect(this)">
+  <div class="letter">B</div>
+  <div class="content">
+    <h3>Topics first, then a page per topic</h3>
+    <p>Help lists the topics as menu rows. Each opens a page with every answer shown, so there's nothing to unfold. One more screen and one more tap, and the reader can't see every question at once.</p>
+  </div>
+</div>
+
+</div>
+
+<h3>A. One page, questions fold open</h3>
+<div class="row">
+
+<div><div class="ph light">
+  <div class="sb"><span>10:43</span><span class="material-icons" style="font-size:13px">signal_cellular_alt</span></div>
+  <div class="tr"><div class="back"><span class="material-icons">arrow_back</span></div><span class="t">Help and FAQ</span></div>
+  <div class="scroll">
+    <div class="crd menu tl">
+      <span class="ct">Your listings</span>
+      <div class="q open"><span class="qt">How do I post food?</span><span class="material-icons">expand_less</span>
+        <span class="ans">Open Add and take a photo: the app suggests a name, category and expiry date. Check them, add the quantity, and tap Preview to see it as NGOs will. Pickup times come from the opening hours in your account details.</span></div>
+      <div class="q"><span class="qt">Can I change a listing after posting it?</span><span class="material-icons">expand_more</span></div>
+      <div class="q"><span class="qt">What happens when food expires?</span><span class="material-icons">expand_more</span></div>
+    </div>
+    <div class="crd menu tl">
+      <span class="ct">Requests</span>
+      <div class="q"><span class="qt">What do I do when an NGO requests food?</span><span class="material-icons">expand_more</span></div>
+      <div class="q"><span class="qt">What if an NGO reports a problem?</span><span class="material-icons">expand_more</span></div>
+    </div>
+    <div class="crd menu tl">
+      <span class="ct">Your account</span>
+      <div class="q"><span class="qt">How long does verification take?</span><span class="material-icons">expand_more</span></div>
+    </div>
+  </div>
+  <div class="nav"><div><span class="i material-icons">home</span>Home</div><div><span class="i material-icons">list</span>Listings</div><div><span class="i material-icons">add_circle</span>Add</div><div><span class="i material-icons">local_shipping</span>Requests</div><div class="sel"><span class="i material-icons">person</span>Profile</div></div>
+  <div class="gest"></div>
+</div>
+<p class="cap"><b>Grocery, English.</b> One question open. Only the grocery's groups, then the shared "Your account" group.</p></div>
+
+<div><div class="ph light">
+  <div class="sb"><span>10:43</span><span class="material-icons" style="font-size:13px">signal_cellular_alt</span></div>
+  <div class="tr"><div class="back"><span class="material-icons">arrow_back</span></div><span class="t">Trợ giúp và câu hỏi thường gặp</span></div>
+  <div class="scroll" style="justify-content:flex-end">
+    <div class="crd menu tl">
+      <span class="ct">Tài khoản của bạn</span>
+      <div class="q"><span class="qt">Việc xác minh mất bao lâu?</span><span class="material-icons">expand_more</span></div>
+      <div class="q"><span class="qt">Tại sao điện thoại của tôi không báo thông báo?</span><span class="material-icons">expand_more</span></div>
+      <div class="q"><span class="qt">Làm sao để đổi ngôn ngữ hoặc giao diện?</span><span class="material-icons">expand_more</span></div>
+      <div class="q"><span class="qt">Làm sao để xóa tài khoản?</span><span class="material-icons">expand_more</span></div>
+    </div>
+    <div class="sup"><span class="material-icons">mail_outline</span><div class="tx"><span class="tt">Vẫn cần trợ giúp?</span><span style="font-size:12px">Gửi email cho support@clearchain.app</span></div><span class="material-icons end">open_in_new</span></div>
+    <div style="height:8px;flex:none"></div>
+  </div>
+  <div class="nav"><div><span class="i material-icons">home</span>Trang chủ</div><div><span class="i material-icons">inventory_2</span>Kho hàng</div><div><span class="i material-icons">storefront</span>Duyệt</div><div><span class="i material-icons">local_shipping</span>Yêu cầu</div><div class="sel"><span class="i material-icons">person</span>Hồ sơ</div></div>
+  <div class="gest"></div>
+</div>
+<p class="cap"><b>NGO, Vietnamese, scrolled to the end.</b> The long title wraps. Support is the last card, announced "Email support, opens your email app".</p></div>
+
+</div>
+
+<h3>B. Topics first, then a page per topic</h3>
+<div class="row">
+
+<div><div class="ph light">
+  <div class="sb"><span>10:43</span><span class="material-icons" style="font-size:13px">signal_cellular_alt</span></div>
+  <div class="tr"><div class="back"><span class="material-icons">arrow_back</span></div><span class="t">Help and FAQ</span></div>
+  <div class="scroll">
+    <div class="crd menu topic">
+      <div class="mrow"><span class="material-icons">storefront</span><div class="tx"><span class="tt">Finding food</span><span class="mut">3 questions</span></div><span class="material-icons chev">chevron_right</span></div>
+      <div class="mrow"><span class="material-icons">local_shipping</span><div class="tx"><span class="tt">Pickups</span><span class="mut">4 questions</span></div><span class="material-icons chev">chevron_right</span></div>
+      <div class="mrow"><span class="material-icons">inventory_2</span><div class="tx"><span class="tt">Inventory</span><span class="mut">3 questions</span></div><span class="material-icons chev">chevron_right</span></div>
+      <div class="mrow"><span class="material-icons">person</span><div class="tx"><span class="tt">Your account</span><span class="mut">5 questions</span></div><span class="material-icons chev">chevron_right</span></div>
+    </div>
+    <div class="sup"><span class="material-icons">mail_outline</span><div class="tx"><span class="tt">Still need help?</span><span style="font-size:12px">Email support@clearchain.app</span></div><span class="material-icons end">open_in_new</span></div>
+  </div>
+  <div class="nav"><div><span class="i material-icons">home</span>Home</div><div><span class="i material-icons">inventory_2</span>Inventory</div><div><span class="i material-icons">storefront</span>Browse</div><div><span class="i material-icons">local_shipping</span>Requests</div><div class="sel"><span class="i material-icons">person</span>Profile</div></div>
+  <div class="gest"></div>
+</div>
+<p class="cap"><b>NGO, English: the topics.</b></p></div>
+
+<div><div class="ph light">
+  <div class="sb"><span>10:43</span><span class="material-icons" style="font-size:13px">signal_cellular_alt</span></div>
+  <div class="tr"><div class="back"><span class="material-icons">arrow_back</span></div><span class="t">Pickups</span></div>
+  <div class="scroll">
+    <div class="crd">
+      <div class="art"><span class="qt">How do I request food?</span><span class="ans">Add it to your cart from Browse, then open Cart and send one request per store. Pick a time within the store's opening hours.</span></div>
+      <div class="art"><span class="qt">What happens after I request?</span><span class="ans">The store approves it, then marks it ready when it's packed. You'll get a notification at each step.</span></div>
+      <div class="art"><span class="qt">How do I confirm a pickup?</span><span class="ans">On the request, tap Confirm pickup and take a photo of the food. It goes into your inventory.</span></div>
+    </div>
+  </div>
+  <div class="nav"><div><span class="i material-icons">home</span>Home</div><div><span class="i material-icons">inventory_2</span>Inventory</div><div><span class="i material-icons">storefront</span>Browse</div><div><span class="i material-icons">local_shipping</span>Requests</div><div class="sel"><span class="i material-icons">person</span>Profile</div></div>
+  <div class="gest"></div>
+</div>
+<p class="cap"><b>A topic's page.</b> Every answer is shown. Each question is a heading, so a screen reader can jump between them.</p></div>
+
+</div>

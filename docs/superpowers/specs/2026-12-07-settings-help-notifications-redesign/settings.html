@@ -1,0 +1,245 @@
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+<style>
+.light { --bg:#fafafa; --surf:#fff; --on:#111827; --var:#6b7280; --ov:#e5e7eb; --sv:#f3f4f6; --pri:#0d9488; --onpri:#fff; --pc:#f0fdfa; --opc:#0f766e; --err:#dc2626; --onerr:#fff; --ec:#fee2e2; }
+.dark  { --bg:#0f172a; --surf:#1e293b; --on:#f1f5f9; --var:#94a3b8; --ov:#334155; --sv:#334155; --pri:#2dd4bf; --onpri:#003733; --pc:#0f766e; --opc:#a7f3d0; --err:#fca5a5; --onerr:#601410; --ec:#7f1d1d; }
+.ph { width:360px; height:640px; zoom:.7; overflow:hidden; border:1px solid #9ca3af; border-radius:22px; font-family:Roboto, system-ui, sans-serif; background:var(--bg); color:var(--on); display:flex; flex-direction:column; font-size:12px; line-height:16px; text-align:left; flex:none; position:relative; }
+.ph * { box-sizing:border-box; } .ph .material-icons { font-size:18px; line-height:1; flex:none; }
+.sb { height:24px; display:flex; justify-content:space-between; align-items:center; padding:0 14px; font-size:12px; flex:none; }
+.sb.w { color:#fff; background:#0d9488; }
+.gest { height:20px; flex:none; display:flex; align-items:center; justify-content:center; background:var(--surf); }
+.gest::after { content:""; width:108px; height:4px; border-radius:2px; background:var(--var); opacity:.8; }
+.grad { background:linear-gradient(#0d9488, #16a34a); color:#fff; flex:none; padding:12px 16px 28px; display:flex; flex-direction:column; align-items:center; gap:8px; text-align:center; }
+.hav { width:64px; height:64px; border-radius:50%; background:rgba(255,255,255,.2); border:2px solid #fff; display:flex; align-items:center; justify-content:center; position:relative; font-size:24px; font-weight:700; }
+.cam { position:absolute; right:-6px; bottom:-6px; width:24px; height:24px; border-radius:50%; background:#fff; color:#0d9488; display:flex; align-items:center; justify-content:center; }
+.cam .material-icons { font-size:14px; }
+.hname { font-size:24px; line-height:32px; font-weight:700; overflow-wrap:anywhere; }
+.hb { display:flex; gap:8px; flex-wrap:wrap; justify-content:center; }
+.hb span { background:rgba(255,255,255,.2); border-radius:6px; padding:4px 10px; font-weight:600; display:flex; align-items:center; gap:3px; }
+.hb .material-icons { font-size:12px; }
+.sheet { background:var(--bg); border-radius:28px 28px 0 0; margin-top:-16px; flex:1; min-height:0; overflow:hidden; padding:16px 16px 0; display:flex; flex-direction:column; gap:8px; }
+.scroll { flex:1; min-height:0; overflow:hidden; display:flex; flex-direction:column; gap:8px; padding:8px 16px 0; }
+.tr { display:flex; align-items:center; gap:12px; min-height:36px; padding:6px 16px; flex:none; }
+.tr .t { flex:1; min-width:0; font-size:16px; line-height:24px; font-weight:600; }
+.back { width:36px; height:36px; border-radius:50%; background:var(--sv); color:var(--var); display:flex; align-items:center; justify-content:center; flex:none; }
+.aib { width:32px; height:32px; border-radius:50%; background:var(--sv); color:var(--var); display:flex; align-items:center; justify-content:center; flex:none; }
+.crd { background:var(--surf); border-radius:14px; box-shadow:0 1px 2px rgba(0,0,0,.2), 0 1px 3px 1px rgba(0,0,0,.07); padding:12px; display:flex; flex-direction:column; gap:6px; flex:none; }
+.dark .crd { box-shadow:0 1px 2px rgba(0,0,0,.4); }
+.crd.menu { padding:0; gap:0; border-radius:16px; }
+.ct { font-weight:700; font-size:12px; }
+.cdr { display:flex; align-items:flex-start; gap:6px; font-weight:600; }
+.cdr .material-icons { font-size:14px; margin-top:1px; color:var(--var); }
+.link { color:var(--pri); }
+.mut { color:var(--var); font-weight:400; }
+.mrow { display:flex; align-items:center; gap:16px; padding:8px 12px 8px 16px; min-height:56px; }
+.mrow + .mrow { border-top:1px solid var(--ov); }
+.mrow > .material-icons:first-child { font-size:24px; color:var(--pri); }
+.mrow.e > .material-icons:first-child, .mrow.e .tt { color:var(--err); }
+.mrow .tx { flex:1; min-width:0; display:flex; flex-direction:column; }
+.mrow .tt { font-size:14px; line-height:20px; font-weight:600; }
+.mrow .chev { color:var(--var); opacity:.5; font-size:24px !important; }
+.hdr { display:flex; gap:12px; align-items:center; }
+.av { width:64px; height:64px; border-radius:50%; background:var(--pc); color:var(--opc); font-size:20px; font-weight:700; display:flex; align-items:center; justify-content:center; flex:none; }
+.nm { font-size:16px; line-height:24px; font-weight:600; overflow-wrap:anywhere; }
+.badge { display:inline-flex; align-items:center; gap:3px; border-radius:6px; padding:4px 10px; font-weight:600; font-size:12px; white-space:nowrap; }
+.badge .material-icons { font-size:12px; }
+.b-neu { background:var(--sv); color:var(--on); }
+.b-ok { background:#dcfce7; color:#166534; }
+.bl { display:flex; gap:6px; flex-wrap:wrap; }
+.star { color:#f59e0b !important; }
+.nav { flex:none; min-height:60px; background:var(--surf); border-top:1px solid var(--ov); display:flex; }
+.nav div { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; color:var(--var); font-size:12px; font-weight:500; text-align:center; }
+.nav .i { width:48px; height:26px; border-radius:13px; display:flex; align-items:center; justify-content:center; }
+.nav .sel { color:var(--on); font-weight:600; } .nav .sel .i { background:color-mix(in srgb, var(--pri) 10%, transparent); color:var(--pri); }
+.fl { display:flex; flex-direction:column; gap:4px; }
+.fl .lb { font-weight:500; }
+.field { min-height:32px; border:1px solid var(--ov); border-radius:14px; display:flex; align-items:center; gap:6px; padding:6px 8px; font-weight:500; }
+.field .material-icons { color:var(--var); }
+.field.bad { border-color:var(--err); }
+.field.foc { border-color:var(--pri); }
+.msg { color:var(--err); font-size:12px; padding-left:4px; font-weight:500; }
+.note { color:var(--var); font-size:12px; padding-left:4px; display:flex; gap:4px; }
+.note .material-icons { font-size:14px; }
+.two { display:flex; gap:8px; } .two > * { flex:1; min-width:0; }
+.bar { flex:none; background:var(--surf); border-top:1px solid var(--ov); padding:8px 16px; display:flex; flex-direction:column; gap:6px; }
+.fix { color:var(--err); font-weight:500; display:flex; gap:4px; align-items:center; justify-content:center; }
+.fix .material-icons { font-size:14px; }
+.btn { min-height:32px; border-radius:10px; background:var(--pri); color:var(--onpri); font-weight:500; display:flex; align-items:center; justify-content:center; gap:6px; padding:4px 12px; }
+.obtn { min-height:32px; border-radius:10px; border:1px solid var(--ov); background:var(--surf); color:var(--pri); font-weight:500; display:flex; align-items:center; justify-content:center; padding:4px 12px; }
+.scrim { position:absolute; inset:0; background:rgba(0,0,0,.32); display:flex; align-items:center; justify-content:center; padding:24px; }
+.dlg { background:var(--surf); border-radius:28px; padding:24px; display:flex; flex-direction:column; gap:16px; width:100%; }
+.dlg .dt { font-size:22px; line-height:28px; font-weight:600; }
+.dlg .dm { font-size:14px; line-height:20px; color:var(--var); }
+.dlg .db { display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap; }
+.big { font-size:24px; line-height:32px; }
+.big .nm { font-size:32px; line-height:44px; }
+.big .badge { font-size:24px; line-height:32px; padding:6px 12px; }
+.big .badge .material-icons { font-size:24px; }
+.big .ct { font-size:24px; line-height:32px; }
+.big .cdr .material-icons { font-size:28px; }
+.big .tr .t { font-size:32px; line-height:44px; }
+.row { display:flex; gap:14px; flex-wrap:wrap; align-items:flex-start; margin:10px 0 24px; }
+.cap { font-size:12px; color:var(--text-secondary); margin:4px 0 0 2px; max-width:252px; line-height:16px; }
+.crd.menu.tl { padding-top:12px; }
+.crd.menu.tl > .ct { padding:0 12px 2px; }
+.crd.menu.tl > .sn { padding:0 12px 4px; color:var(--var); }
+.sw { width:40px; height:24px; border-radius:12px; background:var(--pri); position:relative; flex:none; }
+.sw::after { content:""; position:absolute; right:3px; top:3px; width:18px; height:18px; border-radius:50%; background:var(--onpri); }
+.sw.off { background:var(--sv); border:2px solid var(--var); }
+.sw.off::after { left:3px; right:auto; top:2px; width:16px; height:16px; background:var(--var); }
+.pill { background:var(--sv); border-radius:10px; padding:6px 6px 6px 10px; display:flex; align-items:center; gap:2px; font-weight:600; flex:none; max-width:120px; }
+.pill .material-icons { font-size:16px; color:var(--var); }
+.warn { display:flex; gap:12px; align-items:center; padding:8px 12px 8px 16px; margin:4px 12px 4px; border-radius:12px; background:var(--ec); color:var(--on); }
+.warn .material-icons { color:var(--err); font-size:24px; }
+.warn .tx { flex:1; min-width:0; display:flex; flex-direction:column; }
+.warn .tt { font-weight:600; font-size:14px; line-height:20px; }
+.warn .act { color:var(--err); font-weight:600; flex:none; }
+.ver { text-align:center; color:var(--var); padding:4px 0 8px; flex:none; }
+.rad { display:flex; align-items:center; gap:12px; min-height:48px; font-size:14px; }
+.rad .material-icons { color:var(--var); font-size:22px; }
+.rad.on .material-icons { color:var(--pri); }
+.mrow .mut { font-size:12px; line-height:16px; }
+</style>
+
+<h2>Settings: how should Theme and Language be chosen?</h2>
+<p class="subtitle">The notification rows are the same in both; they're my proposal (below). 360×640.</p>
+
+<div class="options">
+<div class="option" data-choice="dialog" onclick="toggleSelect(this)">
+  <div class="letter">A</div>
+  <div class="content">
+    <h3>The value under the name, a dialog to change it</h3>
+    <p>The row reads "Theme, Light" and opens a dialog of radio buttons. A long value wraps instead of squeezing the name, and each option is announced as selected or not.</p>
+  </div>
+</div>
+<div class="option" data-choice="pill" onclick="toggleSelect(this)">
+  <div class="letter">B</div>
+  <div class="content">
+    <h3>Keep the pill and its menu, but fix them</h3>
+    <p>Same look as today. The pill is announced "Theme, Light, double-tap to change" and the menu says which item is selected. "Mặc định hệ thống" in the pill still squeezes the name at large text.</p>
+  </div>
+</div>
+</div>
+
+<h3>A. The value under the name, a dialog to change it</h3>
+<div class="row">
+
+<div><div class="ph light">
+  <div class="sb"><span>10:43</span><span class="material-icons" style="font-size:13px">signal_cellular_alt</span></div>
+  <div class="tr"><div class="back"><span class="material-icons">arrow_back</span></div><span class="t">Settings</span></div>
+  <div class="scroll">
+    <div class="crd menu tl">
+      <span class="ct">General</span>
+      <div class="mrow"><span class="material-icons">palette</span><div class="tx"><span class="tt">Theme</span><span class="mut">System default</span></div></div>
+      <div class="mrow"><span class="material-icons">language</span><div class="tx"><span class="tt">Language</span><span class="mut">English</span></div></div>
+    </div>
+    <div class="crd menu tl">
+      <span class="ct">Phone alerts</span>
+      <span class="sn">Your inbox keeps every notification, whatever you turn off here.</span>
+      <div class="mrow"><span class="material-icons">local_grocery_store</span><div class="tx"><span class="tt">New food</span><span class="mut">When a store posts a listing</span></div><span class="sw"></span></div>
+      <div class="mrow"><span class="material-icons">local_shipping</span><div class="tx"><span class="tt">Requests</span><span class="mut">Approved, ready, rejected or cancelled, and report outcomes</span></div><span class="sw"></span></div>
+      <div class="mrow"><span class="material-icons">timer</span><div class="tx"><span class="tt">Expiry reminders</span><span class="mut">Food in your inventory about to expire</span></div><span class="sw off"></span></div>
+    </div>
+  </div>
+  <div class="nav"><div><span class="i material-icons">home</span>Home</div><div><span class="i material-icons">inventory_2</span>Inventory</div><div><span class="i material-icons">storefront</span>Browse</div><div><span class="i material-icons">local_shipping</span>Requests</div><div class="sel"><span class="i material-icons">person</span>Profile</div></div>
+  <div class="gest"></div>
+</div>
+<p class="cap"><b>NGO, English.</b> No chevron on Theme and Language: they open a dialog, not a screen. Each switch row is one control: "New food, When a store posts a listing, switch, on".</p></div>
+
+<div><div class="ph light">
+  <div class="sb"><span>10:43</span><span class="material-icons" style="font-size:13px">signal_cellular_alt</span></div>
+  <div class="tr"><div class="back"><span class="material-icons">arrow_back</span></div><span class="t">Settings</span></div>
+  <div class="scroll">
+    <div class="crd menu tl">
+      <span class="ct">General</span>
+      <div class="mrow"><span class="material-icons">palette</span><div class="tx"><span class="tt">Theme</span><span class="mut">System default</span></div></div>
+      <div class="mrow"><span class="material-icons">language</span><div class="tx"><span class="tt">Language</span><span class="mut">English</span></div></div>
+    </div>
+  </div>
+  <div class="scrim">
+    <div class="dlg">
+      <span class="dt">Theme</span>
+      <div style="display:flex;flex-direction:column">
+        <div class="rad on"><span class="material-icons">radio_button_checked</span>System default</div>
+        <div class="rad"><span class="material-icons">radio_button_unchecked</span>Light</div>
+        <div class="rad"><span class="material-icons">radio_button_unchecked</span>Dark</div>
+      </div>
+      <div class="db"><span class="link" style="font-weight:500;padding:8px">Cancel</span></div>
+    </div>
+  </div>
+  <div class="gest"></div>
+</div>
+<p class="cap"><b>The dialog.</b> Tapping an option applies it and closes. Language works the same way; picking one restarts the screen in that language, as it does now.</p></div>
+
+<div><div class="ph light">
+  <div class="sb"><span>10:43</span><span class="material-icons" style="font-size:13px">signal_cellular_alt</span></div>
+  <div class="tr"><div class="back"><span class="material-icons">arrow_back</span></div><span class="t">Cài đặt</span></div>
+  <div class="scroll">
+    <div class="crd menu tl">
+      <span class="ct">Thông báo trên điện thoại</span>
+      <span class="sn">Hộp thư vẫn giữ mọi thông báo, dù bạn tắt mục nào ở đây.</span>
+      <div class="warn"><span class="material-icons">notifications_off</span><div class="tx"><span class="tt">Điện thoại đang chặn thông báo của ClearChain</span></div><span class="act">Bật</span></div>
+      <div class="mrow"><span class="material-icons">local_shipping</span><div class="tx"><span class="tt">Yêu cầu</span><span class="mut">Yêu cầu mới, đã lấy hàng, bị huỷ và kết quả báo cáo</span></div><span class="sw"></span></div>
+      <div class="mrow"><span class="material-icons">timer</span><div class="tx"><span class="tt">Nhắc nhở hết hạn</span><span class="mut">Tin đăng sắp hết hạn hoặc đã hết hạn</span></div><span class="sw"></span></div>
+    </div>
+    <div class="crd menu tl">
+      <span class="ct">Giới thiệu</span>
+      <div class="mrow"><span class="material-icons">article</span><div class="tx"><span class="tt">Điều khoản dịch vụ</span></div><span class="material-icons chev">open_in_new</span></div>
+      <div class="mrow"><span class="material-icons">privacy_tip</span><div class="tx"><span class="tt">Chính sách quyền riêng tư</span></div><span class="material-icons chev">open_in_new</span></div>
+    </div>
+    <div class="ver">Phiên bản 1.0</div>
+  </div>
+  <div class="nav"><div><span class="i material-icons">home</span>Trang chủ</div><div><span class="i material-icons">list</span>Tin đăng</div><div><span class="i material-icons">add_circle</span>Thêm</div><div><span class="i material-icons">local_shipping</span>Yêu cầu</div><div class="sel"><span class="i material-icons">person</span>Hồ sơ</div></div>
+  <div class="gest"></div>
+</div>
+<p class="cap"><b>Grocery, Vietnamese, scrolled, with alerts blocked by the phone.</b> "Bật" opens the phone's notification settings for ClearChain. The version moves out of the menu: it isn't something to tap.</p></div>
+
+</div>
+
+<h3>B. Keep the pill and its menu, but fix them</h3>
+<div class="row">
+
+<div><div class="ph dark">
+  <div class="sb"><span>10:43</span><span class="material-icons" style="font-size:13px">signal_cellular_alt</span></div>
+  <div class="tr"><div class="back"><span class="material-icons">arrow_back</span></div><span class="t">Settings</span></div>
+  <div class="scroll">
+    <div class="crd menu tl">
+      <span class="ct">General</span>
+      <div class="mrow"><span class="material-icons">palette</span><div class="tx"><span class="tt">Theme</span></div><span class="pill">Dark<span class="material-icons">keyboard_arrow_down</span></span></div>
+      <div class="mrow"><span class="material-icons">language</span><div class="tx"><span class="tt">Language</span></div><span class="pill">English<span class="material-icons">keyboard_arrow_down</span></span></div>
+    </div>
+    <div class="crd menu tl">
+      <span class="ct">Phone alerts</span>
+      <span class="sn">Your inbox keeps every notification, whatever you turn off here.</span>
+      <div class="mrow"><span class="material-icons">person_add</span><div class="tx"><span class="tt">New registrations</span><span class="mut">Organizations waiting to be verified</span></div><span class="sw"></span></div>
+      <div class="mrow"><span class="material-icons">gavel</span><div class="tx"><span class="tt">New disputes</span><span class="mut">When an NGO reports a pickup</span></div><span class="sw"></span></div>
+    </div>
+  </div>
+  <div class="nav"><div><span class="i material-icons">home</span>Home</div><div><span class="i material-icons">verified_user</span>Verify</div><div><span class="i material-icons">bar_chart</span>Stats</div><div><span class="i material-icons">history</span>History</div><div class="sel"><span class="i material-icons">person</span>Profile</div></div>
+  <div class="gest"></div>
+</div>
+<p class="cap"><b>Admin, dark, English.</b> As today, with the same notification rows as A.</p></div>
+
+<div><div class="ph light big">
+  <div class="sb"><span>10:43</span><span class="material-icons" style="font-size:13px">signal_cellular_alt</span></div>
+  <div class="tr"><div class="back"><span class="material-icons">arrow_back</span></div><span class="t">Cài đặt</span></div>
+  <div class="scroll">
+    <div class="crd menu tl">
+      <span class="ct" style="font-size:24px;line-height:32px">Chung</span>
+      <div class="mrow"><span class="material-icons">palette</span><div class="tx"><span class="tt" style="font-size:28px;line-height:36px">Giao diện</span></div><span class="pill" style="font-size:24px;line-height:32px;max-width:150px">Mặc định hệ thống<span class="material-icons">keyboard_arrow_down</span></span></div>
+    </div>
+  </div>
+  <div class="gest"></div>
+</div>
+<p class="cap"><b>B at 200% text, Vietnamese.</b> The pill takes half the row, and the name and value both wrap into a tall, narrow column.</p></div>
+
+</div>
+
+<h3>Proposed for the notification rows, in both</h3>
+<ul style="font-size:14px;line-height:22px;max-width:780px">
+<li><b>The section says what the switches do.</b> They only silence the phone; the inbox keeps everything. That's how the app works today, so no change there.</li>
+<li><b>Each switch says what it covers</b>, per role. "New food listings nearby" becomes "New food": every NGO gets every new listing, not just nearby ones.</li>
+<li><b>One control per row</b>, so a screen reader stops once and hears the name, what it covers and whether it's on.</li>
+<li><b>A warning row when the phone blocks ClearChain's notifications</b>, with "Turn on" opening the phone's settings. It's checked again each time you come back to the screen.</li>
+<li><b>The admin's dispute switch says "tranh chấp"</b> in Vietnamese, not "khiếu nại", as the rest of the admin's side does.</li>
+</ul>
