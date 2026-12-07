@@ -9,7 +9,6 @@ import com.clearchain.app.data.remote.dto.RejectOrganizationBody
 import com.clearchain.app.data.remote.dto.toDomain
 import com.clearchain.app.data.remote.signalr.SignalRService
 import com.clearchain.app.domain.model.OrganizationType
-import com.clearchain.app.util.BulkResult
 import com.clearchain.app.util.DownloadsExport
 import com.clearchain.app.util.UiEvent
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -50,7 +49,12 @@ class VerificationQueueViewModel @Inject constructor(
         viewModelScope.launch {
             signalRService.newOrganizationRegistered.collect { notification ->
                 loadOrganizations()
-                _uiEvent.send(UiEvent.ShowSnackbar(context.getString(R.string.snack_new_registration, notification.type, notification.name)))
+                val type = when (notification.type.lowercase()) {
+                    "grocery" -> context.getString(R.string.role_grocery)
+                    "ngo" -> context.getString(R.string.role_ngo)
+                    else -> notification.type
+                }
+                _uiEvent.send(UiEvent.ShowSnackbar(context.getString(R.string.snack_new_signup, notification.name, type)))
             }
         }
     }
@@ -103,29 +107,6 @@ class VerificationQueueViewModel @Inject constructor(
                 _state.update { it.copy(rejectionReason = event.reason) }
             VerificationQueueEvent.ConfirmReject -> rejectOrganization()
 
-            // Batch selection
-            VerificationQueueEvent.ToggleBatchMode ->
-                _state.update { it.copy(isBatchMode = !it.isBatchMode, selectedOrgIds = emptySet()) }
-            is VerificationQueueEvent.ToggleOrgSelection -> {
-                _state.update {
-                    val updated = if (event.orgId in it.selectedOrgIds) {
-                        it.selectedOrgIds - event.orgId
-                    } else {
-                        it.selectedOrgIds + event.orgId
-                    }
-                    it.copy(selectedOrgIds = updated, isBatchMode = updated.isNotEmpty())
-                }
-            }
-            VerificationQueueEvent.SelectAllVisible ->
-                _state.update {
-                    val selected = it.filteredOrgs.map { o -> o.id }.toSet()
-                    it.copy(selectedOrgIds = selected, isBatchMode = selected.isNotEmpty())
-                }
-            VerificationQueueEvent.ClearSelection ->
-                _state.update { it.copy(selectedOrgIds = emptySet(), isBatchMode = false) }
-            VerificationQueueEvent.BatchApprove -> batchApprove()
-            VerificationQueueEvent.BatchReject -> batchReject()
-
             VerificationQueueEvent.ExportCsv -> exportCsv()
         }
     }
@@ -158,43 +139,6 @@ class VerificationQueueViewModel @Inject constructor(
                 }
             )
             _uiEvent.send(UiEvent.ShowSnackbar(message))
-        }
-    }
-
-    private fun batchApprove() {
-        val ids = _state.value.selectedOrgIds.toList()
-        if (ids.isEmpty()) return
-        viewModelScope.launch {
-            // The batch bar stays up (Approve All spinning) until every call settles.
-            _state.update { it.copy(isProcessing = true, batchOperation = VerificationBatchOperation.APPROVE) }
-            var successCount = 0
-            ids.forEach { orgId ->
-                try {
-                    adminApi.verifyOrganization(orgId)
-                    successCount++
-                } catch (_: Exception) {}
-            }
-            _state.update { it.copy(isProcessing = false, batchOperation = null, isBatchMode = false, selectedOrgIds = emptySet()) }
-            _uiEvent.send(UiEvent.ShowSnackbar(BulkResult.message(context, successCount, ids.size, R.plurals.snack_n_orgs_approved)))
-            loadOrganizations()
-        }
-    }
-
-    private fun batchReject() {
-        val ids = _state.value.selectedOrgIds.toList()
-        if (ids.isEmpty()) return
-        viewModelScope.launch {
-            _state.update { it.copy(isProcessing = true, batchOperation = VerificationBatchOperation.REJECT) }
-            var successCount = 0
-            ids.forEach { orgId ->
-                try {
-                    adminApi.unverifyOrganization(orgId, RejectOrganizationBody())
-                    successCount++
-                } catch (_: Exception) {}
-            }
-            _state.update { it.copy(isProcessing = false, batchOperation = null, isBatchMode = false, selectedOrgIds = emptySet()) }
-            _uiEvent.send(UiEvent.ShowSnackbar(BulkResult.message(context, successCount, ids.size, R.plurals.snack_n_orgs_rejected)))
-            loadOrganizations()
         }
     }
 
@@ -269,10 +213,6 @@ class VerificationQueueViewModel @Inject constructor(
     }
 
     private fun VerificationQueueEvent.isLockedWhileBusy(): Boolean = when (this) {
-        is VerificationQueueEvent.ToggleOrgSelection,
-        is VerificationQueueEvent.SelectAllVisible,
-        is VerificationQueueEvent.ClearSelection,
-        is VerificationQueueEvent.ToggleBatchMode,
         is VerificationQueueEvent.StatusFilterChanged,
         is VerificationQueueEvent.FilterOrgTypeChanged,
         is VerificationQueueEvent.SearchQueryChanged,
@@ -285,8 +225,6 @@ class VerificationQueueViewModel @Inject constructor(
         is VerificationQueueEvent.ToggleChecklistItem,
         is VerificationQueueEvent.RejectionReasonChanged,
         is VerificationQueueEvent.SelectRejectionTemplate,
-        is VerificationQueueEvent.BatchApprove,
-        is VerificationQueueEvent.BatchReject,
         is VerificationQueueEvent.ConfirmApprove,
         is VerificationQueueEvent.ConfirmReject -> true
         else -> false

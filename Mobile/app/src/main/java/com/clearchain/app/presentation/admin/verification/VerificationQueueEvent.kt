@@ -27,13 +27,5 @@ sealed class VerificationQueueEvent {
     data class SelectRejectionTemplate(val reason: String) : VerificationQueueEvent()
     object ConfirmReject : VerificationQueueEvent()
 
-    // Batch selection mode
-    object ToggleBatchMode : VerificationQueueEvent()
-    data class ToggleOrgSelection(val orgId: String) : VerificationQueueEvent()
-    object SelectAllVisible : VerificationQueueEvent()
-    object ClearSelection : VerificationQueueEvent()
-    object BatchApprove : VerificationQueueEvent()
-    object BatchReject : VerificationQueueEvent()
-
     object ExportCsv : VerificationQueueEvent()
 }

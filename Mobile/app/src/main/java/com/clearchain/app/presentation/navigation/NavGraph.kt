@@ -425,8 +425,8 @@ fun NavGraph(
         ) {
             LaunchedEffect(Unit) { onShowBottomBar(true, OrganizationType.ADMIN) }
             VerificationQueueScreen(
-                onNavigateToPublicProfile = { orgId ->
-                    navController.navigate(Screen.PublicProfile.createRoute(orgId))
+                onOpenReview = { orgId ->
+                    navController.navigate(Screen.VerificationReview.createRoute(orgId))
                 }
             )
         }

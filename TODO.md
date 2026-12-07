@@ -197,7 +197,7 @@ Change password, the public profile, the notification inbox, Analytics and Stats
 [`launchSnackbar`](Mobile/app/src/main/java/com/clearchain/app/presentation/components/ClearChainSnackbarHost.kt)
 instead. These collectors still wait:
 
-- **Admin:** `TransactionsScreen`, `VerificationQueueScreen`
+- **Admin:** `TransactionsScreen`
 - **Sign-in and first run:** `ForgotPasswordScreen`, `LoginScreen`, `RegisterScreen`,
   `EmailVerificationScreen`, `OnboardingScreen`, `PendingReviewScreen`
 - **Fix:** call `launchSnackbar(snackbarHostState, event.message)` in each collector. A screen that
@@ -290,6 +290,27 @@ which `NavGraph` opens once the user is past the sign-in screens.
 - **Why deferred:** app-shell navigation, outside the inventory screens.
 
 ## Deferred cleanups
+
+### A resubmission erases the rejection reason
+
+[`OrganizationService.ResubmitIfRejected`](Backend/ClearChain.API/Services/OrganizationService.cs) clears
+`VerificationNotes` when a rejected organization edits its profile or uploads a new document. So when it comes
+back to the Verify queue, the admin's review can't show what the organization was asked to fix.
+
+- **Fix:** keep the last rejection reason in a column of its own (for example `LastRejectionReason`), send it in
+  the admin's organization data, and show it on the review of a pending organization that has one.
+- **Why deferred:** a schema change, run by hand against the database, outside the admin tools redesign.
+
+### CSV share-sheet titles are English
+
+Every CSV export passes a literal `chooserTitle` to `DownloadsExport.exportCsv` ("Share Organizations CSV",
+"Share Transactions CSV", "Share Listings CSV"…), so the share sheet's title is English on a Vietnamese phone.
+The ViewModels are `VerificationQueueViewModel`, `TransactionsViewModel`, `ManageRequestsViewModel`,
+`MyListingsViewModel`, `InventoryViewModel` and `MyRequestsViewModel`.
+
+- **Fix:** move the titles to both strings files and read them through `context.getString`. The CSV's own
+  headers can stay English.
+- **Why deferred:** a one-line change in six ViewModels, outside the screens being redesigned.
 
 ### The stats PDF writes durations in English
 

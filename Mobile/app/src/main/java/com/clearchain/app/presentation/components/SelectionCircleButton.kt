@@ -28,8 +28,8 @@ import com.clearchain.app.ui.theme.DetailIconSize
  * The round check shown while a list is selecting.
  *
  * - With a null [onCheckedChange] it's only drawn: the row around it is the control, and the circle isn't read.
- * - With a [name] it's a checkbox read by that name and its state.
- * - Otherwise it's a clickable circle, as on Verify and Inventory.
+ * - Otherwise it's a checkbox read by [name] and its state, such as the select-all circle ("Select all"). A
+ *   clickable circle must have a [name].
  */
 @Composable
 fun SelectionCircleButton(
@@ -63,22 +63,17 @@ fun SelectionCircleButton(
             content = content
         )
     } else {
+        val label = requireNotNull(name) { "A clickable selection circle needs a name for screen readers." }
         Surface(
             onClick = onCheckedChange,
             modifier = modifier
                 .size(ActionIconButtonSize)
                 .disabledIf(!enabled)
-                .then(
-                    if (name != null) {
-                        Modifier.semantics {
-                            contentDescription = name
-                            role = Role.Checkbox
-                            toggleableState = ToggleableState(checked)
-                        }
-                    } else {
-                        Modifier
-                    }
-                ),
+                .semantics {
+                    contentDescription = label
+                    role = Role.Checkbox
+                    toggleableState = ToggleableState(checked)
+                },
             enabled = enabled,
             shape = CircleShape,
             color = color,

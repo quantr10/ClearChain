@@ -7,8 +7,6 @@ import com.clearchain.app.presentation.components.SortOption
 
 const val VERIFICATION_CHECKLIST_SIZE = 6
 
-enum class VerificationBatchOperation { APPROVE, REJECT }
-
 data class VerificationQueueState(
     val organizations: List<Organization> = emptyList(),
 
@@ -38,13 +36,7 @@ data class VerificationQueueState(
     val showRejectDialogForId: String? = null,
     val rejectionReason: String = "",
 
-    val isProcessing: Boolean = false,
-    /** Which batch call is in flight, so only that button in the batch bar spins. */
-    val batchOperation: VerificationBatchOperation? = null,
-
-    // Batch selection mode
-    val isBatchMode: Boolean = false,
-    val selectedOrgIds: Set<String> = emptySet()
+    val isProcessing: Boolean = false
 ) {
     val pendingOrgs: List<Organization> get() =
         organizations.filter { it.verificationStatus == VerificationStatus.PENDING }
@@ -82,7 +74,4 @@ data class VerificationQueueState(
 
     val checklistComplete: Boolean get() =
         checkedItems.size == VERIFICATION_CHECKLIST_SIZE
-
-    val allSelected: Boolean get() =
-        filteredOrgs.isNotEmpty() && selectedOrgIds.containsAll(filteredOrgs.map { it.id })
 }

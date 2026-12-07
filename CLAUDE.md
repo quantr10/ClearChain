@@ -204,9 +204,18 @@ The package is `com.clearchain.app`, split into `data` / `domain` / `presentatio
     takes `contentDescription` ("Distribute Bananas"), as the pencil is "Edit Chicken sausages".
   - **Selecting rows.** While a list is selecting, each row is one checkbox
     (`toggleable(role = Role.Checkbox)`) and draws `SelectionCircleButton(onCheckedChange = null)`,
-    which isn't read. The select-all circle passes `name` ("Select all", "Clear selection"). A bulk
-    action asks first, with the count in its dialog's title. My listings and Inventory work this way;
-    Verify still uses the unnamed clickable circle.
+    which isn't read. The select-all circle passes `name` ("Select all", "Clear selection"); a clickable
+    circle must have one. A bulk action asks first, with the count in its dialog's title. My listings and
+    Inventory work this way. Verify has no selection: an admin decides one organization at a time.
+  - **Verify** (`admin/verification`). The queue groups `OrganizationRow`s into Waiting for review,
+    Approved and Rejected (`verificationSectionItems`), and a row opens the organization's review
+    (`VerificationReviewScreen`). The review takes `VerificationQueueViewModel` from the Verify tab's
+    back-stack entry, so it reads the list the queue loaded. It shows the organization page in review mode
+    (`OrganizationProfileSections(forReview = true)`, blanks as "Not set"), the verification document, and
+    a rejected organization's reason; while it's pending, Reject and Approve sit in a `BottomActionBar`.
+    Approving takes the six-item checklist (`ApproveOrganizationDialog`) and rejecting a reason
+    (`RejectOrganizationDialog`). A decision sends its message on `decided`, which only the review
+    collects: it closes and posts the message to `LandingMessages`.
   - **Request status.** `requestStatusText(request, viewer)` gives a request's headline and the line
     under it, and both the request card and request details use it. While someone has to act, it
     says "Waiting for {who} to {step} it" ("you" on the viewer's turn); once finished, the outcome,

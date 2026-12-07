@@ -439,8 +439,6 @@
     <string name="error_failed_load_profile">Không thể tải hồ sơ</string>
 
     <!-- Verification Queue -->
-    <string name="action_reject_all_batch">Từ chối tất cả</string>
-    <string name="action_approve_all_batch">Duyệt tất cả</string>
 
     <!-- Admin Transactions -->
     <string name="search_transactions_placeholder">Tìm kiếm giao dịch…</string>
@@ -563,8 +561,7 @@
     <!-- Verification Queue empty states -->
     <string name="empty_no_organizations">Chưa có tổ chức nào</string>
     <string name="empty_no_organizations_subtitle">Tổ chức sẽ xuất hiện ở đây khi đăng ký</string>
-    <string name="empty_no_org_category">Không có tổ chức trong danh mục này</string>
-    <string name="empty_no_org_category_subtitle">Chuyển bộ lọc để xem tổ chức khác</string>
+    <string name="empty_no_org_category">Không có tổ chức phù hợp</string>
 
     <!-- Admin Disputes (status strings shared with the NGO's own "── Disputes ──" section) -->
     <string name="dispute_ngo_statement">Mô tả</string>
@@ -707,6 +704,9 @@
     <plurals name="filters_show_requests">
         <item quantity="other">Hiện %d yêu cầu</item>
     </plurals>
+    <plurals name="filters_show_organizations">
+        <item quantity="other">Hiện %d tổ chức</item>
+    </plurals>
     <string name="request_step_requested">Đã gửi</string>
     <string name="request_step_approved">Đã chấp nhận</string>
     <string name="request_step_ready">Sẵn sàng</string>
@@ -791,12 +791,6 @@
     <plurals name="snack_n_items_distributed">
         <item quantity="other">Đã phân phối %1$d mặt hàng</item>
     </plurals>
-    <plurals name="snack_n_orgs_approved">
-        <item quantity="other">Đã duyệt %1$d tổ chức</item>
-    </plurals>
-    <plurals name="snack_n_orgs_rejected">
-        <item quantity="other">Đã từ chối %1$d tổ chức</item>
-    </plurals>
     <plurals name="snack_bulk_n_failed">
         <item quantity="other">%1$d mục bị lỗi</item>
     </plurals>
@@ -807,7 +801,6 @@
     <string name="snack_new_admin_notification">%1$s mới: %2$s</string>
     <string name="snack_new_transaction">Giao dịch: %1$s</string>
     <string name="snack_new_dispute">Tranh chấp mới: %1$s từ %2$s</string>
-    <string name="snack_new_registration">%1$s mới đăng ký: %2$s</string>
     <string name="snack_no_data_export">Không có dữ liệu để xuất</string>
     <string name="snack_pdf_saved">PDF đã lưu vào Tải xuống</string>
     <string name="snack_pdf_failed">Lưu PDF thất bại</string>
@@ -836,7 +829,6 @@
     <string name="label_email">Email</string>
     <string name="msg_not_provided">Chưa cung cấp</string>
     <string name="label_overdue">Quá hạn</string>
-    <string name="label_view_document">Xem tài liệu</string>
 
     <!-- Verification checklist items -->
     <string name="verify_check_1">Tên tổ chức hợp lệ và đầy đủ</string>
@@ -872,6 +864,15 @@
     <string name="verify_reject_other">Lý do khác</string>
     <string name="snack_org_approved_named">Đã duyệt %1$s</string>
     <string name="snack_org_rejected_named">Đã từ chối %1$s</string>
+
+    <!-- The admin's queue of organizations to verify -->
+    <string name="verify_status_approved">Đã duyệt</string>
+    <string name="verify_section_waiting">Đang chờ xét duyệt</string>
+    <string name="verify_row_signed_up">Đăng ký %1$s</string>
+    <string name="cd_open_review">Mở trang xét duyệt</string>
+    <string name="verify_empty_title">Không có gì cần xét duyệt</string>
+    <string name="verify_empty_subtitle">Tổ chức mới sẽ xuất hiện ở đây khi hoàn tất đăng ký.</string>
+    <string name="snack_new_signup">Đăng ký mới: %1$s (%2$s)</string>
 
     <!-- PDF label keys -->
     <string name="pdf_generated_by">Được tạo bởi ClearChain</string>
