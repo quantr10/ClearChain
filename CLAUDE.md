@@ -148,7 +148,9 @@ The package is `com.clearchain.app`, split into `data` / `domain` / `presentatio
     plural (`countLabel`), and the sort goes below the count when both don't fit on one line.
     `EqualOrStackedRow` shares the width between its children, or stacks them when one of them doesn't
     fit its share on one line. With `equalHeights`, children side by side all take the tallest one's
-    height, so tiles with a background line up (the public profile's Impact tiles).
+    height, so tiles with a background line up (the public profile's Impact tiles). `FilterChipsFlow`
+    is `FilterChipsRow`'s single choice for inside a card: no screen gutter, and the chips wrap onto a
+    second line instead of scrolling past the card's edge (Stats' leaderboard side).
   - **Menus.** A grouped menu (Settings, Profile) is a `DashboardSection` with a blank title holding
     `MenuRow`s split by `MenuRowDivider`. A row that opens a screen ends in a chevron
     (`MenuRowTrailingIcon`); one that opens a dialog has none. Settings' Theme and Language show their
@@ -178,10 +180,13 @@ The package is `com.clearchain.app`, split into `data` / `domain` / `presentatio
     request, rounded): the one completion rate, which the admin dashboard's meter uses too. A bar against
     a scale is a `MeterBar`, and a chart with nothing to show says so with `ChartEmptyNote`. The sparkline
     writes its dates through `formatShortDate` and thins them out when they don't fit. Red is for errors
-    only: a low rate or a dispute reason is never red.
+    only: a low rate or a dispute reason is never red. To screen readers a ring's canvas is silent, its
+    centre reads as one ("60% completed") and so does each legend row ("Completed, 3"); the sparkline's
+    date labels are silent, and its `summary` makes the whole chart one sentence ("4 actions in the last
+    30 days").
   - **Quantities.** `quantityText` (`Quantity.kt`) writes a quantity and its unit in the app's language
-    ("2 kg", "5 cái"). The inventory screens and notifications use it; other screens still show the
-    stored unit. `quantityText(context, …)` does the same outside composition, for text a service or a
+    ("2 kg", "5 cái"). The inventory screens, notifications and the impact row use it; other screens
+    still show the stored unit. `quantityText(context, …)` does the same outside composition, for text a service or a
     ViewModel builds.
   - **QR labels.** `QrCode` draws a code black on white (`LabelColors`) in both themes, because scanners
     need dark on light. `InventoryLabelLink` builds and reads an item's link, `clearchain://inventory/{id}`,
@@ -305,8 +310,8 @@ The package is `com.clearchain.app`, split into `data` / `domain` / `presentatio
   - **Cards.** Every card is a `DashboardSection`, whose title is a heading; a blank title with no
     action leaves out the title row. `TodaysPickupsCard` (three rows, then "View all N pickups") and
     `ActivityWeekSection` (the sparkline, five `ActivityRows`, then "View all N", or one line for an
-    empty week) serve both the grocery and the NGO. `ActivitySparklineCard` draws its own title only
-    when it's given one; the dashboards title the section instead.
+    empty week) serve both the grocery and the NGO. `ActivitySparklineCard` has no title of its own;
+    the section around it titles it.
   - **Loading.** Each dashboard ViewModel runs one load at a time behind a `Mutex` and reloads quietly
     on `ON_RESUME` (`reloadOnReturn()`, or the admin's `ReloadOnReturn` event), with no spinner or
     snackbar. A reload on return is skipped while another load runs; a pull waits for it.
