@@ -1,6 +1,6 @@
 # Admin tools redesign
 
-**Date:** 2026-12-07 · **Branch:** `ui/admin` · **Status:** draft
+**Date:** 2026-12-07 · **Branch:** `ui/admin` · **Status:** approved 2026-12-07
 
 This redesign covers the admin's two working screens in the Android app (`Mobile/`):
 
