@@ -59,6 +59,7 @@ import com.clearchain.app.presentation.settings.SettingsScreen
 import com.clearchain.app.presentation.shared.requestdetail.RequestDetailScreen
 import com.clearchain.app.presentation.splash.SplashScreen
 import com.clearchain.app.util.InventoryLabelLink
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 
 /**
@@ -129,6 +130,18 @@ fun NavGraph(
     startDestination: String = Screen.Splash.route,
     onShowBottomBar: (Boolean, OrganizationType?) -> Unit = { _, _ -> }
 ) {
+    // A phone alert tapped while the app runs opens at once, or as soon as the user is past the sign-in and
+    // verification screens. On a cold start Splash opens it after its gates; whichever takes it first opens it.
+    LaunchedEffect(navController) {
+        combine(PendingAlertRoute.route, navController.currentBackStackEntryFlow) { pending, entry ->
+            pending to entry.destination.route
+        }.collect { (pending, route) ->
+            if (pending != null && route !in AlertGateRoutes) {
+                PendingAlertRoute.take()?.let { navController.openNotificationDestination(it) }
+            }
+        }
+    }
+
     NavHost(
         navController = navController,
         startDestination = startDestination,
@@ -533,3 +546,14 @@ fun NavGraph(
         }
     }
 }
+
+/** Screens a tapped alert waits behind: signing in, first run and verification. */
+private val AlertGateRoutes = setOf(
+    Screen.Splash.route,
+    Screen.Login.route,
+    Screen.Register.route,
+    Screen.ForgotPassword.route,
+    Screen.EmailVerification.route,
+    Screen.Onboarding.route,
+    Screen.PendingReview.route
+)

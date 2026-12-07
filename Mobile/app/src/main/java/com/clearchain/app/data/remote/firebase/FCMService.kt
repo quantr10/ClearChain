@@ -11,11 +11,14 @@ import com.clearchain.app.R
 import com.clearchain.app.data.local.SettingsStore
 import com.clearchain.app.data.local.database.ClearChainDatabase
 import com.clearchain.app.data.local.entity.NotificationEntity
+import com.clearchain.app.data.local.entity.toFactsDto
+import com.clearchain.app.data.remote.dto.toDomain
+import com.clearchain.app.domain.repository.NotificationRepository
 import com.clearchain.app.domain.usecase.fcm.RegisterFCMTokenUseCase
+import com.clearchain.app.presentation.notifications.notificationText
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
 import dagger.hilt.android.AndroidEntryPoint
-import java.util.UUID
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -44,12 +47,17 @@ class FCMService : FirebaseMessagingService() {
     @Inject
     lateinit var settingsStore: SettingsStore
 
+    @Inject
+    lateinit var notificationRepository: NotificationRepository
+
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     companion object {
         private const val TAG = "FCMService"
         const val CHANNEL_ID = "clearchain_notifications"
-        private const val CHANNEL_NAME = "ClearChain Notifications"
+
+        /** The tap intent's extra naming what the alert is about, as the inbox row's relatedId. */
+        const val EXTRA_RELATED_ID = "relatedId"
     }
 
     override fun onDestroy() {
@@ -76,34 +84,52 @@ class FCMService : FirebaseMessagingService() {
         val data = message.data
         Log.d(TAG, "📩 Push received: ${data["type"]}")
 
-        val title = data["title"] ?: message.notification?.title ?: "ClearChain"
-        val body = data["body"] ?: message.notification?.body ?: ""
         val type = data["type"] ?: "general"
+        val storedTitle = data["title"] ?: message.notification?.title ?: "ClearChain"
+        val storedBody = data["body"] ?: message.notification?.body ?: ""
+        val factsJson = data["facts"]
+        // Written in the language set now; the inbox rewrites its row whenever the language changes.
+        val text = notificationText(
+            applicationContext,
+            type,
+            factsJson.toFactsDto()?.toDomain(),
+            storedTitle,
+            storedBody
+        )
+        val notificationId = data["notificationId"]
 
         serviceScope.launch {
             try {
-                database.notificationDao().insert(
-                    NotificationEntity(
-                        // The server's row id, so the same notification arriving again over
-                        // SignalR or an inbox sync replaces this row instead of duplicating it.
-                        id = data["notificationId"] ?: message.messageId ?: UUID.randomUUID().toString(),
-                        type = type,
-                        title = title,
-                        body = body,
-                        relatedId = relatedId(data),
-                        isRead = false,
-                        createdAt = System.currentTimeMillis()
+                if (notificationId != null) {
+                    database.notificationDao().insert(
+                        NotificationEntity(
+                            // The server's row id, so the same notification arriving again over
+                            // SignalR or an inbox sync replaces this row instead of duplicating it.
+                            id = notificationId,
+                            type = type,
+                            title = storedTitle,
+                            body = storedBody,
+                            relatedId = relatedId(data),
+                            factsJson = factsJson,
+                            isRead = false,
+                            createdAt = System.currentTimeMillis()
+                        )
                     )
-                )
+                } else {
+                    // A push fanned out to every NGO or admin carries no inbox id, because each
+                    // recipient's row has its own. Saving it under another id would show it twice
+                    // once the server's row arrives, so fetch the server's row instead.
+                    notificationRepository.sync()
+                }
             } catch (e: Exception) {
                 Log.e(TAG, "❌ Error saving notification", e)
             }
 
-            // The inbox row above is written either way — a notification preference is about
+            // The inbox gets the row either way — a notification preference is about
             // being interrupted, not about losing the record, and a muted type the user later
             // goes looking for is still there. Only the tray notification is suppressed.
             if (settingsStore.allowsNotification(type)) {
-                showNotification(title, body, data)
+                showNotification(text.title, text.body, data)
             } else {
                 Log.d(TAG, "🔕 Suppressed by notification preference: $type")
             }
@@ -130,6 +156,8 @@ class FCMService : FirebaseMessagingService() {
                 Intent.FLAG_ACTIVITY_SINGLE_TOP
 
             data.forEach { (key, value) -> putExtra(key, value) }
+            // What MainActivity needs to open the row's destination and mark it read.
+            relatedId(data)?.let { putExtra(EXTRA_RELATED_ID, it) }
         }
 
         val pendingIntent = PendingIntent.getActivity(
@@ -156,12 +184,13 @@ class FCMService : FirebaseMessagingService() {
     }
 
     private fun createNotificationChannel() {
+        // Re-created on each alert, which renames the channel after a language change.
         val channel = NotificationChannel(
             CHANNEL_ID,
-            CHANNEL_NAME,
+            applicationContext.getString(R.string.notif_channel_name),
             NotificationManager.IMPORTANCE_HIGH
         ).apply {
-            description = "Pickup requests, listings and inventory updates"
+            description = applicationContext.getString(R.string.notif_channel_description)
         }
 
         getSystemService(NotificationManager::class.java)

@@ -27,15 +27,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.core.content.ContextCompat
-import androidx.core.content.edit
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.compose.rememberNavController
 import com.clearchain.app.data.local.SessionManager
 import com.clearchain.app.data.local.SettingsStore
+import com.clearchain.app.data.remote.firebase.FCMService
+import com.clearchain.app.domain.repository.NotificationRepository
 import com.clearchain.app.domain.model.OrganizationType
 import com.clearchain.app.presentation.navigation.BottomNavBar
 import com.clearchain.app.presentation.navigation.NavGraph
+import com.clearchain.app.presentation.navigation.PendingAlertRoute
 import com.clearchain.app.presentation.navigation.Screen
+import com.clearchain.app.presentation.notifications.notificationDestination
 import com.clearchain.app.ui.theme.ClearChainTheme
 import com.clearchain.app.util.LocaleUtils
 import dagger.hilt.android.AndroidEntryPoint
@@ -50,6 +53,9 @@ class MainActivity : ComponentActivity() {
 
     @Inject
     lateinit var settingsStore: SettingsStore
+
+    @Inject
+    lateinit var notificationRepository: NotificationRepository
 
     private val requestPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -70,7 +76,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        // Saved before setContent so the splash screen finds the pending deep link.
+        // Posted before setContent so the splash screen finds the pending destination.
         handleNotificationIntent(intent)
 
         enableEdgeToEdge()
@@ -176,23 +182,22 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    /**
+     * A tapped phone alert: marks its inbox row read and asks for the row's destination, which Splash opens after its
+     * gates on a cold start, or NavGraph opens at once while the app runs. Verification alerts are left to the
+     * recreate in [onNewIntent] and Splash's gate.
+     */
     private fun handleNotificationIntent(intent: Intent) {
-        val screen = intent.getStringExtra("screen")
-        val requestId = intent.getStringExtra("requestId")
+        val type = intent.getStringExtra("type") ?: return
+        val relatedId = intent.getStringExtra(FCMService.EXTRA_RELATED_ID)
+        val notificationId = intent.getStringExtra("notificationId")
 
-        Log.d(TAG, "📱 Intent received - screen: $screen, requestId: $requestId")
+        Log.d(TAG, "📱 Alert opened - type: $type, relatedId: $relatedId")
 
-        // Stored for the splash screen to act on once it has checked the session.
-        if (screen != null) {
-            getSharedPreferences("deeplink", MODE_PRIVATE).edit {
-                putString("pending_screen", screen)
-                if (requestId != null) {
-                    putString("pending_request_id", requestId)
-                }
-            }
+        lifecycleScope.launch { notificationRepository.markReadFromAlert(notificationId, type, relatedId) }
 
-            Log.d(TAG, "✅ Deep link saved: screen=$screen, requestId=$requestId")
-        }
+        if (type.startsWith(VERIFICATION_TYPE_PREFIX)) return
+        notificationDestination(type, relatedId)?.let { PendingAlertRoute.post(it) }
     }
 
     private fun requestNotificationPermission() {
@@ -219,5 +224,8 @@ class MainActivity : ComponentActivity() {
 
     private companion object {
         const val TAG = "MainActivity"
+
+        /** verification_approved and verification_rejected, which recreate the activity instead. */
+        const val VERIFICATION_TYPE_PREFIX = "verification_"
     }
 }
