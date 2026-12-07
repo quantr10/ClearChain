@@ -197,6 +197,14 @@ val GoalIconSize = 16.dp
 /** The unread dot on an inbox row; no design-system token yet. */
 val UnreadDotSize = 8.dp
 
+// ── Charts ───────────────────────────────────────────────────────────────────
+
+/** A donut chart's diameter at 100% text; it grows with the font scale. No design-system token yet. */
+val DonutDiameter = 104.dp
+
+/** The dot beside each name in a chart's legend; no design-system token yet. */
+val LegendDotSize = 10.dp
+
 // ── Maps ─────────────────────────────────────────────────────────────────────
 
 /** Design system `map-pin`: a grocery's pin, and the location picker's. */

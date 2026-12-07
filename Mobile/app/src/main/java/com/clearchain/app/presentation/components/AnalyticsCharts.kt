@@ -15,7 +15,11 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -24,7 +28,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.clearchain.app.R
 import com.clearchain.app.ui.theme.ButtonShape
+import com.clearchain.app.ui.theme.DonutDiameter
+import com.clearchain.app.ui.theme.DonutLegendGap
+import com.clearchain.app.ui.theme.IconGap
+import com.clearchain.app.ui.theme.LabelGap
+import com.clearchain.app.ui.theme.LegendDotSize
 import com.clearchain.app.ui.theme.StatusColors
+import com.clearchain.app.ui.theme.TileGap
 
 // Chart vocabulary shared by the admin dashboard, the admin statistics screen and
 // the NGO / grocery analytics screen, so a bar means the same thing everywhere.
@@ -98,8 +108,13 @@ fun ColumnBarChart(
 }
 
 /**
- * Part-to-whole ring with a legend beside it. Only pass slices of ONE dimension -
- * a ring whose slices come from two different questions double-counts.
+ * Part-to-whole ring with a legend beside it. Only pass slices of ONE dimension - a ring whose slices come from two
+ * different questions double-counts - and let the slices add up to [centerValue]. Empty slices are left out; a caller
+ * with nothing to show draws its [ChartEmptyNote] instead of an empty ring.
+ *
+ * The ring grows with the font scale, so its hole keeps room for the centre text. The legend sits beside the ring
+ * while it gets at least half the width, and drops below it otherwise. To screen readers the ring is silent, the centre
+ * reads as one ("60% completed") and so does each legend row ("Completed, 3").
  */
 @Composable
 fun DonutChart(
@@ -108,28 +123,41 @@ fun DonutChart(
     centerValue: String? = null,
     centerLabel: String? = null,
     footnote: String? = null,
-    diameter: Int = 104,
-    /** Put the legend before the ring, so the ring sits on the trailing edge. */
+    /** Put the legend before the ring when they sit side by side, so the ring sits on the trailing edge. */
     legendFirst: Boolean = false
 ) {
     val visible = slices.filter { it.value > 0 }
     val total = visible.sumOf { it.value }.coerceAtLeast(1)
+    val diameter = DonutDiameter * LocalDensity.current.fontScale.coerceAtLeast(1f)
 
-    Row(
+    Layout(
         modifier = modifier
             .fillMaxWidth()
-            .padding(vertical = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(20.dp)
-    ) {
-        if (legendFirst) {
-            // The legend takes the free width, so the ring sits on the card's trailing
-            // edge and the legend's counts line up in a column just before it.
-            DonutLegend(visible, footnote, Modifier.weight(1f))
-            DonutRing(visible, total, centerValue, centerLabel, diameter)
+            .padding(vertical = LabelGap),
+        contents = listOf(
+            { DonutRing(visible, total, centerValue, centerLabel, diameter) },
+            { DonutLegend(visible, footnote) }
+        )
+    ) { (ringMeasurables, legendMeasurables), constraints ->
+        val width = constraints.maxWidth
+        val loose = constraints.copy(minWidth = 0, minHeight = 0)
+        val ring = ringMeasurables.first().measure(loose)
+        val besideWidth = width - ring.width - DonutLegendGap.roundToPx()
+        val beside = besideWidth >= width / 2
+        val legend = legendMeasurables.first().measure(loose.copy(maxWidth = if (beside) besideWidth else width))
+
+        if (beside) {
+            val height = maxOf(ring.height, legend.height)
+            layout(width, height) {
+                ring.placeRelative(if (legendFirst) width - ring.width else 0, (height - ring.height) / 2)
+                legend.placeRelative(if (legendFirst) 0 else width - legend.width, (height - legend.height) / 2)
+            }
         } else {
-            DonutRing(visible, total, centerValue, centerLabel, diameter)
-            DonutLegend(visible, footnote, Modifier.weight(1f))
+            val stackGap = TileGap.roundToPx()
+            layout(width, ring.height + stackGap + legend.height) {
+                ring.placeRelative((width - ring.width) / 2, 0)
+                legend.placeRelative(0, ring.height + stackGap)
+            }
         }
     }
 }
@@ -140,19 +168,23 @@ private fun DonutRing(
     total: Int,
     centerValue: String?,
     centerLabel: String?,
-    diameter: Int
+    diameter: Dp
 ) {
     Box(contentAlignment = Alignment.Center) {
-        Canvas(modifier = Modifier.size(diameter.dp)) {
-            var startAngle = -90f
-            val strokeWidth = size.minDimension * 0.22f
+        Canvas(
+            modifier = Modifier
+                .size(diameter)
+                .clearAndSetSemantics {}
+        ) {
+            var startAngle = START_ANGLE_DEGREES
+            val strokeWidth = size.minDimension * STROKE_FRACTION
             visible.forEach { slice ->
-                val sweep = 360f * slice.value / total
+                val sweep = FULL_TURN_DEGREES * slice.value / total
                 drawArc(
                     color = slice.color,
                     startAngle = startAngle,
-                    // A 2-degree gap in place of a stroke keeps neighbouring slices apart.
-                    sweepAngle = (sweep - 2f).coerceAtLeast(0.5f),
+                    // A gap in place of a stroke keeps neighbouring slices apart.
+                    sweepAngle = (sweep - SLICE_GAP_DEGREES).coerceAtLeast(MIN_SWEEP_DEGREES),
                     useCenter = false,
                     style = Stroke(width = strokeWidth),
                     topLeft = Offset(strokeWidth / 2, strokeWidth / 2),
@@ -162,7 +194,12 @@ private fun DonutRing(
             }
         }
         if (centerValue != null) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier
+                    .widthIn(max = diameter * (1 - 2 * STROKE_FRACTION))
+                    .semantics(mergeDescendants = true) {}
+            ) {
                 Text(
                     centerValue,
                     style = MaterialTheme.typography.titleMedium,
@@ -172,7 +209,10 @@ private fun DonutRing(
                     Text(
                         it,
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
             }
@@ -180,40 +220,40 @@ private fun DonutRing(
     }
 }
 
+/** One row per slice (its dot, its name, wrapping, and its count at the end), then the footnote. */
 @Composable
-private fun DonutLegend(
-    visible: List<BarData>,
-    footnote: String?,
-    modifier: Modifier = Modifier
-) {
+private fun DonutLegend(visible: List<BarData>, footnote: String?) {
+    val textStyle = MaterialTheme.typography.bodySmall
+    val lineHeight = with(LocalDensity.current) { textStyle.lineHeight.toDp() }
     Column(
-        modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(6.dp)
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(LabelGap)
     ) {
         visible.forEach { slice ->
-            // Label on the left, count right-aligned, so the counts form a column.
             Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .semantics(mergeDescendants = true) {},
+                horizontalArrangement = Arrangement.spacedBy(IconGap)
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(10.dp)
-                        .clip(CircleShape)
-                        .background(slice.color)
-                )
+                // One line tall, so the dot sits on the label's first line however far it wraps.
+                Box(Modifier.height(lineHeight), contentAlignment = Alignment.Center) {
+                    Box(
+                        modifier = Modifier
+                            .size(LegendDotSize)
+                            .clip(CircleShape)
+                            .background(slice.color)
+                    )
+                }
                 Text(
                     slice.label,
-                    style = MaterialTheme.typography.bodySmall,
+                    style = textStyle,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f)
                 )
                 Text(
                     slice.value.toString(),
-                    style = MaterialTheme.typography.bodySmall,
+                    style = textStyle,
                     fontWeight = FontWeight.SemiBold
                 )
             }
@@ -227,6 +267,19 @@ private fun DonutLegend(
         }
     }
 }
+
+/** The ring starts at twelve o'clock. */
+private const val START_ANGLE_DEGREES = -90f
+private const val FULL_TURN_DEGREES = 360f
+
+/** The ring's thickness, as a share of its diameter. */
+private const val STROKE_FRACTION = 0.22f
+
+/** The gap between neighbouring slices. */
+private const val SLICE_GAP_DEGREES = 2f
+
+/** The thinnest a slice is drawn, so a tiny share still shows. */
+private const val MIN_SWEEP_DEGREES = 0.5f
 
 /**
  * Circular icon badge, label, then the value in a tinted pill - the impact cell the

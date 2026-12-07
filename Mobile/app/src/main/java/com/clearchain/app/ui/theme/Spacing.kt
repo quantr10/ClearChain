@@ -48,3 +48,6 @@ val HeaderPadding = 24.dp
 
 /** Design system `title-row-v-padding`: above and below a screen's title row. */
 val TitleRowVPadding = 6.dp
+
+/** Between a donut chart's ring and the legend beside it; no design-system token yet. */
+val DonutLegendGap = 20.dp
