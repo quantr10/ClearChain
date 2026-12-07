@@ -25,7 +25,14 @@ data class AdminOrganizationDto(
     val documentUrl: String? = null,
     val documentMimeType: String? = null,
     val latitude: Double? = null,
-    val longitude: Double? = null
+    val longitude: Double? = null,
+    val contactPerson: String? = null,
+    val hours: String? = null,
+    val description: String? = null,
+    val profilePictureUrl: String? = null,
+    val verificationNotes: String? = null,
+    val state: String? = null,
+    val zipCode: String? = null
 )
 
 @SuppressLint("UnsafeOptInUsageError")
@@ -118,9 +125,14 @@ fun AdminOrganizationDto.toDomain(): Organization = Organization(
         "REJECTED" -> VerificationStatus.REJECTED
         else -> VerificationStatus.PENDING
     },
-    hours = null, profilePictureUrl = null, createdAt = createdAt,
-    documentUrl = documentUrl,
-    documentMimeType = documentMimeType,
+    verificationNotes = verificationNotes,
+    hours = hours, profilePictureUrl = profilePictureUrl, createdAt = createdAt,
     latitude = latitude,
-    longitude = longitude
+    longitude = longitude,
+    state = state,
+    zipCode = zipCode,
+    contactPerson = contactPerson,
+    description = description,
+    documentUrl = documentUrl,
+    documentMimeType = documentMimeType
 )

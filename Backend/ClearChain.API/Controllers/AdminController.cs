@@ -3,6 +3,7 @@ using ClearChain.API.DTOs.Admin;
 using ClearChain.API.DTOs.Disputes;
 using ClearChain.API.DTOs.PickupRequests;
 using ClearChain.API.Services;
+using ClearChain.Domain.Entities;
 using ClearChain.Domain.Enums;
 using ClearChain.Infrastructure.Data;
 using Microsoft.AspNetCore.Authorization;
@@ -48,30 +49,41 @@ public class AdminController : ControllerBase
             .OrderByDescending(o => o.CreatedAt)
             .ToListAsync();
 
-        var orgData = organizations.Select(o => new OrganizationData
-        {
-            Id = o.Id.ToString(),
-            Name = o.Name,
-            Email = o.Email,
-            Type = o.Type,
-            Phone = o.Phone ?? "",
-            Address = o.Address ?? "",
-            Location = o.Location ?? "",
-            Verified = o.Verified,
-            VerificationStatus = o.VerificationStatus ?? "pending",
-            CreatedAt = o.CreatedAt.ToString("o"),
-            DocumentUrl = o.DocumentUrl,
-            DocumentMimeType = o.DocumentMimeType,
-            Latitude = o.Latitude,
-            Longitude = o.Longitude
-        }).ToList();
-
         return Ok(new OrganizationListResponse
         {
             Message = "Organizations retrieved successfully",
-            Data = orgData
+            Data = organizations.Select(ToOrganizationData).ToList()
         });
     }
+
+    /// <summary>
+    /// An organization as the admin reviews it: its details, its verification document and status, and the
+    /// reason it was given when it was rejected. Both the list and the verify and unverify responses use it.
+    /// </summary>
+    private static OrganizationData ToOrganizationData(Organization organization) => new()
+    {
+        Id = organization.Id.ToString(),
+        Name = organization.Name,
+        Email = organization.Email,
+        Type = organization.Type,
+        Phone = organization.Phone ?? "",
+        Address = organization.Address ?? "",
+        Location = organization.Location ?? "",
+        Verified = organization.Verified,
+        VerificationStatus = organization.VerificationStatus ?? "pending",
+        CreatedAt = organization.CreatedAt.ToString("o"),
+        DocumentUrl = organization.DocumentUrl,
+        DocumentMimeType = organization.DocumentMimeType,
+        ContactPerson = organization.ContactPerson,
+        Hours = organization.Hours,
+        Description = organization.Description,
+        ProfilePictureUrl = organization.ProfilePictureUrl,
+        VerificationNotes = organization.VerificationNotes,
+        State = organization.State,
+        ZipCode = organization.ZipCode,
+        Latitude = organization.Latitude,
+        Longitude = organization.Longitude
+    };
 
     /// <summary>Approves an organization.</summary>
     [HttpPut("organizations/{id}/verify")]
@@ -101,28 +113,10 @@ public class AdminController : ControllerBase
         else
             await _pushNotificationService.SendVerificationRejectedNotification(organization.Id, reason);
 
-        var orgData = new OrganizationData
-        {
-            Id = organization.Id.ToString(),
-            Name = organization.Name,
-            Email = organization.Email,
-            Type = organization.Type,
-            Phone = organization.Phone ?? "",
-            Address = organization.Address ?? "",
-            Location = organization.Location ?? "",
-            Verified = organization.Verified,
-            VerificationStatus = organization.VerificationStatus,
-            CreatedAt = organization.CreatedAt.ToString("o"),
-            DocumentUrl = organization.DocumentUrl,
-            DocumentMimeType = organization.DocumentMimeType,
-            Latitude = organization.Latitude,
-            Longitude = organization.Longitude
-        };
-
         return Ok(new OrganizationResponse
         {
             Message = approved ? "Organization approved successfully" : "Organization rejected",
-            Data = orgData
+            Data = ToOrganizationData(organization)
         });
     }
 

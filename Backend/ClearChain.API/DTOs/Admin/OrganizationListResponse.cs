@@ -20,6 +20,13 @@ public class OrganizationData
     public string CreatedAt { get; set; } = string.Empty;
     public string? DocumentUrl { get; set; }
     public string? DocumentMimeType { get; set; }
+    public string? ContactPerson { get; set; }
+    public string? Hours { get; set; }
+    public string? Description { get; set; }
+    public string? ProfilePictureUrl { get; set; }
+    public string? VerificationNotes { get; set; }
+    public string? State { get; set; }
+    public string? ZipCode { get; set; }
     public double? Latitude { get; set; }
     public double? Longitude { get; set; }
 }

@@ -18,7 +18,7 @@ after every pickup, and [`AuthController`](Backend/ClearChain.API/Controllers/Au
 after every registration.
 [`AdminDashboardViewModel.kt:97`](Mobile/app/src/main/java/com/clearchain/app/presentation/admin/dashboard/AdminDashboardViewModel.kt#L97)
 merges it into the stats loaded from
-[`AdminController.GetStatisticsOverview`](Backend/ClearChain.API/Controllers/AdminController.cs#L130),
+[`AdminController.GetStatisticsOverview`](Backend/ClearChain.API/Controllers/AdminController.cs#L124),
 but two of its figures count something different:
 
 - **Completed requests:** the event sends `CompletedToday`, the completed requests whose
@@ -160,7 +160,7 @@ never to `admins`. Two admin screens listen for them anyway:
   (`TransactionCompleted`) reach it.
 
 Verification decisions don't reach `admins` either. The verify and unverify endpoints
-([`AdminController.cs:77`](Backend/ClearChain.API/Controllers/AdminController.cs#L77)) send no admin
+([`AdminController.cs:89`](Backend/ClearChain.API/Controllers/AdminController.cs#L89)) send no admin
 event, so another admin's verification queue keeps showing an organization that has just been
 handled. Dispute resolutions are covered in their own entry above.
 
@@ -360,8 +360,8 @@ into one helper, for example a method on `ListingGroup`, and call it from both p
 ### Drop the statistics fields the app never reads
 
 `Timing` and `Organizations.OldestPendingDays`
-([`AdminController.cs:301`](Backend/ClearChain.API/Controllers/AdminController.cs#L301),
-[`:368`](Backend/ClearChain.API/Controllers/AdminController.cs#L368)) are computed on every call,
+([`AdminController.cs:295`](Backend/ClearChain.API/Controllers/AdminController.cs#L295),
+[`:362`](Backend/ClearChain.API/Controllers/AdminController.cs#L362)) are computed on every call,
 but the app stopped reading them before `4d43afb`. Remove them end to end: the controller, the
 backend DTO, and `AdminExtDto.kt`.
 
