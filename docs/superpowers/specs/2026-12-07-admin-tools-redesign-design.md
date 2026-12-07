@@ -444,6 +444,7 @@ New strings and changed values, in English and Vietnamese. Counts are plurals.
 | `verify_document_title` (new) | Verification document | Giấy tờ xác minh |
 | `verify_document_pdf` (new) | PDF document | Tài liệu PDF |
 | `verify_no_document` (new) | No document uploaded | Chưa tải lên giấy tờ |
+| `action_open` (new) | Open | Mở |
 | `cd_open_document_of` (new) | Open %1$s\'s verification document | Mở giấy tờ xác minh của %1$s |
 | `cd_document_of` (new) | %1$s\'s verification document | Giấy tờ xác minh của %1$s |
 | `error_no_pdf_app` (new) | No app on this phone can open PDFs | Điện thoại này không có ứng dụng mở được PDF |
