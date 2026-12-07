@@ -109,7 +109,8 @@ internal fun LeaderRow(
             .clearAndSetSemantics {
                 contentDescription = description
                 if (onClick != null) {
-                    onClick(label = openLabel) {
+                    // `this.`: the semantics action, not the row's own onClick parameter.
+                    this.onClick(label = openLabel) {
                         onClick()
                         true
                     }
