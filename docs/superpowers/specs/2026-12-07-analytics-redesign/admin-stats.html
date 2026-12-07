@@ -1,0 +1,245 @@
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons|Material+Icons+Outlined" rel="stylesheet">
+<style>
+  .light { --bg:#fafafa; --surf:#fff; --on:#111827; --var:#6b7280; --ov:#e5e7eb; --sv:#f3f4f6; --pri:#0d9488; --onpri:#fff; --pc:#f0fdfa; --opc:#0f766e; --sc:#dbeafe; --osc:#1e3a8a; }
+  .dark  { --bg:#0f172a; --surf:#1e293b; --on:#f1f5f9; --var:#94a3b8; --ov:#334155; --sv:#334155; --pri:#2dd4bf; --onpri:#003733; --pc:#0f766e; --opc:#a7f3d0; --sc:#1e3a5f; --osc:#dbeafe; }
+  .row { display:flex; gap:14px; flex-wrap:wrap; align-items:flex-start; margin-top:10px; }
+  .cap { font-size:12px; color:var(--text-secondary); margin:4px 0 0 2px; max-width:230px; }
+  .ph { width:360px; overflow:hidden; zoom:.62; border:1px solid #d1d5db; border-radius:22px;
+        font-family:Roboto, system-ui, sans-serif; background:var(--bg); color:var(--on); display:flex; flex-direction:column; padding-bottom:12px; }
+  .ph .material-icons { font-size:18px; line-height:1; }
+  .sb { height:24px; display:flex; justify-content:space-between; align-items:center; padding:0 14px; font-size:12px; flex:none; }
+  .sb .material-icons { font-size:13px !important; }
+  .tr { display:flex; align-items:center; gap:12px; padding:6px 16px; }
+  .tt { flex:1; font-size:16px; line-height:24px; font-weight:600; }
+  .aib { width:24px; height:24px; border-radius:50%; background:var(--sv); display:flex; align-items:center; justify-content:center; color:var(--on); }
+  .aib .material-icons { font-size:16px; }
+  .body { padding:8px 16px 0; display:flex; flex-direction:column; gap:8px; }
+  .card { background:var(--surf); border-radius:16px; box-shadow:0 1px 2px rgba(0,0,0,.25), 0 1px 3px 1px rgba(0,0,0,.08); padding:12px; display:flex; flex-direction:column; gap:6px; }
+  .dark .card { box-shadow:none; }
+  .ct { font-size:12px; line-height:16px; font-weight:700; }
+  .sh { font-size:12px; line-height:16px; font-weight:500; color:var(--var); margin-top:6px; }
+  .fn { font-size:12px; line-height:16px; color:var(--var); }
+  /* donut */
+  .dn { display:flex; align-items:center; gap:20px; padding:4px 0; }
+  .ring { width:104px; height:104px; border-radius:50%; position:relative; flex:none; }
+  .ring::after { content:""; position:absolute; inset:23px; border-radius:50%; background:var(--surf); }
+  .rc { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; z-index:1; }
+  .rc b { font-size:16px; line-height:22px; }
+  .rc span { font-size:12px; color:var(--var); }
+  .lg { flex:1; display:flex; flex-direction:column; gap:6px; min-width:0; }
+  .li { display:flex; align-items:flex-start; gap:8px; font-size:12px; line-height:16px; }
+  .li i { width:10px; height:10px; border-radius:50%; flex:none; margin-top:3px; }
+  .li span { flex:1; color:var(--var); }
+  .li b { font-weight:600; }
+  /* chips */
+  .chips { display:flex; gap:8px; flex-wrap:wrap; }
+  .chip { min-height:32px; border-radius:8px; border:1px solid var(--ov); padding:0 12px; display:flex; align-items:center; gap:6px; font-size:12px; font-weight:500; color:var(--var); }
+  .chip.on { background:var(--sc); color:var(--osc); border-color:transparent; }
+  .chip .material-icons { font-size:16px; }
+  /* leader rows */
+  .lr { display:flex; flex-direction:column; gap:6px; padding:6px 0; }
+  .lt { display:flex; align-items:center; gap:10px; }
+  .rk { width:24px; height:24px; border-radius:50%; background:var(--pri); color:var(--onpri); font-size:12px; font-weight:700; display:flex; align-items:center; justify-content:center; flex:none; }
+  .av { width:32px; height:32px; border-radius:50%; background:var(--pc); color:var(--opc); font-weight:700; font-size:14px; display:flex; align-items:center; justify-content:center; flex:none; }
+  .nm { flex:1; font-size:14px; font-weight:600; }
+  .vl { font-size:14px; font-weight:700; display:flex; align-items:center; gap:2px; }
+  .vl .material-icons { font-size:16px; color:#ffc107; }
+  .mb { height:4px; border-radius:2px; background:var(--sv); margin-left:76px; overflow:hidden; }
+  .mb i { display:block; height:100%; background:var(--pri); }
+  /* reasons */
+  .rr { display:flex; align-items:center; gap:10px; font-size:12px; line-height:16px; }
+  .rr span { flex:1; }
+  .rr .m { width:72px; height:6px; border-radius:3px; background:var(--sv); overflow:hidden; flex:none; }
+  .rr .m i { display:block; height:100%; background:var(--pri); }
+  .rr b { width:20px; text-align:right; font-weight:600; }
+  /* columns (B) */
+  .cols { display:flex; align-items:flex-end; justify-content:space-between; padding-top:4px; }
+  .col { flex:1; display:flex; flex-direction:column; align-items:center; gap:4px; font-size:12px; line-height:16px; color:var(--var); text-align:center; }
+  .col b { font-size:12px; color:var(--on); }
+  .col div { width:60%; border-radius:4px 4px 0 0; }
+  ul.notes { font-size:13px; line-height:19px; color:var(--text-secondary); margin:6px 0 0 18px; }
+  ul.notes li { margin-bottom:3px; }
+</style>
+
+<h2>Admin Stats: one ring vocabulary, or keep the columns for requests?</h2>
+<p class="subtitle">Both options make the same changes below the first card. The leaderboard's side is chosen with two chips, not a filled and an outlined button. Scores are set in plain text with the bar in primary, and a rating uses the app's star. Dispute status becomes a ring (the TODO's swap), and reasons get neutral bars and labels that wrap. A line says how many disputes there are against completed pickups. In Vietnamese the card says "tranh chấp", as the rest of the admin side does. The only difference between A and B is how the first card shows requests. Tab bar not shown.</p>
+
+<div class="options">
+  <!-- ── A ──────────────────────────────────────────────────────────── -->
+  <div class="option" data-choice="a" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>The same ring as Analytics (my pick)</h3>
+      <p>Requests show as the ring you picked for Analytics, with the completion rate in its centre. The admin dashboard's completion meter opens this card, so the rate you tapped is the first thing you see here. Three rings on one screen, each a part of one whole.</p>
+      <div class="row">
+        <div>
+          <div class="ph light">
+            <div class="sb"><span>10:04</span><span><span class="material-icons">wifi</span><span class="material-icons">battery_full</span></span></div>
+            <div class="tr"><div class="tt">Stats &amp; Analytics</div><div class="aib"><span class="material-icons">file_download</span></div></div>
+            <div class="body">
+              <div class="card">
+                <div class="ct">Requests</div>
+                <div class="dn">
+                  <div class="ring" style="background:conic-gradient(#0d9488 0 214deg, transparent 214deg 218deg, #6b7280 218deg 358deg, transparent 358deg)"><div class="rc"><b>60%</b><span>completed</span></div></div>
+                  <div class="lg">
+                    <div class="li"><i style="background:#0d9488"></i><span>Completed</span><b>3</b></div>
+                    <div class="li"><i style="background:#6b7280"></i><span>Cancelled</span><b>2</b></div>
+                    <div class="fn">3 completed of 5 total requests</div>
+                  </div>
+                </div>
+              </div>
+              <div class="card">
+                <div class="ct">Leaderboards</div>
+                <div class="chips">
+                  <div class="chip on"><span class="material-icons">check</span>Grocery Stores</div>
+                  <div class="chip">NGOs</div>
+                </div>
+                <div class="sh">Pickups</div>
+                <div class="lr"><div class="lt"><div class="rk">1</div><div class="av">W</div><div class="nm">Walmart</div><div class="vl">3</div></div><div class="mb"><i style="width:100%"></i></div></div>
+                <div class="sh">Rating</div>
+                <div class="lr"><div class="lt"><div class="rk">1</div><div class="av">W</div><div class="nm">Walmart</div><div class="vl">3.7<span class="material-icons">star</span></div></div><div class="mb"><i style="width:74%"></i></div></div>
+                <div class="fn">Only organizations rated at least 3 times are ranked.</div>
+              </div>
+              <div class="card">
+                <div class="ct">Disputes</div>
+                <div class="fn">3 disputes on 3 completed pickups</div>
+                <div class="sh">Status</div>
+                <div class="dn">
+                  <div class="ring" style="background:#f59e0b"><div class="rc"><b>3</b><span>Total</span></div></div>
+                  <div class="lg"><div class="li"><i style="background:#f59e0b"></i><span>Open</span><b>3</b></div></div>
+                </div>
+                <div class="sh">Reasons</div>
+                <div class="rr"><span>Poor food condition</span><div class="m"><i style="width:33%"></i></div><b>1</b></div>
+                <div class="rr"><span>Quantity mismatch</span><div class="m"><i style="width:33%"></i></div><b>1</b></div>
+                <div class="rr"><span>Wrong items received</span><div class="m"><i style="width:33%"></i></div><b>1</b></div>
+              </div>
+              <div class="card">
+                <div class="ct">Organizations</div>
+                <div class="dn">
+                  <div class="ring" style="background:conic-gradient(#16a34a 0 238deg, transparent 238deg 242deg, #3b82f6 242deg 358deg, transparent 358deg)"><div class="rc"><b>3</b><span>Total</span></div></div>
+                  <div class="lg">
+                    <div class="li"><i style="background:#16a34a"></i><span>Grocery Stores</span><b>2</b></div>
+                    <div class="li"><i style="background:#3b82f6"></i><span>NGOs</span><b>1</b></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="cap">Light, English, the whole scroll.</div>
+        </div>
+        <div>
+          <div class="ph dark">
+            <div class="sb"><span>10:10</span><span><span class="material-icons">wifi</span><span class="material-icons">battery_full</span></span></div>
+            <div class="tr"><div class="tt">Thống kê &amp; Phân tích</div><div class="aib"><span class="material-icons">file_download</span></div></div>
+            <div class="body">
+              <div class="card">
+                <div class="ct">Yêu cầu</div>
+                <div class="dn">
+                  <div class="ring" style="background:conic-gradient(#0d9488 0 214deg, transparent 214deg 218deg, #6b7280 218deg 358deg, transparent 358deg)"><div class="rc"><b>60%</b><span>hoàn thành</span></div></div>
+                  <div class="lg">
+                    <div class="li"><i style="background:#0d9488"></i><span>Hoàn thành</span><b>3</b></div>
+                    <div class="li"><i style="background:#6b7280"></i><span>Đã hủy</span><b>2</b></div>
+                    <div class="fn">3 hoàn thành trong 5 yêu cầu</div>
+                  </div>
+                </div>
+              </div>
+              <div class="card">
+                <div class="ct">Bảng xếp hạng</div>
+                <div class="chips">
+                  <div class="chip on"><span class="material-icons">check</span>Cửa hàng thực phẩm</div>
+                  <div class="chip">NGO</div>
+                </div>
+                <div class="sh">Lượt lấy hàng</div>
+                <div class="lr"><div class="lt"><div class="rk">1</div><div class="av">W</div><div class="nm">Walmart</div><div class="vl">3</div></div><div class="mb"><i style="width:100%"></i></div></div>
+                <div class="sh">Đánh giá</div>
+                <div class="lr"><div class="lt"><div class="rk">1</div><div class="av">W</div><div class="nm">Walmart</div><div class="vl">3,7<span class="material-icons">star</span></div></div><div class="mb"><i style="width:74%"></i></div></div>
+                <div class="fn">Chỉ xếp hạng các tổ chức nhận ít nhất 3 lượt đánh giá.</div>
+              </div>
+              <div class="card">
+                <div class="ct">Tranh chấp</div>
+                <div class="fn">3 tranh chấp trên 3 lượt lấy hàng đã hoàn thành</div>
+                <div class="sh">Trạng thái</div>
+                <div class="dn">
+                  <div class="ring" style="background:#f59e0b"><div class="rc"><b>3</b><span>Tổng</span></div></div>
+                  <div class="lg"><div class="li"><i style="background:#f59e0b"></i><span>Đang mở</span><b>3</b></div></div>
+                </div>
+                <div class="sh">Lý do</div>
+                <div class="rr"><span>Tình trạng thực phẩm kém</span><div class="m"><i style="width:33%"></i></div><b>1</b></div>
+                <div class="rr"><span>Số lượng không khớp</span><div class="m"><i style="width:33%"></i></div><b>1</b></div>
+                <div class="rr"><span>Nhận sai hàng</span><div class="m"><i style="width:33%"></i></div><b>1</b></div>
+              </div>
+              <div class="card">
+                <div class="ct">Tổ chức</div>
+                <div class="dn">
+                  <div class="ring" style="background:conic-gradient(#16a34a 0 238deg, transparent 238deg 242deg, #3b82f6 242deg 358deg, transparent 358deg)"><div class="rc"><b>3</b><span>Tổng</span></div></div>
+                  <div class="lg">
+                    <div class="li"><i style="background:#16a34a"></i><span>Cửa hàng thực phẩm</span><b>2</b></div>
+                    <div class="li"><i style="background:#3b82f6"></i><span>NGO</span><b>1</b></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="cap">Dark, Vietnamese. Every ring sits on the left now; today the Organizations ring sits on the right.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── B ──────────────────────────────────────────────────────────── -->
+  <div class="option" data-choice="b" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>Keep the six columns for requests</h3>
+      <p>The first card stays a column per status, matching the admin dashboard's chart. Its labels move from the hard-coded 9sp up to the normal label size, so they wrap to two lines in Vietnamese and get tight at large text. The completion rate isn't on this screen.</p>
+      <div class="row">
+        <div>
+          <div class="ph light">
+            <div class="sb"><span>10:04</span><span><span class="material-icons">wifi</span><span class="material-icons">battery_full</span></span></div>
+            <div class="tr"><div class="tt">Stats &amp; Analytics</div><div class="aib"><span class="material-icons">file_download</span></div></div>
+            <div class="body">
+              <div class="card">
+                <div class="ct">Request Status Breakdown</div>
+                <div class="cols">
+                  <div class="col"><b>0</b><div style="height:2px;background:#f59e0b"></div>Pending</div>
+                  <div class="col"><b>0</b><div style="height:2px;background:#3b82f6"></div>Approved</div>
+                  <div class="col"><b>0</b><div style="height:2px;background:#8b5cf6"></div>Ready</div>
+                  <div class="col"><b>3</b><div style="height:90px;background:#0d9488"></div>Completed</div>
+                  <div class="col"><b>2</b><div style="height:60px;background:#6b7280"></div>Cancelled</div>
+                  <div class="col"><b>0</b><div style="height:2px;background:#ef4444"></div>Rejected</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="cap">Light, English. The rest of the screen is the same as A.</div>
+        </div>
+        <div>
+          <div class="ph light">
+            <div class="sb"><span>10:10</span><span><span class="material-icons">wifi</span><span class="material-icons">battery_full</span></span></div>
+            <div class="tr"><div class="tt">Thống kê &amp; Phân tích</div><div class="aib"><span class="material-icons">file_download</span></div></div>
+            <div class="body">
+              <div class="card">
+                <div class="ct">Phân tích trạng thái yêu cầu</div>
+                <div class="cols">
+                  <div class="col"><b>0</b><div style="height:2px;background:#f59e0b"></div>Đang chờ</div>
+                  <div class="col"><b>0</b><div style="height:2px;background:#3b82f6"></div>Đã chấp nhận</div>
+                  <div class="col"><b>0</b><div style="height:2px;background:#8b5cf6"></div>Sẵn sàng</div>
+                  <div class="col"><b>3</b><div style="height:90px;background:#0d9488"></div>Hoàn thành</div>
+                  <div class="col"><b>2</b><div style="height:60px;background:#6b7280"></div>Đã hủy</div>
+                  <div class="col"><b>0</b><div style="height:2px;background:#ef4444"></div>Đã từ chối</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="cap">Light, Vietnamese: four of the six labels take two lines.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<ul class="notes">
+  <li>The "3 disputes on 3 completed pickups" line is new on screen; the PDF export already reports the dispute rate. When disputes have been resolved, the card also shows how long they took ("Median 2d to resolve · 1 closed"), which the PDF has too.</li>
+  <li>Wording is a sample; the final strings go in the design.</li>
+</ul>

@@ -1,0 +1,268 @@
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons|Material+Icons+Outlined" rel="stylesheet">
+<style>
+  .light { --bg:#fafafa; --surf:#fff; --on:#111827; --var:#6b7280; --ov:#e5e7eb; --sv:#f3f4f6; --pri:#0d9488; --pc:#f0fdfa; --opc:#0f766e; --err:#dc2626; --ter:#8b5cf6; }
+  .dark  { --bg:#0f172a; --surf:#1e293b; --on:#f1f5f9; --var:#94a3b8; --ov:#334155; --sv:#334155; --pri:#2dd4bf; --pc:#0f766e; --opc:#a7f3d0; --err:#fca5a5; --ter:#a78bfa; }
+  .row { display:flex; gap:14px; flex-wrap:wrap; align-items:flex-start; margin-top:10px; }
+  .cap { font-size:12px; color:var(--text-secondary); margin:4px 0 0 2px; max-width:230px; }
+  .ph { width:360px; height:720px; zoom:.62; overflow:hidden; border:1px solid #d1d5db; border-radius:22px;
+        font-family:Roboto, system-ui, sans-serif; background:var(--bg); color:var(--on); display:flex; flex-direction:column; }
+  .ph .material-icons { font-size:18px; line-height:1; }
+  .sb { height:24px; display:flex; justify-content:space-between; align-items:center; padding:0 14px; font-size:12px; flex:none; }
+  .sb .material-icons { font-size:13px !important; }
+  .tr { display:flex; align-items:center; gap:12px; padding:6px 16px; }
+  .back { width:36px; height:36px; border-radius:50%; background:var(--sv); display:flex; align-items:center; justify-content:center; color:var(--on); }
+  .back .material-icons { font-size:20px; }
+  .tt { font-size:16px; line-height:24px; font-weight:600; }
+  .body { padding:8px 16px 0; display:flex; flex-direction:column; gap:8px; }
+  .card { background:var(--surf); border-radius:14px; box-shadow:0 1px 2px rgba(0,0,0,.25), 0 1px 3px 1px rgba(0,0,0,.08); padding:12px; display:flex; flex-direction:column; gap:6px; }
+  .dark .card { box-shadow:none; }
+  .ch { display:flex; justify-content:space-between; align-items:baseline; gap:8px; }
+  .ct { font-size:12px; line-height:16px; font-weight:700; }
+  .cp { font-size:12px; color:var(--var); }
+  /* impact */
+  .imp { display:flex; align-items:flex-start; }
+  .cell { flex:1; display:flex; flex-direction:column; align-items:center; gap:4px; text-align:center; }
+  .vd { width:1px; align-self:stretch; background:var(--ov); }
+  .disc { width:36px; height:36px; border-radius:50%; display:flex; align-items:center; justify-content:center; }
+  .disc .material-icons { font-size:20px; }
+  .il { font-size:12px; line-height:16px; color:var(--var); }
+  .iv { font-size:12px; font-weight:700; padding:2px 6px; border-radius:10px; }
+  .g { color:#16a34a; } .g.bg { background:color-mix(in srgb,#16a34a 15%,transparent); }
+  .t { color:var(--ter); } .t.bg { background:color-mix(in srgb,var(--ter) 15%,transparent); }
+  .tl { color:#0d9488; } .tl.bg { background:color-mix(in srgb,#0d9488 15%,transparent); }
+  /* donut */
+  .dn { display:flex; align-items:center; gap:20px; padding:4px 0; }
+  .ring { width:104px; height:104px; border-radius:50%; position:relative; flex:none; }
+  .ring::after { content:""; position:absolute; inset:23px; border-radius:50%; background:var(--surf); }
+  .rc { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; z-index:1; }
+  .rc b { font-size:16px; line-height:22px; }
+  .rc span { font-size:12px; color:var(--var); }
+  .lg { flex:1; display:flex; flex-direction:column; gap:6px; }
+  .li { display:flex; align-items:center; gap:8px; font-size:12px; }
+  .li i { width:10px; height:10px; border-radius:50%; flex:none; }
+  .li span { flex:1; color:var(--var); }
+  .li b { font-weight:600; }
+  .fn { font-size:12px; color:var(--var); }
+  /* spark */
+  .days { display:flex; justify-content:space-between; font-size:12px; color:var(--var); }
+  .big { font-size:24px; line-height:30px; font-weight:700; color:var(--pri); }
+  /* old-style pieces for B */
+  .bar { height:6px; border-radius:3px; background:var(--sv); overflow:hidden; } .bar i { display:block; height:100%; background:var(--pri); }
+  .cols { display:flex; align-items:flex-end; justify-content:space-between; height:120px; padding-top:4px; }
+  .col { flex:1; display:flex; flex-direction:column; align-items:center; gap:4px; font-size:11px; color:var(--var); text-align:center; }
+  .col b { font-size:12px; }
+  .col div { width:60%; border-radius:4px 4px 0 0; }
+  ul.notes { font-size:13px; line-height:19px; color:var(--text-secondary); margin:6px 0 0 18px; }
+  ul.notes li { margin-bottom:3px; }
+</style>
+
+<h2>What is Analytics for, next to the dashboard?</h2>
+<p class="subtitle">The dashboard already shows impact, your listings or inventory, and this week's activity. These are three ways to set up Analytics, the screen a store or NGO opens from Profile. All three fix the same bugs: one completion rate for both sides, archived listings in the ring, dates that fit in Vietnamese, and no red for a rate that is simply low. Sample data is Walmart's.</p>
+
+<div class="options">
+  <!-- ── A ──────────────────────────────────────────────────────────── -->
+  <div class="option" data-choice="a" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>Your track record (my pick)</h3>
+      <p>Analytics covers the long view: what your food has added up to, how your requests end, and how busy the last 30 days were. The two request cards become one, a ring with the completion rate in its centre, so the rate and the outcomes behind it sit together. Four cards instead of five, each answering one question.</p>
+      <div class="row">
+        <div>
+          <div class="ph light">
+            <div class="sb"><span>10:43</span><span><span class="material-icons">wifi</span><span class="material-icons">battery_full</span></span></div>
+            <div class="tr"><div class="back"><span class="material-icons">arrow_back</span></div><div class="tt">Analytics</div></div>
+            <div class="body">
+              <div class="card">
+                <div class="ct">Impact</div>
+                <div class="imp">
+                  <div class="cell"><div class="disc g bg"><span class="material-icons">scale</span></div><div class="il">Food Saved</div><div class="iv g bg">9 kg</div></div>
+                  <div class="vd"></div>
+                  <div class="cell"><div class="disc t bg"><span class="material-icons">restaurant</span></div><div class="il">Meals Saved</div><div class="iv t bg">22</div></div>
+                  <div class="vd"></div>
+                  <div class="cell"><div class="disc tl bg"><span class="material-icons">energy_savings_leaf</span></div><div class="il">CO₂ Reduced</div><div class="iv tl bg">22 kg</div></div>
+                </div>
+              </div>
+              <div class="card">
+                <div class="ct">How your requests end</div>
+                <div class="dn">
+                  <div class="ring" style="background:conic-gradient(#0d9488 0 214deg, transparent 214deg 218deg, #6b7280 218deg 358deg, transparent 358deg)"><div class="rc"><b>60%</b><span>completed</span></div></div>
+                  <div class="lg">
+                    <div class="li"><i style="background:#0d9488"></i><span>Completed</span><b>3</b></div>
+                    <div class="li"><i style="background:#6b7280"></i><span>Cancelled</span><b>2</b></div>
+                    <div class="fn">3 of 5 requests picked up</div>
+                  </div>
+                </div>
+              </div>
+              <div class="card">
+                <div class="ch"><div class="ct">Activity</div><div class="cp">Last 30 days</div></div>
+                <svg viewBox="0 0 300 64" width="100%" height="64" preserveAspectRatio="none">
+                  <defs><linearGradient id="fa" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#0d9488" stop-opacity=".15"/><stop offset="1" stop-color="#0d9488" stop-opacity="0"/></linearGradient></defs>
+                  <path d="M0 61 L150 61 C155 61 155 6 160 6 L170 6 C175 6 175 61 180 61 L300 61 L300 64 L0 64Z" fill="url(#fa)"/>
+                  <path d="M0 61 L150 61 C155 61 155 6 160 6 L170 6 C175 6 175 61 180 61 L300 61" fill="none" stroke="#0d9488" stroke-width="2"/>
+                </svg>
+                <div class="days"><span>Oct 12</span><span>Oct 26</span><span>Nov 10</span></div>
+              </div>
+              <div class="card">
+                <div class="ct">Your listings</div>
+                <div class="dn">
+                  <div class="ring" style="background:#6b7280"><div class="rc"><b>10</b><span>Total</span></div></div>
+                  <div class="lg"><div class="li"><i style="background:#6b7280"></i><span>Expired</span><b>10</b></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="cap">Grocery, light, English. The NGO's last card is "Your inventory": In stock, Distributed, Expired.</div>
+        </div>
+        <div>
+          <div class="ph dark">
+            <div class="sb"><span>10:48</span><span><span class="material-icons">wifi</span><span class="material-icons">battery_full</span></span></div>
+            <div class="tr"><div class="back"><span class="material-icons">arrow_back</span></div><div class="tt">Phân tích</div></div>
+            <div class="body">
+              <div class="card">
+                <div class="ct">Tác động</div>
+                <div class="imp">
+                  <div class="cell"><div class="disc g bg"><span class="material-icons">scale</span></div><div class="il">Thực phẩm đã tiết kiệm</div><div class="iv g bg">0 kg</div></div>
+                  <div class="vd"></div>
+                  <div class="cell"><div class="disc t bg"><span class="material-icons">restaurant</span></div><div class="il">Bữa ăn tiết kiệm</div><div class="iv t bg">0</div></div>
+                  <div class="vd"></div>
+                  <div class="cell"><div class="disc tl bg"><span class="material-icons">energy_savings_leaf</span></div><div class="il">Giảm CO₂</div><div class="iv tl bg">0 kg</div></div>
+                </div>
+              </div>
+              <div class="card">
+                <div class="ct">Yêu cầu của bạn kết thúc ra sao</div>
+                <div class="dn">
+                  <div class="ring" style="background:conic-gradient(#0d9488 0 214deg, transparent 214deg 218deg, #6b7280 218deg 358deg, transparent 358deg)"><div class="rc"><b>60%</b><span>hoàn thành</span></div></div>
+                  <div class="lg">
+                    <div class="li"><i style="background:#0d9488"></i><span>Hoàn thành</span><b>3</b></div>
+                    <div class="li"><i style="background:#6b7280"></i><span>Đã hủy</span><b>2</b></div>
+                    <div class="fn">3 trên 5 yêu cầu đã được lấy</div>
+                  </div>
+                </div>
+              </div>
+              <div class="card">
+                <div class="ch"><div class="ct">Hoạt động</div><div class="cp">30 ngày qua</div></div>
+                <svg viewBox="0 0 300 64" width="100%" height="64" preserveAspectRatio="none">
+                  <path d="M0 50 L300 50" fill="none" stroke="#2dd4bf" stroke-opacity=".35" stroke-width="2"/>
+                </svg>
+                <div class="fn" style="text-align:center">Chưa có gì ở đây.</div>
+                <div class="days"><span>12 thg 10</span><span>26 thg 10</span><span>10 thg 11</span></div>
+              </div>
+              <div class="card">
+                <div class="ct">Kho hàng của bạn</div>
+                <div class="dn">
+                  <div class="ring" style="background:#6b7280"><div class="rc"><b>5</b><span>Tổng</span></div></div>
+                  <div class="lg"><div class="li"><i style="background:#6b7280"></i><span>Đã hết hạn</span><b>5</b></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="cap">NGO, dark, Vietnamese. Three date labels, written the Vietnamese way, so they never collide.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── B ──────────────────────────────────────────────────────────── -->
+  <div class="option" data-choice="b" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>Same five cards, restyled</h3>
+      <p>Today's cards in today's order, moved onto the tokens and with the bugs fixed. The completion rate keeps its own bar and the six-column status chart stays below it, so the rate and its breakdown are two cards apart. Least change, and it still repeats the dashboard.</p>
+      <div class="row">
+        <div>
+          <div class="ph light">
+            <div class="sb"><span>10:43</span><span><span class="material-icons">wifi</span><span class="material-icons">battery_full</span></span></div>
+            <div class="tr"><div class="back"><span class="material-icons">arrow_back</span></div><div class="tt">Analytics</div></div>
+            <div class="body">
+              <div class="card">
+                <div class="ct">Impact</div>
+                <div class="imp">
+                  <div class="cell"><div class="disc g bg"><span class="material-icons">scale</span></div><div class="il">Food Saved</div><div class="iv g bg">9 kg</div></div>
+                  <div class="vd"></div>
+                  <div class="cell"><div class="disc t bg"><span class="material-icons">restaurant</span></div><div class="il">Meals Saved</div><div class="iv t bg">22</div></div>
+                  <div class="vd"></div>
+                  <div class="cell"><div class="disc tl bg"><span class="material-icons">energy_savings_leaf</span></div><div class="il">CO₂ Reduced</div><div class="iv tl bg">22 kg</div></div>
+                </div>
+              </div>
+              <div class="card">
+                <div class="ct">Listings Overview</div>
+                <div class="dn">
+                  <div class="ring" style="background:#6b7280"><div class="rc"><b>10</b><span>Total</span></div></div>
+                  <div class="lg"><div class="li"><i style="background:#6b7280"></i><span>Expired</span><b>10</b></div></div>
+                </div>
+              </div>
+              <div class="card">
+                <div class="ch"><div class="ct">Activity Trend</div><div class="cp">Last 30 days</div></div>
+                <svg viewBox="0 0 300 64" width="100%" height="64" preserveAspectRatio="none">
+                  <path d="M0 61 L150 61 C155 61 155 6 160 6 L170 6 C175 6 175 61 180 61 L300 61" fill="none" stroke="#0d9488" stroke-width="2"/>
+                </svg>
+                <div class="days"><span>Oct 12</span><span>Oct 26</span><span>Nov 10</span></div>
+              </div>
+              <div class="card">
+                <div class="ch"><div class="ct">Pickup completion rate</div><div class="ct" style="color:var(--pri)">60%</div></div>
+                <div class="bar"><i style="width:60%"></i></div>
+                <div class="fn">3 completed of 5 total requests</div>
+              </div>
+              <div class="card">
+                <div class="ct">Request Status Breakdown</div>
+                <div class="cols">
+                  <div class="col"><b style="color:#f59e0b">0</b><div style="height:2px;background:#f59e0b"></div>Pending</div>
+                  <div class="col"><b style="color:#3b82f6">0</b><div style="height:2px;background:#3b82f6"></div>Approved</div>
+                  <div class="col"><b style="color:#8b5cf6">0</b><div style="height:2px;background:#8b5cf6"></div>Ready</div>
+                  <div class="col"><b style="color:#0d9488">3</b><div style="height:80px;background:#0d9488"></div>Completed</div>
+                  <div class="col"><b style="color:#6b7280">2</b><div style="height:54px;background:#6b7280"></div>Cancelled</div>
+                  <div class="col"><b style="color:#ef4444">0</b><div style="height:2px;background:#ef4444"></div>Rejected</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="cap">Grocery, light, English. Five cards; the last runs below the fold.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── C ──────────────────────────────────────────────────────────── -->
+  <div class="option" data-choice="c" onclick="toggleSelect(this)">
+    <div class="letter">C</div>
+    <div class="content">
+      <h3>Only what the dashboard lacks</h3>
+      <p>Impact and the listings or inventory ring leave, since the dashboard shows both. What's left is the completion rate with its outcomes, and the 30-day activity. Shortest screen, but Profile's row promises "Your pickups and impact" and the page would no longer show impact.</p>
+      <div class="row">
+        <div>
+          <div class="ph light">
+            <div class="sb"><span>10:43</span><span><span class="material-icons">wifi</span><span class="material-icons">battery_full</span></span></div>
+            <div class="tr"><div class="back"><span class="material-icons">arrow_back</span></div><div class="tt">Analytics</div></div>
+            <div class="body">
+              <div class="card">
+                <div class="ct">How your requests end</div>
+                <div class="dn">
+                  <div class="ring" style="background:conic-gradient(#0d9488 0 214deg, transparent 214deg 218deg, #6b7280 218deg 358deg, transparent 358deg)"><div class="rc"><b>60%</b><span>completed</span></div></div>
+                  <div class="lg">
+                    <div class="li"><i style="background:#0d9488"></i><span>Completed</span><b>3</b></div>
+                    <div class="li"><i style="background:#6b7280"></i><span>Cancelled</span><b>2</b></div>
+                    <div class="fn">3 of 5 requests picked up</div>
+                  </div>
+                </div>
+              </div>
+              <div class="card">
+                <div class="ch"><div class="ct">Activity</div><div class="cp">Last 30 days</div></div>
+                <svg viewBox="0 0 300 64" width="100%" height="64" preserveAspectRatio="none">
+                  <path d="M0 61 L150 61 C155 61 155 6 160 6 L170 6 C175 6 175 61 180 61 L300 61" fill="none" stroke="#0d9488" stroke-width="2"/>
+                </svg>
+                <div class="days"><span>Oct 12</span><span>Oct 26</span><span>Nov 10</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="cap">Grocery, light, English.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<ul class="notes">
+  <li>The admin's Stats tab is the next question; it doesn't depend on this one.</li>
+  <li>Wording on these mockups is a sample. The final strings, in both languages, go in the design.</li>
+</ul>
