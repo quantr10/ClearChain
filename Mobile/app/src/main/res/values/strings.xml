@@ -144,17 +144,17 @@
 
     <!-- ── Settings ── -->
     <string name="settings">Settings</string>
-    <string name="notifications_settings">Notification preferences</string>
+    <string name="notifications_settings">Phone alerts</string>
     <string name="theme">Theme</string>
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
     <string name="theme_system">System default</string>
     <string name="language">Language</string>
-    <string name="notif_new_listing">New food listings nearby</string>
-    <string name="notif_request_update">Pickup request updates</string>
+    <string name="notif_new_listing">New food</string>
+    <string name="notif_request_update">Requests</string>
     <string name="notif_expiry_reminder">Expiry reminders</string>
     <string name="notif_admin_registration">New registrations</string>
-    <string name="notif_admin_dispute">Dispute alerts</string>
+    <string name="notif_admin_dispute">New disputes</string>
     <string name="settings_general">General</string>
     <string name="language_english">English</string>
     <string name="language_vietnamese">Tiếng Việt</string>
@@ -1449,4 +1449,15 @@
     </plurals>
     <string name="error_load_notifications">Couldn\'t load notifications</string>
     <string name="error_refresh_notifications">Couldn\'t refresh notifications</string>
+    <string name="settings_phone_alerts_note">These only silence your phone. Every notification still appears in Notifications.</string>
+    <string name="settings_alerts_blocked">Your phone is blocking ClearChain\'s notifications</string>
+    <string name="action_turn_on">Turn on</string>
+    <string name="cd_turn_on_alerts">Turn on notifications for ClearChain</string>
+    <string name="notif_new_listing_subtitle">When a store posts a listing</string>
+    <string name="notif_request_update_subtitle_ngo">Approved, ready, rejected or cancelled, and report outcomes</string>
+    <string name="notif_request_update_subtitle_grocery">New requests, pickups, cancellations and report outcomes</string>
+    <string name="notif_expiry_subtitle_ngo">Food in your inventory about to expire, or expired</string>
+    <string name="notif_expiry_subtitle_grocery">Listings about to expire, or expired</string>
+    <string name="notif_admin_registration_subtitle">Organizations waiting to be verified, new or resubmitted</string>
+    <string name="notif_admin_dispute_subtitle">When an NGO reports a pickup</string>
 </resources>

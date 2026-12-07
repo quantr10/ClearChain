@@ -149,7 +149,9 @@ The package is `com.clearchain.app`, split into `data` / `domain` / `presentatio
     height, so tiles with a background line up (the public profile's Impact tiles).
   - **Menus.** A grouped menu (Settings, Profile) is a `DashboardSection` with a blank title holding
     `MenuRow`s split by `MenuRowDivider`. A row that opens a screen ends in a chevron
-    (`MenuRowTrailingIcon`); one that opens a dialog has none.
+    (`MenuRowTrailingIcon`); one that opens a dialog has none. Settings' Theme and Language show their
+    value as the subtitle and open a radio dialog, and a switch row is one
+    `toggleable(role = Role.Switch)` whose `Switch` takes no click of its own.
   - **Organization page.** Account details and the public profile draw one page,
     `OrganizationProfileSections`, from `OrganizationProfileInfo` (mapped from `Organization` or
     `PublicProfileData`): the header card, About, Location and hours, Contact, and Impact for visitors.

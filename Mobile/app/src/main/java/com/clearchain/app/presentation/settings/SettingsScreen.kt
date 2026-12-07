@@ -1,41 +1,46 @@
 package com.clearchain.app.presentation.settings
 
+import android.app.NotificationManager
 import android.content.ActivityNotFoundException
+import android.content.Context
 import android.content.Intent
+import android.provider.Settings as AndroidSettings
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Article
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.scale
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
+import androidx.core.app.NotificationManagerCompat
 import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import com.clearchain.app.BuildConfig
 import com.clearchain.app.R
 import com.clearchain.app.data.local.SettingsStore
+import com.clearchain.app.data.remote.firebase.FCMService
 import com.clearchain.app.domain.model.OrganizationType
-import com.clearchain.app.presentation.components.ClearChainSnackbarHost
-import com.clearchain.app.presentation.components.DashboardSection
-import com.clearchain.app.presentation.components.MenuRow
-import com.clearchain.app.presentation.components.MenuRowDivider
-import com.clearchain.app.presentation.components.MenuRowTrailingIcon
-import com.clearchain.app.presentation.components.ScreenTitleRow
-import com.clearchain.app.ui.theme.ButtonShape
-import com.clearchain.app.ui.theme.ScreenPadding
+import com.clearchain.app.presentation.components.*
+import com.clearchain.app.ui.theme.*
 import com.clearchain.app.util.HapticUtils
 import com.clearchain.app.util.LocaleUtils
+
+/** Which choice dialog is open, kept across rotation. */
+private const val CHOICE_THEME = "theme"
+private const val CHOICE_LANGUAGE = "language"
 
 @Composable
 fun SettingsScreen(
@@ -47,6 +52,8 @@ fun SettingsScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     val openLinkFailed = stringResource(R.string.settings_open_link_failed)
     var linkError by remember { mutableStateOf(false) }
+    var choosing by rememberSaveable { mutableStateOf<String?>(null) }
+    var alertsBlocked by remember { mutableStateOf(false) }
 
     LaunchedEffect(linkError) {
         if (linkError) {
@@ -63,6 +70,12 @@ fun SettingsScreen(
         }
     }
 
+    // Checked on every return, because the user may have just turned notifications on in the
+    // phone's settings.
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        alertsBlocked = phoneBlocksAlerts(context)
+    }
+
     // A browser is the only thing that can render these; a device without one is told so
     // rather than having the tap quietly do nothing.
     val openLink: (String) -> Unit = { url ->
@@ -73,6 +86,27 @@ fun SettingsScreen(
         }
     }
 
+    val openNotificationSettings: () -> Unit = {
+        try {
+            context.startActivity(
+                Intent(AndroidSettings.ACTION_APP_NOTIFICATION_SETTINGS)
+                    .putExtra(AndroidSettings.EXTRA_APP_PACKAGE, context.packageName)
+            )
+        } catch (e: ActivityNotFoundException) {
+            linkError = true
+        }
+    }
+
+    val themeOptions = listOf(
+        SettingsStore.THEME_SYSTEM to stringResource(R.string.theme_system),
+        SettingsStore.THEME_LIGHT to stringResource(R.string.theme_light),
+        SettingsStore.THEME_DARK to stringResource(R.string.theme_dark)
+    )
+    val languageOptions = listOf(
+        SettingsStore.LANG_EN to stringResource(R.string.language_english),
+        SettingsStore.LANG_VI to stringResource(R.string.language_vietnamese)
+    )
+
     Scaffold(
         snackbarHost = { ClearChainSnackbarHost(snackbarHostState) },
         containerColor = MaterialTheme.colorScheme.background
@@ -82,7 +116,7 @@ fun SettingsScreen(
                 .fillMaxSize()
                 .padding(padding),
             contentPadding = ScreenPadding,
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+            verticalArrangement = Arrangement.spacedBy(ListGap)
         ) {
             item {
                 ScreenTitleRow(
@@ -94,86 +128,39 @@ fun SettingsScreen(
             // ── General ──────────────────────────────────────────────────────
             item {
                 DashboardSection(title = stringResource(R.string.settings_general)) {
-                    SettingsDropdownRow(
+                    // No chevron: each row opens a dialog, not a screen.
+                    MenuRow(
                         icon = Icons.Default.Palette,
                         title = stringResource(R.string.theme),
-                        options = listOf(
-                            SettingsStore.THEME_SYSTEM to stringResource(R.string.theme_system),
-                            SettingsStore.THEME_LIGHT to stringResource(R.string.theme_light),
-                            SettingsStore.THEME_DARK to stringResource(R.string.theme_dark)
-                        ),
-                        selected = state.theme,
-                        onSelect = { viewModel.onEvent(SettingsEvent.ThemeChanged(it)) }
+                        subtitle = labelOf(themeOptions, state.theme),
+                        onClick = { choosing = CHOICE_THEME }
                     )
 
                     MenuRowDivider()
 
-                    SettingsDropdownRow(
+                    MenuRow(
                         icon = Icons.Default.Language,
                         title = stringResource(R.string.language),
-                        options = listOf(
-                            SettingsStore.LANG_EN to stringResource(R.string.language_english),
-                            SettingsStore.LANG_VI to stringResource(R.string.language_vietnamese)
-                        ),
-                        selected = state.language,
-                        onSelect = { viewModel.onEvent(SettingsEvent.LanguageChanged(it)) }
+                        subtitle = labelOf(languageOptions, state.language),
+                        onClick = { choosing = CHOICE_LANGUAGE }
                     )
                 }
             }
 
-            // ── Notifications ────────────────────────────────────────────────
+            // ── Phone alerts ─────────────────────────────────────────────────
             item {
                 DashboardSection(title = stringResource(R.string.notifications_settings)) {
-                    // Admin never transacts (no listings, pickups or inventory of its own), so
-                    // none of the Grocery/NGO content toggles below ever apply - it gets its own
-                    // pair for the alerts it actually receives: org registrations and disputes.
-                    if (state.currentUserType == OrganizationType.ADMIN) {
-                        SettingsSwitchRow(
-                            icon = Icons.Default.PersonAdd,
-                            title = stringResource(R.string.notif_admin_registration),
-                            checked = state.notifAdminRegistration,
-                            onCheckedChange = { viewModel.onEvent(SettingsEvent.NotifAdminRegistrationChanged(it)) }
-                        )
+                    Text(
+                        text = stringResource(R.string.settings_phone_alerts_note),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
 
-                        MenuRowDivider()
-
-                        SettingsSwitchRow(
-                            icon = Icons.Default.Gavel,
-                            title = stringResource(R.string.notif_admin_dispute),
-                            checked = state.notifAdminDispute,
-                            onCheckedChange = { viewModel.onEvent(SettingsEvent.NotifAdminDisputeChanged(it)) }
-                        )
-                    } else {
-                        // Only NGOs ever receive a "new listing" push - it's broadcast exclusively
-                        // to organizations of type NGO, so the toggle would be a dead switch for a
-                        // Grocery account.
-                        if (state.currentUserType != OrganizationType.GROCERY) {
-                            SettingsSwitchRow(
-                                icon = Icons.Default.LocalGroceryStore,
-                                title = stringResource(R.string.notif_new_listing),
-                                checked = state.notifNewListing,
-                                onCheckedChange = { viewModel.onEvent(SettingsEvent.NotifNewListingChanged(it)) }
-                            )
-
-                            MenuRowDivider()
-                        }
-
-                        SettingsSwitchRow(
-                            icon = Icons.Default.LocalShipping,
-                            title = stringResource(R.string.notif_request_update),
-                            checked = state.notifRequestUpdate,
-                            onCheckedChange = { viewModel.onEvent(SettingsEvent.NotifRequestUpdateChanged(it)) }
-                        )
-
-                        MenuRowDivider()
-
-                        SettingsSwitchRow(
-                            icon = Icons.Default.Timer,
-                            title = stringResource(R.string.notif_expiry_reminder),
-                            checked = state.notifExpiry,
-                            onCheckedChange = { viewModel.onEvent(SettingsEvent.NotifExpiryChanged(it)) }
-                        )
+                    if (alertsBlocked) {
+                        AlertsBlockedRow(onTurnOn = openNotificationSettings)
                     }
+
+                    AlertSwitches(state = state, onEvent = viewModel::onEvent)
                 }
             }
 
@@ -183,13 +170,6 @@ fun SettingsScreen(
                 val privacyUrl = stringResource(R.string.url_privacy_policy)
 
                 DashboardSection(title = stringResource(R.string.about)) {
-                    MenuRow(
-                        icon = Icons.Default.Info,
-                        title = stringResource(R.string.app_version, BuildConfig.VERSION_NAME)
-                    )
-
-                    MenuRowDivider()
-
                     MenuRow(
                         icon = Icons.AutoMirrored.Filled.Article,
                         title = stringResource(R.string.terms_of_service),
@@ -208,8 +188,34 @@ fun SettingsScreen(
                 }
             }
 
-            item { Spacer(Modifier.height(16.dp)) }
+            // The version is something to read, not to tap, so it isn't a menu row.
+            item {
+                Text(
+                    text = stringResource(R.string.app_version, BuildConfig.VERSION_NAME),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
         }
+    }
+
+    when (choosing) {
+        CHOICE_THEME -> SettingsChoiceDialog(
+            title = stringResource(R.string.theme),
+            options = themeOptions,
+            selected = state.theme,
+            onSelect = { viewModel.onEvent(SettingsEvent.ThemeChanged(it)) },
+            onDismiss = { choosing = null }
+        )
+        CHOICE_LANGUAGE -> SettingsChoiceDialog(
+            title = stringResource(R.string.language),
+            options = languageOptions,
+            selected = state.language,
+            onSelect = { viewModel.onEvent(SettingsEvent.LanguageChanged(it)) },
+            onDismiss = { choosing = null }
+        )
     }
 }
 
@@ -217,121 +223,177 @@ fun SettingsScreen(
 // Rows are the shared MenuRow, inside one DashboardSection card per group rather than as separate
 // cards, because a setting is a line in a group, not a destination of its own.
 
+/** The label of the option whose value is [selected], or the value itself for one the list doesn't know. */
+private fun labelOf(options: List<Pair<String, String>>, selected: String): String =
+    options.firstOrNull { it.first == selected }?.second ?: selected
+
+/** True when the phone won't show ClearChain's alerts: notifications are off for the app, or its channel is. */
+private fun phoneBlocksAlerts(context: Context): Boolean {
+    if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return true
+    val channel = context.getSystemService(NotificationManager::class.java)
+        ?.getNotificationChannel(FCMService.CHANNEL_ID)
+    return channel?.importance == NotificationManager.IMPORTANCE_NONE
+}
+
 /**
- * A setting whose value is one of a short, fixed list. The current value is the control: it sits
- * at the end of the row as a tonal pill and opens a menu of the alternatives, so a row states
- * what it is set to without having to spell the value out in a subtitle as well.
+ * The phone-alert switches for the viewer's role, each saying what it covers. Admins get registrations and
+ * disputes; groceries get requests and expiry; NGOs get new food as well, since only they are sent it.
  */
 @Composable
-private fun SettingsDropdownRow(
-    icon: ImageVector,
-    title: String,
-    options: List<Pair<String, String>>,
-    selected: String,
-    onSelect: (String) -> Unit
-) {
-    val context = LocalContext.current
-    var expanded by remember { mutableStateOf(false) }
-    val selectedLabel = options.firstOrNull { it.first == selected }?.second ?: selected
+private fun AlertSwitches(state: SettingsState, onEvent: (SettingsEvent) -> Unit) {
+    if (state.currentUserType == OrganizationType.ADMIN) {
+        SettingsSwitchRow(
+            icon = Icons.Default.PersonAdd,
+            title = stringResource(R.string.notif_admin_registration),
+            subtitle = stringResource(R.string.notif_admin_registration_subtitle),
+            checked = state.notifAdminRegistration,
+            onCheckedChange = { onEvent(SettingsEvent.NotifAdminRegistrationChanged(it)) }
+        )
 
-    MenuRow(
-        icon = icon,
-        title = title,
-        trailing = {
-            Box {
-                Surface(
-                    onClick = {
-                        HapticUtils.tick(context)
-                        expanded = true
-                    },
-                    shape = ButtonShape,
-                    color = MaterialTheme.colorScheme.surfaceVariant,
-                    contentColor = MaterialTheme.colorScheme.onSurface
-                ) {
-                    Row(
-                        modifier = Modifier.padding(start = 12.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(2.dp)
-                    ) {
-                        Text(
-                            text = selectedLabel,
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.widthIn(max = 140.dp)
-                        )
-                        Icon(
-                            imageVector = Icons.Default.KeyboardArrowDown,
-                            contentDescription = null,
-                            modifier = Modifier.size(16.dp),
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
+        MenuRowDivider()
 
-                DropdownMenu(
-                    expanded = expanded,
-                    onDismissRequest = { expanded = false }
-                ) {
-                    options.forEach { (value, label) ->
-                        DropdownMenuItem(
-                            text = { Text(label, style = MaterialTheme.typography.bodyMedium) },
-                            onClick = {
-                                expanded = false
-                                if (value != selected) {
-                                    HapticUtils.tick(context)
-                                    onSelect(value)
-                                }
-                            },
-                            leadingIcon = {
-                                // Always occupies the slot, so the labels stay on one left edge
-                                // instead of shifting as the selection moves between rows.
-                                Icon(
-                                    imageVector = Icons.Default.Check,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(18.dp),
-                                    tint = if (value == selected) {
-                                        MaterialTheme.colorScheme.primary
-                                    } else {
-                                        Color.Transparent
-                                    }
-                                )
-                            }
-                        )
-                    }
-                }
-            }
-        }
+        SettingsSwitchRow(
+            icon = Icons.Default.Gavel,
+            title = stringResource(R.string.notif_admin_dispute),
+            subtitle = stringResource(R.string.notif_admin_dispute_subtitle),
+            checked = state.notifAdminDispute,
+            onCheckedChange = { onEvent(SettingsEvent.NotifAdminDisputeChanged(it)) }
+        )
+        return
+    }
+
+    val isGrocery = state.currentUserType == OrganizationType.GROCERY
+    if (!isGrocery) {
+        SettingsSwitchRow(
+            icon = Icons.Default.LocalGroceryStore,
+            title = stringResource(R.string.notif_new_listing),
+            subtitle = stringResource(R.string.notif_new_listing_subtitle),
+            checked = state.notifNewListing,
+            onCheckedChange = { onEvent(SettingsEvent.NotifNewListingChanged(it)) }
+        )
+
+        MenuRowDivider()
+    }
+
+    SettingsSwitchRow(
+        icon = Icons.Default.LocalShipping,
+        title = stringResource(R.string.notif_request_update),
+        subtitle = stringResource(
+            if (isGrocery) R.string.notif_request_update_subtitle_grocery else R.string.notif_request_update_subtitle_ngo
+        ),
+        checked = state.notifRequestUpdate,
+        onCheckedChange = { onEvent(SettingsEvent.NotifRequestUpdateChanged(it)) }
+    )
+
+    MenuRowDivider()
+
+    SettingsSwitchRow(
+        icon = Icons.Default.Timer,
+        title = stringResource(R.string.notif_expiry_reminder),
+        subtitle = stringResource(
+            if (isGrocery) R.string.notif_expiry_subtitle_grocery else R.string.notif_expiry_subtitle_ngo
+        ),
+        checked = state.notifExpiry,
+        onCheckedChange = { onEvent(SettingsEvent.NotifExpiryChanged(it)) }
     )
 }
 
+/**
+ * A switch setting: the whole row is one switch, read once as its title, what it covers and whether it's on. The
+ * [Switch] only draws the state and takes no click of its own.
+ */
 @Composable
 private fun SettingsSwitchRow(
     icon: ImageVector,
     title: String,
-    subtitle: String? = null,
+    subtitle: String,
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit
 ) {
     val context = LocalContext.current
-    val toggle = {
-        HapticUtils.tick(context)
-        onCheckedChange(!checked)
-    }
     MenuRow(
         icon = icon,
         title = title,
         subtitle = subtitle,
-        onClick = toggle,
-        trailing = {
-            // The whole row is the click target; the switch reports state and delegates the
-            // change back to the row, so a tap anywhere on the line behaves identically.
-            Switch(
-                checked = checked,
-                onCheckedChange = { toggle() },
-                modifier = Modifier.scale(0.8f)
+        modifier = Modifier.toggleable(
+            value = checked,
+            role = Role.Switch,
+            onValueChange = {
+                HapticUtils.tick(context)
+                onCheckedChange(it)
+            }
+        ),
+        trailing = { Switch(checked = checked, onCheckedChange = null) }
+    )
+}
+
+/** Shown while the phone blocks ClearChain's notifications; "Turn on" opens the phone's settings for the app. */
+@Composable
+private fun AlertsBlockedRow(onTurnOn: () -> Unit) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        color = MaterialTheme.colorScheme.errorContainer,
+        contentColor = MaterialTheme.colorScheme.onErrorContainer,
+        shape = ThumbnailShape
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = CardPadding, vertical = ListGap),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(CardPadding)
+        ) {
+            Icon(
+                imageVector = Icons.Default.NotificationsOff,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.error,
+                modifier = Modifier.size(TitleIconSize)
+            )
+            Text(
+                text = stringResource(R.string.settings_alerts_blocked),
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.weight(1f)
+            )
+            ClearChainOutlinedButton(
+                text = stringResource(R.string.action_turn_on),
+                onClick = onTurnOn,
+                contentColor = MaterialTheme.colorScheme.error,
+                contentDescription = stringResource(R.string.cd_turn_on_alerts)
             )
         }
-    )
+    }
+}
+
+/**
+ * Theme or Language: the options as radio buttons, the current one selected. Choosing one applies it and closes the
+ * dialog; choosing the current one just closes it.
+ */
+@Composable
+private fun SettingsChoiceDialog(
+    title: String,
+    options: List<Pair<String, String>>,
+    selected: String,
+    onSelect: (String) -> Unit,
+    onDismiss: () -> Unit
+) {
+    val context = LocalContext.current
+    ConfirmDialog(
+        onDismiss = onDismiss,
+        title = title,
+        showConfirmButton = false
+    ) {
+        Column(modifier = Modifier.selectableGroup()) {
+            options.forEach { (value, label) ->
+                RadioOptionRow(
+                    label = label,
+                    selected = value == selected,
+                    onClick = {
+                        if (value != selected) {
+                            HapticUtils.tick(context)
+                            onSelect(value)
+                        }
+                        onDismiss()
+                    }
+                )
+            }
+        }
+    }
 }

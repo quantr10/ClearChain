@@ -129,17 +129,17 @@
 
     <!-- ── Settings ── -->
     <string name="settings">Cài đặt</string>
-    <string name="notifications_settings">Tùy chọn thông báo</string>
+    <string name="notifications_settings">Thông báo trên điện thoại</string>
     <string name="theme">Giao diện</string>
     <string name="theme_light">Sáng</string>
     <string name="theme_dark">Tối</string>
     <string name="theme_system">Mặc định hệ thống</string>
     <string name="language">Ngôn ngữ</string>
-    <string name="notif_new_listing">Thực phẩm mới gần đây</string>
-    <string name="notif_request_update">Cập nhật yêu cầu lấy hàng</string>
+    <string name="notif_new_listing">Thực phẩm mới</string>
+    <string name="notif_request_update">Yêu cầu</string>
     <string name="notif_expiry_reminder">Nhắc nhở hết hạn</string>
     <string name="notif_admin_registration">Đăng ký mới</string>
-    <string name="notif_admin_dispute">Cảnh báo khiếu nại</string>
+    <string name="notif_admin_dispute">Tranh chấp mới</string>
     <string name="settings_general">Chung</string>
     <string name="language_english">English</string>
     <string name="language_vietnamese">Tiếng Việt</string>
@@ -1374,4 +1374,15 @@
     </plurals>
     <string name="error_load_notifications">Không tải được thông báo</string>
     <string name="error_refresh_notifications">Không làm mới được thông báo</string>
+    <string name="settings_phone_alerts_note">Mục này chỉ tắt thông báo trên điện thoại. Mọi thông báo vẫn có trong mục Thông báo.</string>
+    <string name="settings_alerts_blocked">Điện thoại đang chặn thông báo của ClearChain</string>
+    <string name="action_turn_on">Bật</string>
+    <string name="cd_turn_on_alerts">Bật thông báo cho ClearChain</string>
+    <string name="notif_new_listing_subtitle">Khi một cửa hàng đăng niêm yết</string>
+    <string name="notif_request_update_subtitle_ngo">Được chấp nhận, sẵn sàng, bị từ chối hoặc bị hủy, và kết quả báo cáo</string>
+    <string name="notif_request_update_subtitle_grocery">Yêu cầu mới, lượt lấy hàng, yêu cầu bị hủy và kết quả báo cáo</string>
+    <string name="notif_expiry_subtitle_ngo">Thực phẩm trong kho hàng sắp hết hạn hoặc đã hết hạn</string>
+    <string name="notif_expiry_subtitle_grocery">Niêm yết sắp hết hạn hoặc đã hết hạn</string>
+    <string name="notif_admin_registration_subtitle">Tổ chức đang chờ xác minh, mới đăng ký hoặc gửi lại</string>
+    <string name="notif_admin_dispute_subtitle">Khi một tổ chức báo cáo một lần lấy hàng</string>
 </resources>
