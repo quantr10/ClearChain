@@ -74,7 +74,9 @@ the Hangfire job registrations and the hub routes.
      open screens live.
   2. `PushNotificationService.SendNotificationAsync` sends user-facing notifications. It saves an inbox
      row, broadcasts it on `NotificationHub`, then pushes it over FCM. Each step can fail without
-     stopping the others, and the client uses the inbox row's id to drop duplicates. With no
+     stopping the others, and the client uses the inbox row's id to drop duplicates. A push fanned out
+     to every NGO or admin (`SendToOrganizationType`) carries no row id, because each recipient's row
+     has its own, so `FCMService` syncs the inbox instead of saving a second copy. With no
      `firebase-adminsdk.json`, push is skipped and the other two steps still run. Each notification
      also carries `NotificationFacts`, and the app writes its title and body from them
      (`notificationText`) for the inbox and the phone's alert; the stored English text is for
@@ -170,7 +172,9 @@ The package is `com.clearchain.app`, split into `data` / `domain` / `presentatio
     `inventoryCategoryLabel` translates a known one and formats the rest, for `InventoryCategoryBadge` and
     wherever the category is plain text (the inventory row, the QR label).
   - **Quantities.** `quantityText` (`Quantity.kt`) writes a quantity and its unit in the app's language
-    ("2 kg", "5 cái"). The inventory screens use it; other screens still show the stored unit.
+    ("2 kg", "5 cái"). The inventory screens and notifications use it; other screens still show the
+    stored unit. `quantityText(context, …)` does the same outside composition, for text a service or a
+    ViewModel builds.
   - **QR labels.** `QrCode` draws a code black on white (`LabelColors`) in both themes, because scanners
     need dark on light. `InventoryLabelLink` builds and reads an item's link, `clearchain://inventory/{id}`,
     which opens item details. Inventory's scan button reads labels through Google's code scanner
@@ -230,8 +234,9 @@ The package is `com.clearchain.app`, split into `data` / `domain` / `presentatio
     read with "Collapsed" or "Expanded". The answers name the app's real buttons, so renaming a
     button means rewording its answer in both strings files.
   - **Inbox.** Notifications are grouped by the day they arrived ("Today", "Yesterday", then the date),
-    each day a heading over a card of rows. A row is written by `notificationText` and laid out like
-    an activity row; an unread row is tinted, bold and dotted, and read as "Unread". Each row opens
+    each day a heading over a card of rows. A row is written by `notificationText`, takes its icon from
+    `NotificationKind` (both in `presentation/notifications`) and is laid out like an activity row; an
+    unread row is tinted, bold and dotted, and read as "Unread". Each row opens
     `notificationDestination`, announced by where it goes, and a row with no destination isn't
     clickable. Mark all as read and Clear all are title-row icon buttons, and Clear all asks first.
   - **Feed sheets.** A sheet that pages through a feed (`ActivitySheet`, the admin's `DisputesSheet`)
@@ -243,7 +248,17 @@ The package is `com.clearchain.app`, split into `data` / `domain` / `presentatio
 - **Realtime.** `data/remote/signalr/SignalRService.kt` is a singleton that holds connections to all five
   hubs and exposes one `SharedFlow` per server event. ViewModels collect those flows.
   `RealtimeLifecycleObserver` connects when the app comes to the foreground and disconnects when it goes
-  to the background. Joined rooms are replayed on reconnect.
+  to the background. Joined rooms are replayed on reconnect. The SignalR client parses events with Gson,
+  which ignores Kotlin defaults, so a field a DTO it parses may lack is nullable (as in
+  `NotificationFactsDto`).
+- **Phone alerts.** `FCMService` writes each alert with `notificationText(applicationContext, …)`, in the
+  language set when it arrives, and names its channel from strings. A tapped alert's intent carries
+  `type`, `relatedId` and `notificationId`. `MainActivity` marks the row read and posts its
+  `notificationDestination` to `PendingAlertRoute`. From a cold start, Splash opens it on top of the
+  role's dashboard after its session and verification gates; while the app runs, `NavGraph` opens it
+  once the user is past the sign-in and first-run screens. `openNotificationDestination` opens a
+  destination for both and for the inbox: a tab through `navigateToTab`, anything else on top.
+  Verification alerts recreate the activity instead, so Splash's gate decides where they land.
 - **Networking.** `util/Constants.kt` derives both `BASE_URL` and the SignalR root from the
   `API_BASE_URL` build config field. `AuthInterceptor` attaches the token and `TokenAuthenticator`
   refreshes it on a 401. `Json { ignoreUnknownKeys = true }`, so extra server fields are harmless, but a

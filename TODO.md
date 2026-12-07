@@ -246,10 +246,11 @@ device.
 
 A listing's unit is stored as the text picked from
 [`ListingUnits`](Mobile/app/src/main/java/com/clearchain/app/presentation/grocery/listingform/ListingForm.kt)
-("kg", "pieces", "boxes"…). The inventory screens and the QR label show it through
+("kg", "pieces", "boxes"…). The inventory screens, the QR label and notifications (the inbox and the phone's
+alerts) show it through
 [`quantityText`](Mobile/app/src/main/java/com/clearchain/app/presentation/components/Quantity.kt), which
-translates "pieces", "boxes" and "bags" with plurals. Every other screen shows it as stored, so Vietnamese
-screens read "5 pieces".
+translates "pieces", "boxes" and "bags" with plurals; it also has a `Context` form for text written outside
+composition. Every other screen shows it as stored, so Vietnamese screens read "5 pieces".
 
 - **Fix:** move the remaining screens onto `quantityText`: listing cards and details, Cart, the pickup
   form, request cards and details, My listings, the dashboards' activity, and the unit dropdown on the
@@ -277,12 +278,16 @@ local midnight reaches UTC: in Vietnam (UTC+7), until 07:00.
 ### Links don't open while the app is running
 
 [`MainActivity`](Mobile/app/src/main/java/com/clearchain/app/MainActivity.kt) is `singleTask`, and
-`onNewIntent` handles notification extras but never passes a `clearchain://` link to the `NavController`. A
+`onNewIntent` handles a tapped phone alert but never passes a `clearchain://` link to the `NavController`. A
 link opened while the app runs, such as a phone camera scanning a QR label (`clearchain://inventory/{id}`) or a
 shared listing link, only brings the app forward. From a cold start the links work. The app's own label scanner
-doesn't go through intents and isn't affected.
+doesn't go through intents and isn't affected. Tapped alerts already open while the app runs: `MainActivity`
+posts their destination to
+[`PendingAlertRoute`](Mobile/app/src/main/java/com/clearchain/app/presentation/navigation/PendingAlertRoute.kt),
+which `NavGraph` opens once the user is past the sign-in screens.
 
-- **Fix:** hand a `VIEW` intent with a `clearchain` link to `navController.handleDeepLink(intent)`.
+- **Fix:** hand a `VIEW` intent with a `clearchain` link to `navController.handleDeepLink(intent)`, or post it
+  through the same holder so it waits behind the sign-in screens as alerts do.
 - **Why deferred:** app-shell navigation, outside the inventory screens.
 
 ## Deferred cleanups
