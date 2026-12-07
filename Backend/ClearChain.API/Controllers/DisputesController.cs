@@ -53,6 +53,7 @@ public class DisputesController : ControllerBase
             return BadRequest(new { message = "Statement must be 2000 characters or fewer" });
 
         var pickup = await _context.PickupRequests
+            .Include(pr => pr.Items)
             .FirstOrDefaultAsync(pr => pr.Id == request.PickupRequestId
                 && pr.NgoId == userId
                 && pr.Status == PickupRequestStatus.Completed);
@@ -95,7 +96,11 @@ public class DisputesController : ControllerBase
 
         var initiator = await _context.Organizations.FindAsync(userId);
         await _pushNotificationService.SendNewDisputeAlertToAdmins(
-            dispute.Id, DisputeReasons.Label(dispute.Reason), initiator?.Name ?? "An NGO");
+            dispute.Id,
+            pickup.Id,
+            dispute.Reason,
+            initiator?.Name ?? "An NGO",
+            PickupRequestSummary.ItemNames(pickup));
         // Live update for admins with the dashboard open; the push above covers everyone else.
         await _adminNotificationService.NotifyNewDisputeAsync(new NewDisputeNotification
         {
@@ -218,16 +223,46 @@ public class DisputesController : ControllerBase
         dispute.ResolvedAt = resolvedAt;
 
         var reasonLabel = DisputeReasons.Label(dispute.Reason);
+        var itemNames = dispute.PickupRequest != null
+            ? PickupRequestSummary.ItemNames(dispute.PickupRequest)
+            : new List<string>();
         await _pushNotificationService.SendDisputeResolvedNotification(
-            dispute.InitiatorId, dispute.PickupRequestId, reasonLabel, dispute.Status, dispute.AdminResolution, "my_requests");
+            dispute.InitiatorId,
+            dispute.PickupRequestId,
+            reasonLabel,
+            dispute.Status,
+            dispute.AdminResolution,
+            "my_requests",
+            OutcomeFor(dispute.Status, recipientIsNgo: true),
+            dispute.PickupRequest?.Grocery?.Name ?? "",
+            itemNames);
         if (dispute.PickupRequest != null)
         {
             await _pushNotificationService.SendDisputeResolvedNotification(
-                dispute.PickupRequest.GroceryId, dispute.PickupRequestId, reasonLabel, dispute.Status, dispute.AdminResolution, "grocery_requests");
+                dispute.PickupRequest.GroceryId,
+                dispute.PickupRequestId,
+                reasonLabel,
+                dispute.Status,
+                dispute.AdminResolution,
+                "grocery_requests",
+                OutcomeFor(dispute.Status, recipientIsNgo: false),
+                dispute.Initiator?.Name ?? "",
+                itemNames);
         }
 
         return Ok(new DisputeResponse { Message = "Dispute resolved successfully", Data = MapToListItem(dispute) });
     }
+
+    /// <summary>
+    /// A dispute's outcome from one recipient's side, for the notification's facts: for_you,
+    /// for_other or dismissed. The NGO is the side that reported.
+    /// </summary>
+    private static string OutcomeFor(string status, bool recipientIsNgo) => status switch
+    {
+        "resolved_ngo" => recipientIsNgo ? "for_you" : "for_other",
+        "resolved_grocery" => recipientIsNgo ? "for_other" : "for_you",
+        _ => "dismissed"
+    };
 
     private static object MapToDto(Dispute d) => new
     {

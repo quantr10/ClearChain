@@ -18,14 +18,18 @@ public interface IPushNotificationService
 {
     // ── Pickup request notifications ─────────────────────────────────────────
     Task SendPickupRequestCreatedNotification(Guid groceryId, PickupRequestData request);
-    Task SendPickupRequestCancelledNotification(Guid groceryId, PickupRequestData request);
+    /// <summary>
+    /// Tells the grocery an NGO's request was cancelled. <paramref name="cause"/> is account_closed
+    /// or no_answer when the NGO didn't withdraw it itself.
+    /// </summary>
+    Task SendPickupRequestCancelledNotification(Guid groceryId, PickupRequestData request, string? cause = null);
     Task SendPickupRequestAutoCancelledNotification(Guid ngoId, PickupRequestData request);
     Task SendPickupRequestGroceryClosedNotification(Guid ngoId, PickupRequestData request);
     Task SendPickupRejectedNotification(Guid userId, PickupRequestData request);
     Task SendPickupApprovedNotification(Guid userId, PickupRequestData request);
     Task SendPickupReadyNotification(Guid userId, PickupRequestData request);
     Task SendPickupCompletedNotification(Guid userId, PickupRequestData request);
-    Task SendInventoryAddedNotification(Guid userId, string productName, int quantity, string unit);
+    Task SendInventoryAddedNotification(Guid userId, PickupRequestData request);
 
     // ── Listing notifications ────────────────────────────────────────────────
     Task SendNewListingNotificationToAllNGOs(ListingData listing);
@@ -43,8 +47,22 @@ public interface IPushNotificationService
     Task SendResubmissionAlertToAdmins(OrganizationData organization);
     Task SendVerificationApprovedNotification(Guid organizationId, string organizationType);
     Task SendVerificationRejectedNotification(Guid organizationId, string? reason);
-    Task SendNewDisputeAlertToAdmins(Guid disputeId, string reason, string initiatorName);
-    Task SendDisputeResolvedNotification(Guid userId, Guid pickupRequestId, string reason, string status, string? adminResolution, string screen);
+    Task SendNewDisputeAlertToAdmins(
+        Guid disputeId,
+        Guid pickupRequestId,
+        string reasonKey,
+        string initiatorName,
+        IReadOnlyList<string> itemNames);
+    Task SendDisputeResolvedNotification(
+        Guid userId,
+        Guid pickupRequestId,
+        string reason,
+        string status,
+        string? adminResolution,
+        string screen,
+        string outcome,
+        string partyName,
+        IReadOnlyList<string> itemNames);
 
     // ── Generic sender ───────────────────────────────────────────────────────
 

@@ -370,29 +370,12 @@ public class OrganizationsController : ControllerBase
     {
         Id = request.Id.ToString(),
         Kind = "request",
-        ItemNames = ItemNamesOf(request),
+        ItemNames = PickupRequestSummary.ItemNames(request),
         PartyName = partyName,
         Status = request.Status.ToString().ToLowerInvariant(),
         Timestamp = request.RequestedAt.ToString("o"),
         RelatedId = request.Id.ToString()
     };
-
-    /// <summary>
-    /// The food a request moves, from its line items, skipping blank names. A request made before
-    /// items existed falls back to its summary title; an empty list when that's blank too.
-    /// </summary>
-    private static List<string> ItemNamesOf(PickupRequest request)
-    {
-        if (request.Items.Count > 0)
-        {
-            return request.Items
-                .Select(i => i.ListingTitle)
-                .Where(t => !string.IsNullOrWhiteSpace(t))
-                .ToList();
-        }
-
-        return string.IsNullOrWhiteSpace(request.ListingTitle) ? [] : [request.ListingTitle];
-    }
 
     /// <summary>
     /// Any organization's public profile, readable by every authenticated user. Groceries also
@@ -510,7 +493,8 @@ public class OrganizationsController : ControllerBase
 
         var today = DateTime.UtcNow.Date;
 
-        // Loaded, then shaped in memory: the food names come from ItemNamesOf, which SQL can't run.
+        // Loaded, then shaped in memory: the food names come from PickupRequestSummary.ItemNames,
+        // which SQL can't run.
         if (org.Type == "grocery")
         {
             var groceryRequests = await _context.PickupRequests
@@ -526,7 +510,7 @@ public class OrganizationsController : ControllerBase
             var groceryUpcomingPickups = groceryRequests.Select(pr => new
             {
                 id = pr.Id,
-                itemNames = ItemNamesOf(pr),
+                itemNames = PickupRequestSummary.ItemNames(pr),
                 ngoName = pr.Ngo?.Name ?? string.Empty,
                 pickupTime = pr.PickupTime,
                 status = pr.Status.ToString().ToLower()
@@ -548,7 +532,7 @@ public class OrganizationsController : ControllerBase
         var upcomingPickups = ngoRequests.Select(pr => new
         {
             id = pr.Id,
-            itemNames = ItemNamesOf(pr),
+            itemNames = PickupRequestSummary.ItemNames(pr),
             groceryName = pr.Grocery?.Name ?? string.Empty,
             pickupTime = pr.PickupTime,
             status = pr.Status.ToString().ToLower()

@@ -197,7 +197,8 @@ public class PickupRequestService : IPickupRequestService
         {
             var data = MapToData(request);
             await _notificationService.NotifyPickupRequestCancelledAsync(data);
-            await _pushNotificationService.SendPickupRequestCancelledNotification(request.GroceryId, data);
+            await _pushNotificationService.SendPickupRequestCancelledNotification(
+                request.GroceryId, data, cause: "account_closed");
         }
 
         foreach (var listingId in closure.RemovedListingIds)
@@ -257,7 +258,10 @@ public class PickupRequestService : IPickupRequestService
         else
         {
             await _notificationService.NotifyPickupRequestCancelledAsync(data);
-            await _pushNotificationService.SendPickupRequestCancelledNotification(pr.GroceryId, data);
+            // The stale-request job cancels as the NGO, but the NGO didn't withdraw it: the grocery
+            // never answered, and its notification has to say so.
+            await _pushNotificationService.SendPickupRequestCancelledNotification(
+                pr.GroceryId, data, cause: isSystemCancelled ? "no_answer" : null);
 
             // A human NGO cancelling its own request already knows - only the grocery needs
             // telling. A job cancelling on the NGO's behalf is news to both sides.
@@ -501,11 +505,7 @@ public class PickupRequestService : IPickupRequestService
         }
 
         await _pushNotificationService.SendPickupCompletedNotification(pickupRequest.GroceryId, data);
-        await _pushNotificationService.SendInventoryAddedNotification(
-            pickupRequest.NgoId,
-            productName,
-            pickupRequest.RequestedQuantity ?? 0,
-            unit);
+        await _pushNotificationService.SendInventoryAddedNotification(pickupRequest.NgoId, data);
 
         return new PickupRequestServiceResult(true, Data: data, InventoryData: inventoryDto);
     }

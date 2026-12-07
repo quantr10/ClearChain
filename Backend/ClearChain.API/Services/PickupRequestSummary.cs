@@ -64,6 +64,23 @@ public static class PickupRequestSummary
         return distinct.Count == 1 ? distinct[0] : MixedUnit;
     }
 
+    /// <summary>
+    /// The food a request moves, from its line items, skipping blank names. A request made before
+    /// items existed falls back to its summary title; an empty list when that's blank too.
+    /// </summary>
+    public static List<string> ItemNames(PickupRequest request)
+    {
+        if (request.Items.Count > 0)
+        {
+            return request.Items
+                .Select(i => i.ListingTitle)
+                .Where(t => !string.IsNullOrWhiteSpace(t))
+                .ToList();
+        }
+
+        return string.IsNullOrWhiteSpace(request.ListingTitle) ? [] : [request.ListingTitle];
+    }
+
     /// <summary>The whole request is only as fresh as its soonest-expiring item.</summary>
     public static string? EarliestExpiry(IReadOnlyCollection<PickupRequestItem> items) =>
         items

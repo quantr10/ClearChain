@@ -1,4 +1,5 @@
 using ClearChain.API.DTOs.Admin;
+using ClearChain.API.DTOs.Disputes;
 using ClearChain.API.DTOs.Inventory;
 using ClearChain.API.DTOs.Listings;
 using ClearChain.API.DTOs.Notifications;
@@ -103,7 +104,7 @@ public class PushNotificationService : IPushNotificationService
                 { "type", "pickup_request_created" },
                 { "requestId", request.Id },
                 { "screen", "grocery_requests" }
-            });
+            }, RequestFacts(request, request.NgoName));
 
     public Task SendPickupApprovedNotification(Guid userId, PickupRequestData request) =>
         SendNotificationAsync(
@@ -115,7 +116,7 @@ public class PushNotificationService : IPushNotificationService
                 { "type", "pickup_approved" },
                 { "requestId", request.Id },
                 { "screen", "my_requests" }
-            });
+            }, RequestFacts(request, request.GroceryName));
 
     public Task SendPickupReadyNotification(Guid userId, PickupRequestData request) =>
         SendNotificationAsync(
@@ -127,7 +128,7 @@ public class PushNotificationService : IPushNotificationService
                 { "type", "pickup_ready" },
                 { "requestId", request.Id },
                 { "screen", "my_requests" }
-            });
+            }, RequestFacts(request, request.GroceryName));
 
     public Task SendPickupCompletedNotification(Guid userId, PickupRequestData request) =>
         SendNotificationAsync(
@@ -139,7 +140,7 @@ public class PushNotificationService : IPushNotificationService
                 { "type", "pickup_completed" },
                 { "requestId", request.Id },
                 { "screen", "inventory" }
-            });
+            }, RequestFacts(request, request.NgoName));
 
     public Task SendPickupRejectedNotification(Guid userId, PickupRequestData request) =>
         SendNotificationAsync(
@@ -151,9 +152,9 @@ public class PushNotificationService : IPushNotificationService
                 { "type", "pickup_rejected" },
                 { "requestId", request.Id },
                 { "screen", "browse_listings" }
-            });
+            }, RequestFacts(request, request.GroceryName));
 
-    public Task SendPickupRequestCancelledNotification(Guid groceryId, PickupRequestData request) =>
+    public Task SendPickupRequestCancelledNotification(Guid groceryId, PickupRequestData request, string? cause = null) =>
         SendNotificationAsync(
             groceryId,
             "❌ Pickup Request Cancelled",
@@ -163,7 +164,7 @@ public class PushNotificationService : IPushNotificationService
                 { "type", "pickup_cancelled" },
                 { "requestId", request.Id },
                 { "screen", "grocery_requests" }
-            });
+            }, RequestFacts(request, request.NgoName, cause));
 
     public Task SendPickupRequestAutoCancelledNotification(Guid ngoId, PickupRequestData request) =>
         SendNotificationAsync(
@@ -175,7 +176,7 @@ public class PushNotificationService : IPushNotificationService
                 { "type", "pickup_request_auto_cancelled" },
                 { "requestId", request.Id },
                 { "screen", "my_requests" }
-            });
+            }, RequestFacts(request, request.GroceryName));
 
     public Task SendPickupRequestGroceryClosedNotification(Guid ngoId, PickupRequestData request) =>
         SendNotificationAsync(
@@ -187,18 +188,32 @@ public class PushNotificationService : IPushNotificationService
                 { "type", "pickup_rejected" },
                 { "requestId", request.Id },
                 { "screen", "my_requests" }
-            });
+            }, RequestFacts(request, request.GroceryName, "account_closed"));
 
-    public Task SendInventoryAddedNotification(Guid userId, string productName, int quantity, string unit) =>
-        SendNotificationAsync(
+    /// <summary>
+    /// Names every item the pickup added. A quantity goes with it only for a single item, because
+    /// a cart pickup's total mixes units.
+    /// </summary>
+    public Task SendInventoryAddedNotification(Guid userId, PickupRequestData request)
+    {
+        var oneItem = request.Items.Count <= 1;
+        var item = request.Items.Count == 1 ? request.Items[0] : null;
+
+        return SendNotificationAsync(
             userId,
             "📦 New Inventory Added!",
-            $"{quantity} {unit} of {productName} added to your inventory",
+            $"{request.RequestedQuantity} {request.ListingUnit} of {request.ListingTitle} added to your inventory",
             new Dictionary<string, string>
             {
                 { "type", "inventory_added" },
                 { "screen", "inventory" }
+            }, new NotificationFacts
+            {
+                ItemNames = ItemNames(request),
+                Quantity = oneItem ? item?.RequestedQuantity ?? request.RequestedQuantity : null,
+                Unit = oneItem ? item?.ListingUnit ?? request.ListingUnit : null
             });
+    }
 
     // ── Listing notifications ────────────────────────────────────────────────
 
@@ -213,6 +228,12 @@ public class PushNotificationService : IPushNotificationService
                 { "listingId", listing.Id },
                 { "groceryId", listing.GroceryId },
                 { "screen", "browse_listings" }
+            }, new NotificationFacts
+            {
+                ItemNames = [listing.Title],
+                Quantity = listing.Quantity,
+                Unit = listing.Unit,
+                Party = listing.GroceryName
             });
 
     /// <summary>
@@ -231,7 +252,7 @@ public class PushNotificationService : IPushNotificationService
                 { "type", "listing_created" },
                 { "listingId", listing.Id },
                 { "screen", "my_listings" }
-            });
+            }, new NotificationFacts { ItemNames = [listing.Title], Quantity = listing.Quantity, Unit = listing.Unit });
 
     public Task SendListingExpiringSoonNotification(Guid groceryId, ListingData listing) =>
         SendNotificationAsync(
@@ -243,7 +264,7 @@ public class PushNotificationService : IPushNotificationService
                 { "type", "listing_expiring_soon" },
                 { "listingId", listing.Id },
                 { "screen", "my_listings" }
-            });
+            }, new NotificationFacts { ItemNames = [listing.Title], Days = DaysUntil(listing.ExpiryDate) });
 
     public Task SendListingExpiredNotification(Guid groceryId, ListingData listing) =>
         SendNotificationAsync(
@@ -255,7 +276,7 @@ public class PushNotificationService : IPushNotificationService
                 { "type", "listing_expired" },
                 { "listingId", listing.Id },
                 { "screen", "my_listings" }
-            });
+            }, new NotificationFacts { ItemNames = [listing.Title] });
 
     // ── Inventory notifications ──────────────────────────────────────────────
 
@@ -269,6 +290,12 @@ public class PushNotificationService : IPushNotificationService
                 { "type", "inventory_expiring_soon" },
                 { "inventoryId", item.Id },
                 { "screen", "inventory" }
+            }, new NotificationFacts
+            {
+                ItemNames = [item.ProductName],
+                Quantity = item.Quantity,
+                Unit = item.Unit,
+                Days = DaysUntil(item.ExpiryDate)
             });
 
     public Task SendInventoryExpiredNotification(Guid ngoId, InventoryItemData item) =>
@@ -281,7 +308,7 @@ public class PushNotificationService : IPushNotificationService
                 { "type", "inventory_expired" },
                 { "inventoryId", item.Id },
                 { "screen", "inventory" }
-            });
+            }, new NotificationFacts { ItemNames = [item.ProductName] });
 
     // ── Onboarding and admin notifications ───────────────────────────────────
 
@@ -306,7 +333,7 @@ public class PushNotificationService : IPushNotificationService
                 { "type", "welcome" },
                 { "organizationType", organization.Type },
                 { "screen", DashboardFor(organization.Type) }
-            });
+            }, new NotificationFacts { OrganizationType = organization.Type.ToLowerInvariant() });
     }
 
     public Task SendNewRegistrationAlertToAdmins(OrganizationData organization) =>
@@ -320,7 +347,7 @@ public class PushNotificationService : IPushNotificationService
                 { "organizationId", organization.Id },
                 { "organizationType", organization.Type },
                 { "screen", "admin_verification" }
-            });
+            }, OrganizationFacts(organization));
 
     public Task SendResubmissionAlertToAdmins(OrganizationData organization) =>
         SendToOrganizationType(
@@ -333,7 +360,7 @@ public class PushNotificationService : IPushNotificationService
                 { "organizationId", organization.Id },
                 { "organizationType", organization.Type },
                 { "screen", "admin_verification" }
-            });
+            }, OrganizationFacts(organization));
 
     public Task SendVerificationApprovedNotification(Guid organizationId, string organizationType) =>
         SendNotificationAsync(
@@ -358,27 +385,52 @@ public class PushNotificationService : IPushNotificationService
             {
                 { "type", "verification_rejected" },
                 { "screen", "pending_review" }
-            });
+            }, string.IsNullOrWhiteSpace(reason) ? null : new NotificationFacts { Note = reason });
 
-    public Task SendNewDisputeAlertToAdmins(Guid disputeId, string reason, string initiatorName) =>
+    /// <summary>
+    /// Carries the disputed pickup's id, so the admin's row opens the request the report is about.
+    /// </summary>
+    public Task SendNewDisputeAlertToAdmins(
+        Guid disputeId,
+        Guid pickupRequestId,
+        string reasonKey,
+        string initiatorName,
+        IReadOnlyList<string> itemNames) =>
         SendToOrganizationType(
             "admin",
             "⚠️ New Dispute Opened",
-            $"{initiatorName} opened a dispute: {reason}",
+            $"{initiatorName} opened a dispute: {DisputeReasons.Label(reasonKey)}",
             new Dictionary<string, string>
             {
                 { "type", "new_dispute" },
                 { "disputeId", disputeId.ToString() },
+                { "requestId", pickupRequestId.ToString() },
                 { "screen", "admin_alerts" }
+            }, new NotificationFacts
+            {
+                ItemNames = itemNames.ToList(),
+                Party = initiatorName,
+                Reason = reasonKey
             });
 
     /// <summary>
-    /// "Favor" framing would read backwards depending on which party receives it, so the outcome
-    /// is spelled out in the third person — correct for both recipients without inverting it.
+    /// "Favor" framing would read backwards depending on which party receives it, so the English
+    /// outcome is spelled out in the third person — correct for both recipients without inverting
+    /// it. The facts' <paramref name="outcome"/> is already from this recipient's side
+    /// (for_you | for_other | dismissed), and <paramref name="partyName"/> is the other side's name.
     /// </summary>
-    public Task SendDisputeResolvedNotification(Guid userId, Guid pickupRequestId, string reason, string status, string? adminResolution, string screen)
+    public Task SendDisputeResolvedNotification(
+        Guid userId,
+        Guid pickupRequestId,
+        string reason,
+        string status,
+        string? adminResolution,
+        string screen,
+        string outcome,
+        string partyName,
+        IReadOnlyList<string> itemNames)
     {
-        var outcome = status switch
+        var outcomeText = status switch
         {
             "resolved_ngo" => "Resolved in the NGO's favor",
             "resolved_grocery" => "Resolved in the grocery's favor",
@@ -386,8 +438,8 @@ public class PushNotificationService : IPushNotificationService
             _ => "Resolved"
         };
         var body = string.IsNullOrWhiteSpace(adminResolution)
-            ? $"Your dispute over \"{reason}\" has been closed. Outcome: {outcome}."
-            : $"Your dispute over \"{reason}\" has been closed. Outcome: {outcome}. {adminResolution}";
+            ? $"Your dispute over \"{reason}\" has been closed. Outcome: {outcomeText}."
+            : $"Your dispute over \"{reason}\" has been closed. Outcome: {outcomeText}. {adminResolution}";
 
         return SendNotificationAsync(
             userId,
@@ -398,6 +450,12 @@ public class PushNotificationService : IPushNotificationService
                 { "type", "dispute_resolved" },
                 { "requestId", pickupRequestId.ToString() },
                 { "screen", screen }
+            }, new NotificationFacts
+            {
+                ItemNames = itemNames.ToList(),
+                Party = partyName,
+                Outcome = outcome,
+                Note = string.IsNullOrWhiteSpace(adminResolution) ? null : adminResolution
             });
     }
 
@@ -702,4 +760,34 @@ public class PushNotificationService : IPushNotificationService
         DateTime.TryParse(isoDate, out var parsed)
             ? Math.Max(0, (parsed.Date - DateTime.UtcNow.Date).Days)
             : 0;
+
+    /// <summary>A request's food and the other side's name, plus why it ended when the type alone doesn't say.</summary>
+    private static NotificationFacts RequestFacts(PickupRequestData request, string party, string? cause = null) => new()
+    {
+        ItemNames = ItemNames(request),
+        Party = party,
+        Cause = cause
+    };
+
+    /// <summary>A registering or resubmitting organization's name and type, for the admins' alerts.</summary>
+    private static NotificationFacts OrganizationFacts(OrganizationData organization) => new()
+    {
+        Party = organization.Name,
+        OrganizationType = organization.Type.ToLowerInvariant()
+    };
+
+    /// <summary>
+    /// The food a request moves, from its items, skipping blank names; a request made before items
+    /// existed falls back to its summary title. The same rule as <see cref="PickupRequestSummary.ItemNames"/>.
+    /// </summary>
+    private static List<string> ItemNames(PickupRequestData request)
+    {
+        var names = request.Items
+            .Select(i => i.ListingTitle)
+            .Where(t => !string.IsNullOrWhiteSpace(t))
+            .ToList();
+        if (names.Count > 0) return names;
+
+        return string.IsNullOrWhiteSpace(request.ListingTitle) ? [] : [request.ListingTitle];
+    }
 }
