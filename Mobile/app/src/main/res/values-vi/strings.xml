@@ -48,9 +48,6 @@
     <plurals name="n_organizations">
         <item quantity="other">%d tổ chức</item>
     </plurals>
-    <plurals name="n_transactions">
-        <item quantity="other">%d giao dịch</item>
-    </plurals>
 
     <!-- ── Auth ── -->
     <string name="logout">Đăng xuất</string>
@@ -441,8 +438,8 @@
     <!-- Verification Queue -->
 
     <!-- Admin Transactions -->
-    <string name="search_transactions_placeholder">Tìm kiếm giao dịch…</string>
-    <string name="admin_transactions_empty">Không tìm thấy giao dịch</string>
+    <string name="search_transactions_placeholder">Tìm kiếm yêu cầu…</string>
+    <string name="admin_transactions_empty">Chưa có yêu cầu nào</string>
 
     <!-- Dialog and action strings -->
     <string name="action_restore">Khôi phục</string>
@@ -458,7 +455,7 @@
 
     <!-- Shared filter/tab labels -->
     <string name="filter_all">Tất cả</string>
-    <string name="transactions_empty_subtitle">Giao dịch sẽ xuất hiện ở đây khi có yêu cầu được tạo</string>
+    <string name="transactions_empty_subtitle">Yêu cầu sẽ xuất hiện ở đây khi các tổ chức gửi.</string>
     <string name="stat_total">Tổng</string>
 
     <!-- Analytics compound strings -->
@@ -556,7 +553,7 @@
     <string name="empty_try_filters">Thử điều chỉnh tìm kiếm hoặc bộ lọc</string>
 
     <!-- Transactions empty states -->
-    <string name="empty_no_transactions_filter">Không có giao dịch phù hợp bộ lọc</string>
+    <string name="empty_no_transactions_filter">Không có yêu cầu phù hợp bộ lọc</string>
 
     <!-- Verification Queue empty states -->
     <string name="empty_no_organizations">Chưa có tổ chức nào</string>
@@ -697,6 +694,9 @@
     <string name="request_section_ready_to_pick_up">Sẵn sàng để nhận</string>
     <string name="request_section_waiting_for_grocery">Đang chờ cửa hàng</string>
     <string name="request_section_finished">Đã kết thúc</string>
+    <string name="history_section_disputes">Tranh chấp đang mở</string>
+    <string name="history_section_waiting_long">Chờ hơn 3 ngày</string>
+    <string name="history_section_under_way">Đang thực hiện</string>
     <string name="cd_open_request_details">Mở chi tiết yêu cầu</string>
     <string name="label_to_party">cho %1$s</string>
     <string name="cd_from_to">Từ %1$s cho %2$s</string>
@@ -788,7 +788,7 @@
     <string name="snack_no_inventory_export">Không có dữ liệu tồn kho để xuất</string>
     <string name="snack_no_listings_export">Không có danh sách để xuất</string>
     <string name="snack_no_requests_export">Không có yêu cầu để xuất</string>
-    <string name="snack_no_transactions_export">Không có giao dịch để xuất</string>
+    <string name="snack_no_transactions_export">Không có yêu cầu để xuất</string>
     <string name="snack_no_orgs_export">Không có tổ chức để xuất</string>
     <string name="snack_csv_saved">CSV đã lưu vào Tải xuống</string>
     <string name="snack_csv_failed">Lưu CSV thất bại</string>
@@ -833,7 +833,6 @@
     <string name="label_admin">Quản trị viên</string>
     <string name="label_email">Email</string>
     <string name="msg_not_provided">Chưa cung cấp</string>
-    <string name="label_overdue">Quá hạn</string>
 
     <!-- Verification checklist items -->
     <string name="verify_check_1">Tên tổ chức hợp lệ và đầy đủ</string>
@@ -923,8 +922,8 @@
     <string name="error_load_item_failed">Không thể tải mục</string>
     <string name="error_load_statistics">Không thể tải thống kê</string>
     <string name="error_refresh_failed">Không thể làm mới</string>
-    <string name="error_load_transactions">Không thể tải giao dịch</string>
-    <string name="error_refresh_transactions">Không thể làm mới giao dịch</string>
+    <string name="error_load_transactions">Không thể tải yêu cầu</string>
+    <string name="error_refresh_transactions">Không thể làm mới yêu cầu</string>
     <string name="error_approve_failed">Không thể phê duyệt</string>
     <string name="error_reject_failed">Không thể từ chối</string>
     <string name="error_load_orgs">Không thể tải tổ chức</string>
@@ -1223,7 +1222,6 @@
     <string name="hint_not_yet_rated">Chưa được đánh giá cho lần lấy hàng này</string>
     <string name="hint_search_cart">Tìm trong giỏ hàng…</string>
     <string name="label_ngo_rating">Đánh giá từ NGO</string>
-    <string name="label_org_transfer">%1$s → %2$s</string>
     <string name="nav_cart">Giỏ hàng</string>
     <string name="profile_section_impact">Tác động</string>
     <string name="snack_listing_updated">Đã cập nhật niêm yết</string>

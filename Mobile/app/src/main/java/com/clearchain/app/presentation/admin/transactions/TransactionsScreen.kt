@@ -1,32 +1,36 @@
 package com.clearchain.app.presentation.admin.transactions
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.*
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.clearchain.app.R
 import com.clearchain.app.domain.model.FoodCategory
+import com.clearchain.app.domain.model.OrganizationType
 import com.clearchain.app.domain.model.PickupRequest
 import com.clearchain.app.presentation.components.*
+import com.clearchain.app.ui.theme.ListGap
 import com.clearchain.app.ui.theme.ScreenPadding
-import com.clearchain.app.util.DateTimeUtils
 import com.clearchain.app.util.UiEvent
+import java.time.LocalDate
+import java.time.temporal.ChronoUnit
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+/**
+ * The admin's History tab: every pickup request on the platform, on the shared request card, grouped into open
+ * disputes, requests waiting over 3 days, those under way and the finished. Search, the status chips, the filter
+ * sheet, sort and CSV export narrow it, and a card opens the request's details.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TransactionsScreen(
     onNavigateToRequestDetail: (String) -> Unit = {},
@@ -34,13 +38,11 @@ fun TransactionsScreen(
 ) {
     val state by viewModel.state.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
 
     LaunchedEffect(Unit) {
         viewModel.uiEvent.collect { event ->
-            when (event) {
-                is UiEvent.ShowSnackbar -> snackbarHostState.showSnackbar(event.message, duration = SnackbarDuration.Short)
-                else -> {}
-            }
+            if (event is UiEvent.ShowSnackbar) scope.launchSnackbar(snackbarHostState, event.message)
         }
     }
 
@@ -103,7 +105,9 @@ fun TransactionsScreen(
                         FilterChipData("PENDING", stringResource(R.string.status_pending)),
                         FilterChipData("APPROVED", stringResource(R.string.status_approved)),
                         FilterChipData("READY", stringResource(R.string.status_ready)),
-                        FilterChipData("COMPLETED", stringResource(R.string.status_completed))
+                        FilterChipData("COMPLETED", stringResource(R.string.status_completed)),
+                        FilterChipData("CANCELLED", stringResource(R.string.status_cancelled)),
+                        FilterChipData("REJECTED", stringResource(R.string.status_rejected))
                     ),
                     selectedFilter = state.selectedStatus,
                     onFilterSelected = { viewModel.onEvent(TransactionsEvent.StatusFilterChanged(it)) }
@@ -112,7 +116,7 @@ fun TransactionsScreen(
                 if (listAreaState is ListAreaState.Content) {
                     ResultsCountAndSort(
                         count = state.filteredTransactions.size,
-                        countLabel = R.plurals.n_transactions,
+                        countLabel = R.plurals.n_requests,
                         selectedSort = state.selectedSort,
                         onSortSelected = { viewModel.onEvent(TransactionsEvent.SortOptionChanged(it)) },
                         sortOptions = state.availableSortOptions
@@ -128,24 +132,33 @@ fun TransactionsScreen(
             ) {
                 LazyColumn(
                     contentPadding = ScreenPadding,
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                    verticalArrangement = Arrangement.spacedBy(ListGap)
                 ) {
-                    items(state.filteredTransactions, key = { it.id }) { transaction ->
-                        TransactionCard(
-                            transaction = transaction,
-                            isFlagged = transaction.id in state.flaggedIds,
-                            onViewDetail = { onNavigateToRequestDetail(transaction.id) }
+                    adminRequestSectionItems(state.filteredTransactions, state.flaggedIds) { request ->
+                        RequestCard(
+                            request = request,
+                            viewer = OrganizationType.ADMIN,
+                            onOpen = { onNavigateToRequestDetail(request.id) },
+                            waitingDays = if (request.id in state.flaggedIds) waitingDays(request) else null
                         )
                     }
-                    item { Spacer(Modifier.height(16.dp)) }
                 }
             }
         }
     }
 }
 
-// ── Transactions filter bottom sheet ─────────────────────────────────────────
+/**
+ * Whole days since [request] was made, counted the way `TransactionsViewModel.computeFlaggedIds` decides that a
+ * request has waited over 3 days: its date against today's.
+ */
+private fun waitingDays(request: PickupRequest): Int? = runCatching {
+    ChronoUnit.DAYS.between(LocalDate.parse(request.createdAt.take(10)), LocalDate.now()).toInt()
+}.getOrNull()
 
+// ── Filter sheet ─────────────────────────────────────────────────────────────
+
+/** History's filters, in the sheet every list shares, with a button that says how many requests they leave. */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 private fun TransactionsFilterSheet(
@@ -156,10 +169,11 @@ private fun TransactionsFilterSheet(
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
         FilterSheetContent {
-            Row(
+            FlowRow(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+                verticalArrangement = Arrangement.spacedBy(ListGap),
+                itemVerticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
                     stringResource(R.string.advanced_filters),
@@ -177,8 +191,8 @@ private fun TransactionsFilterSheet(
             // Dispute first: a disputed pickup is what an admin most often hunts for.
             FilterSection(title = stringResource(R.string.filter_dispute)) {
                 FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(ListGap),
+                    verticalArrangement = Arrangement.spacedBy(ListGap)
                 ) {
                     // No "All" chip: leaving both off shows everything, like the NGO "Saved only" toggle.
                     DisputeFilter.entries.forEach { filter ->
@@ -193,8 +207,8 @@ private fun TransactionsFilterSheet(
 
             FilterSection(title = stringResource(R.string.filter_category)) {
                 FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(ListGap),
+                    verticalArrangement = Arrangement.spacedBy(ListGap)
                 ) {
                     FilterChip(
                         selected = state.filterCategory == null,
@@ -229,107 +243,12 @@ private fun TransactionsFilterSheet(
                 onExpiresByChanged = { onEvent(TransactionsEvent.FilterExpiresByChanged(it)) }
             )
 
+            val shownCount = state.filteredTransactions.size
             ClearChainButton(
-                text = stringResource(R.string.action_apply_filters),
+                text = pluralStringResource(R.plurals.filters_show_requests, shownCount, shownCount),
                 onClick = onDismiss,
                 modifier = Modifier.fillMaxWidth()
             )
-        }
-    }
-}
-
-// ── Transaction card ─────────────────────────────────────────────────────────
-
-@Composable
-private fun TransactionCard(
-    transaction: PickupRequest,
-    isFlagged: Boolean = false,
-    onViewDetail: () -> Unit
-) {
-    ClearChainCard(
-        onClick = onViewDetail,
-        border = if (isFlagged) BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.5f)) else null
-    ) {
-        Column(
-            modifier = Modifier.padding(12.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp)
-        ) {
-            // ── Header: who gave to whom, and status ─────────────────────────
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.Top
-            ) {
-                Text(
-                    text = stringResource(
-                        R.string.label_org_transfer,
-                        transaction.groceryName,
-                        transaction.ngoName
-                    ),
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f)
-                )
-                Spacer(Modifier.width(6.dp))
-                Column(
-                    horizontalAlignment = Alignment.End,
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    PickupStatusBadge(transaction.status)
-                    if (isFlagged) {
-                        StatusBadge(
-                            label = stringResource(R.string.label_overdue),
-                            backgroundColor = MaterialTheme.colorScheme.errorContainer,
-                            contentColor = MaterialTheme.colorScheme.onErrorContainer,
-                            icon = Icons.Default.Warning
-                        )
-                    }
-                }
-            }
-
-            // ── What was moved ───────────────────────────────────────────────
-            if (transaction.items.isNotEmpty()) {
-                RequestItemsPreview(transaction)
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-            }
-
-            CompactDetailRow(
-                icon = Icons.Default.CalendarToday,
-                text = stringResource(
-                    R.string.label_submitted_on_at,
-                    DateTimeUtils.formatDate(transaction.createdAt),
-                    DateTimeUtils.formatTime(transaction.createdAt)
-                ),
-                textColor = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            CompactDetailRow(
-                icon = Icons.Default.AccessTime,
-                text = stringResource(
-                    R.string.label_pickup_on_at,
-                    DateTimeUtils.formatDate(transaction.pickupDate),
-                    transaction.pickupTime
-                ),
-                textColor = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-
-            // Earliest expiry across the request's items (null on older records)
-            ExpiryDetailRow(transaction.listingExpiryDate)
-
-            val handlingParts = buildList {
-                if (transaction.requiresRefrigeration) add(stringResource(R.string.note_needs_refrigeration))
-                if (transaction.isFragile) add(stringResource(R.string.note_fragile_items))
-                if (transaction.isHeavy) add(stringResource(R.string.note_heavy_load))
-                transaction.notes?.takeIf { it.isNotBlank() }?.let { add(it) }
-            }
-            if (handlingParts.isNotEmpty()) {
-                CompactDetailRow(
-                    icon = Icons.AutoMirrored.Filled.StickyNote2,
-                    text = handlingParts.joinToString(" \u00B7 "),
-                    textColor = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
         }
     }
 }

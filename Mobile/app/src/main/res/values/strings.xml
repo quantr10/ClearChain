@@ -58,10 +58,6 @@
         <item quantity="one">%d organization</item>
         <item quantity="other">%d organizations</item>
     </plurals>
-    <plurals name="n_transactions">
-        <item quantity="one">%d transaction</item>
-        <item quantity="other">%d transactions</item>
-    </plurals>
 
     <!-- ── Auth ── -->
     <string name="logout">Log out</string>
@@ -492,8 +488,8 @@
     <!-- Verification Queue -->
 
     <!-- Admin Transactions -->
-    <string name="search_transactions_placeholder">Search transactions…</string>
-    <string name="admin_transactions_empty">No transactions found</string>
+    <string name="search_transactions_placeholder">Search requests…</string>
+    <string name="admin_transactions_empty">No requests yet</string>
 
     <!-- Dialog and action strings -->
     <string name="action_restore">Restore</string>
@@ -509,7 +505,7 @@
 
     <!-- Shared filter/tab labels -->
     <string name="filter_all">All</string>
-    <string name="transactions_empty_subtitle">Transactions will appear here when requests are created</string>
+    <string name="transactions_empty_subtitle">Requests show up here when NGOs make them.</string>
     <string name="stat_total">Total</string>
 
     <!-- Analytics compound strings -->
@@ -611,7 +607,7 @@
     <string name="empty_try_filters">Try adjusting your search or filters</string>
 
     <!-- Transactions empty states -->
-    <string name="empty_no_transactions_filter">No transactions match your filters</string>
+    <string name="empty_no_transactions_filter">No requests match your filters</string>
 
     <!-- Verification Queue empty states -->
     <string name="empty_no_organizations">No organizations yet</string>
@@ -778,6 +774,9 @@
     <string name="request_section_ready_to_pick_up">Ready to pick up</string>
     <string name="request_section_waiting_for_grocery">Waiting for the grocery</string>
     <string name="request_section_finished">Finished</string>
+    <string name="history_section_disputes">Open disputes</string>
+    <string name="history_section_waiting_long">Waiting over 3 days</string>
+    <string name="history_section_under_way">Under way</string>
     <string name="cd_open_request_details">Open request details</string>
     <string name="label_to_party">to %1$s</string>
     <string name="cd_from_to">From %1$s to %2$s</string>
@@ -878,7 +877,7 @@
     <string name="snack_no_inventory_export">No inventory data to export</string>
     <string name="snack_no_listings_export">No listings to export</string>
     <string name="snack_no_requests_export">No requests to export</string>
-    <string name="snack_no_transactions_export">No transactions to export</string>
+    <string name="snack_no_transactions_export">No requests to export</string>
     <string name="snack_no_orgs_export">No organizations to export</string>
     <string name="snack_csv_saved">CSV saved to Downloads</string>
     <string name="snack_csv_failed">Failed to save CSV</string>
@@ -925,8 +924,6 @@
     <string name="label_admin">Admin</string>
     <string name="label_email">Email</string>
     <string name="msg_not_provided">Not provided</string>
-    <string name="label_overdue">Overdue</string>
-    <string name="label_org_transfer">%1$s → %2$s</string>
     <string name="label_unknown_item">Unknown item</string>
 
     <!-- Verification checklist items -->
@@ -1023,8 +1020,8 @@
     <string name="error_load_item_failed">Failed to load item</string>
     <string name="error_load_statistics">Failed to load statistics</string>
     <string name="error_refresh_failed">Failed to refresh</string>
-    <string name="error_load_transactions">Failed to load transactions</string>
-    <string name="error_refresh_transactions">Failed to refresh transactions</string>
+    <string name="error_load_transactions">Couldn\'t load requests</string>
+    <string name="error_refresh_transactions">Couldn\'t refresh requests</string>
     <string name="error_approve_failed">Failed to approve</string>
     <string name="error_reject_failed">Failed to reject</string>
     <string name="error_load_orgs">Failed to load organizations</string>

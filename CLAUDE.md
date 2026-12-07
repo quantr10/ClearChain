@@ -227,7 +227,11 @@ The package is `com.clearchain.app`, split into `data` / `domain` / `presentatio
     line's date, with no expiry colour. While it's the other side's turn, a grey waiting line uses
     the headline. Its actions follow the viewer and status, and Reject and Cancel request ask first.
     The whole card opens details. A clickable `ClearChainCard` takes `onClickLabel` to say what it
-    opens ("Open request details").
+    opens ("Open request details"). An admin's card (History) names both parties ("Walmart, to
+    AmericanRedCross", read "From Walmart to AmericanRedCross"), always shows who an active request
+    waits on, adds the days once it has waited over 3 (`waitingDays`), shows its dispute's status, and
+    has no actions. History groups requests into Open disputes, Waiting over 3 days, Under way and
+    Finished (`adminRequestSectionItems`).
   - **Request details** (`shared/requestdetail`) start with `RequestStatusCard`: the headline, its
     line and four labelled steps, read as one ("Step 3 of 4: Ready"), or a cancel mark once a request
     is cancelled or rejected. It's a `SectionCard` with a blank title, which leaves out the title

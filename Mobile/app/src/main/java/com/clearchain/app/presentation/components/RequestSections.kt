@@ -7,7 +7,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.HourglassTop
 import androidx.compose.material.icons.filled.Inventory2
+import androidx.compose.material.icons.filled.LocalShipping
 import androidx.compose.material.icons.filled.PendingActions
+import androidx.compose.material.icons.filled.ReportProblem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
@@ -36,7 +38,10 @@ private fun RequestSection.tint(): Color = when (this) {
     RequestSection.FINISHED -> MaterialTheme.colorScheme.onSurfaceVariant
 }
 
-/** Which of [viewer]'s sections [request] belongs to. An admin isn't a list viewer, so it gets the grocery's. */
+/**
+ * Which of [viewer]'s sections [request] belongs to: the grocery's or the NGO's. An admin's History groups by
+ * [AdminRequestSection] instead.
+ */
 private fun sectionOf(request: PickupRequest, viewer: OrganizationType): RequestSection {
     if (request.status.isFinished) return RequestSection.FINISHED
     return if (viewer == OrganizationType.NGO) {
@@ -76,6 +81,60 @@ fun LazyListScope.requestSectionItems(
 ) {
     requestSections(requests, viewer).forEach { (section, sectionRequests) ->
         item(key = "section_${section.name}") {
+            ListSectionHeading(
+                icon = section.icon,
+                iconTint = section.tint(),
+                label = stringResource(section.label),
+                count = sectionRequests.size,
+                countLabel = R.plurals.n_requests
+            )
+        }
+        items(sectionRequests, key = { it.id }) { request -> card(request) }
+    }
+}
+
+// ── The admin's sections ─────────────────────────────────────────────────────
+
+/** The sections of the admin's History, by what an admin might act on first. */
+enum class AdminRequestSection(@StringRes val label: Int, val icon: ImageVector) {
+    OPEN_DISPUTES(R.string.history_section_disputes, Icons.Default.ReportProblem),
+    WAITING_LONG(R.string.history_section_waiting_long, Icons.Default.HourglassTop),
+    UNDER_WAY(R.string.history_section_under_way, Icons.Default.LocalShipping),
+    FINISHED(R.string.request_section_finished, Icons.Default.History)
+}
+
+/** The heading icon's tint: amber for what may need the admin, the Ready colour for under way, grey when done. */
+@Composable
+private fun AdminRequestSection.tint(): Color = when (this) {
+    AdminRequestSection.OPEN_DISPUTES, AdminRequestSection.WAITING_LONG -> StatusColors.Pending
+    AdminRequestSection.UNDER_WAY -> StatusColors.Ready
+    AdminRequestSection.FINISHED -> MaterialTheme.colorScheme.onSurfaceVariant
+}
+
+/**
+ * The first of the admin's sections [request] matches: an open dispute, then a pending request in
+ * [waitingLongIds] (requested more than 3 days ago), then any other active request, then the finished.
+ */
+private fun adminSectionOf(request: PickupRequest, waitingLongIds: Set<String>): AdminRequestSection = when {
+    request.disputeStatus == "open" -> AdminRequestSection.OPEN_DISPUTES
+    request.id in waitingLongIds -> AdminRequestSection.WAITING_LONG
+    !request.status.isFinished -> AdminRequestSection.UNDER_WAY
+    else -> AdminRequestSection.FINISHED
+}
+
+/**
+ * [requests] grouped into the admin's sections, in section order, each keeping the list's order: each non-empty
+ * section as a [ListSectionHeading] item, then one [card] item per request (key: its id).
+ */
+fun LazyListScope.adminRequestSectionItems(
+    requests: List<PickupRequest>,
+    waitingLongIds: Set<String>,
+    card: @Composable (PickupRequest) -> Unit
+) {
+    val grouped = requests.groupBy { adminSectionOf(it, waitingLongIds) }
+    AdminRequestSection.entries.forEach { section ->
+        val sectionRequests = grouped[section] ?: return@forEach
+        item(key = "admin_section_${section.name}") {
             ListSectionHeading(
                 icon = section.icon,
                 iconTint = section.tint(),

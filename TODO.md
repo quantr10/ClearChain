@@ -193,11 +193,11 @@ collector, which suspends until the snackbar goes. The channels have no buffer, 
 next `send` waits too: a navigation, a share or the code after the `send` runs about four seconds
 late. Browse, the location picker, listing details, Cart, the pickup form, My listings, Create listing,
 Edit listing, both request lists, request details, Inventory, item details, Profile, Account details,
-Change password, the public profile, the notification inbox, Analytics and Stats use
+Change password, the public profile, the notification inbox, Analytics, Stats, Verify, the admin's organization
+review and History use
 [`launchSnackbar`](Mobile/app/src/main/java/com/clearchain/app/presentation/components/ClearChainSnackbarHost.kt)
 instead. These collectors still wait:
 
-- **Admin:** `TransactionsScreen`
 - **Sign-in and first run:** `ForgotPasswordScreen`, `LoginScreen`, `RegisterScreen`,
   `EmailVerificationScreen`, `OnboardingScreen`, `PendingReviewScreen`
 - **Fix:** call `launchSnackbar(snackbarHostState, event.message)` in each collector. A screen that
