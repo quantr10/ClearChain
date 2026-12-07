@@ -779,6 +779,11 @@
     <string name="request_section_waiting_for_grocery">Waiting for the grocery</string>
     <string name="request_section_finished">Finished</string>
     <string name="cd_open_request_details">Open request details</string>
+    <string name="label_to_party">to %1$s</string>
+    <string name="cd_from_to">From %1$s to %2$s</string>
+    <string name="history_dispute_open">Dispute open</string>
+    <string name="history_dispute_resolved">Dispute resolved</string>
+    <string name="history_dispute_dismissed">Dispute dismissed</string>
     <plurals name="cd_rate_n_stars">
         <item quantity="one">Rate %d star</item>
         <item quantity="other">Rate %d stars</item>

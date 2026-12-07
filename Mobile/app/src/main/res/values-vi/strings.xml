@@ -698,6 +698,11 @@
     <string name="request_section_waiting_for_grocery">Đang chờ cửa hàng</string>
     <string name="request_section_finished">Đã kết thúc</string>
     <string name="cd_open_request_details">Mở chi tiết yêu cầu</string>
+    <string name="label_to_party">cho %1$s</string>
+    <string name="cd_from_to">Từ %1$s cho %2$s</string>
+    <string name="history_dispute_open">Tranh chấp đang mở</string>
+    <string name="history_dispute_resolved">Tranh chấp đã giải quyết</string>
+    <string name="history_dispute_dismissed">Tranh chấp đã đóng</string>
     <plurals name="cd_rate_n_stars">
         <item quantity="other">Đánh giá %d sao</item>
     </plurals>

@@ -10,8 +10,10 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import com.clearchain.app.R
@@ -44,12 +46,14 @@ private enum class CardQuestion { REJECT, CANCEL }
 private const val EXPIRY_SOON_DAYS = 3L
 
 /**
- * One pickup request in a list, for the grocery or the NGO that made it:
- * - who it's with, and its status
+ * One pickup request in a list, for the grocery or the NGO it's between, or for an admin (History):
+ * - who it's with, and its status; for an admin, both parties ("Walmart, to AmericanRedCross")
  * - what food it holds, named on one line under the thumbnails
  * - while it's active, the pickup time, the expiry date and the handling notes; once it's finished, just the one
  *   date its details show
- * - the waiting line while it's the other side's turn, and the actions this [viewer] can take now
+ * - the waiting line while it's the other side's turn, and the actions this [viewer] can take now. An admin's card
+ *   shows who every active request waits on, adds [waitingDays] when given, shows its dispute's status, and has
+ *   no actions.
  *
  * Reject and Cancel request ask first. While [pendingAction] runs, every button is off and its dialog spins.
  */
@@ -64,16 +68,19 @@ fun RequestCard(
     onMarkReady: () -> Unit = {},
     onCancel: () -> Unit = {},
     onConfirmPickup: () -> Unit = {},
-    pendingAction: RequestAction? = null
+    pendingAction: RequestAction? = null,
+    waitingDays: Int? = null
 ) {
     var question by rememberSaveable { mutableStateOf<CardQuestion?>(null) }
     DismissWhenFinished(pendingAction != null) { question = null }
     val status = requestStatusText(request, viewer)
-    val otherName = if (viewer == OrganizationType.NGO) request.groceryLabel() else request.ngoLabel()
-    val otherPicture = if (viewer == OrganizationType.NGO) {
-        request.groceryProfilePictureUrl
-    } else {
+    val isAdmin = viewer == OrganizationType.ADMIN
+    // The NGO sees the grocery and the grocery the NGO; an admin's card leads with the grocery, the food's source.
+    val otherName = if (viewer == OrganizationType.GROCERY) request.ngoLabel() else request.groceryLabel()
+    val otherPicture = if (viewer == OrganizationType.GROCERY) {
         request.ngoProfilePictureUrl
+    } else {
+        request.groceryProfilePictureUrl
     }
 
     ClearChainCard(
@@ -96,14 +103,18 @@ fun RequestCard(
                     size = CardAvatarSize,
                     modifier = Modifier.clearAndSetSemantics {}
                 )
-                Text(
-                    text = otherName,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f)
-                )
+                if (isAdmin) {
+                    PartiesHead(request, Modifier.weight(1f))
+                } else {
+                    Text(
+                        text = otherName,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
                 PickupStatusBadge(request.status)
             }
 
@@ -154,10 +165,25 @@ fun RequestCard(
                 }
             }
 
-            if (request.waitsOnOtherSide(viewer)) {
+            // It's never an admin's turn, so an admin sees who every active request waits on.
+            if (request.waitsOnOtherSide(viewer) || (isAdmin && !request.status.isFinished)) {
+                val days = waitingDays?.takeIf { isAdmin }
                 CompactDetailRow(
                     icon = Icons.Default.HourglassTop,
-                    text = status.headline,
+                    text = if (days == null) {
+                        status.headline
+                    } else {
+                        "${status.headline} · ${pluralStringResource(R.plurals.duration_days, days, days)}"
+                    },
+                    textColor = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+
+            val dispute = if (isAdmin) disputeLabel(request.disputeStatus) else null
+            if (dispute != null) {
+                CompactDetailRow(
+                    icon = Icons.Default.ReportProblem,
+                    text = dispute,
                     textColor = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
@@ -199,6 +225,45 @@ fun RequestCard(
         )
         null -> {}
     }
+}
+
+/**
+ * An admin's head for [request]: the grocery's name over "to" the NGO's, read as one ("From Walmart to
+ * AmericanRedCross").
+ */
+@Composable
+private fun PartiesHead(request: PickupRequest, modifier: Modifier = Modifier) {
+    val grocery = request.groceryLabel()
+    val ngo = request.ngoLabel()
+    val description = stringResource(R.string.cd_from_to, grocery, ngo)
+    Column(modifier = modifier.clearAndSetSemantics { contentDescription = description }) {
+        Text(
+            text = grocery,
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis
+        )
+        Text(
+            text = stringResource(R.string.label_to_party, ngo),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
+}
+
+/**
+ * Where the dispute on a request stands, for an admin: open, resolved (either way) or dismissed. Null when there's
+ * none, or for a status the app doesn't know.
+ */
+@Composable
+private fun disputeLabel(disputeStatus: String?): String? = when (disputeStatus) {
+    "open" -> stringResource(R.string.history_dispute_open)
+    "resolved_ngo", "resolved_grocery" -> stringResource(R.string.history_dispute_resolved)
+    "dismissed" -> stringResource(R.string.history_dispute_dismissed)
+    else -> null
 }
 
 /** The food on [request], one name after another; a request made before carts has only its own title. */
