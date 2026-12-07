@@ -28,16 +28,20 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.clearchain.app.R
+import com.clearchain.app.ui.theme.Alpha
 import com.clearchain.app.ui.theme.ButtonShape
 import com.clearchain.app.ui.theme.CardPadding
 import com.clearchain.app.ui.theme.DonutDiameter
 import com.clearchain.app.ui.theme.DonutLegendGap
 import com.clearchain.app.ui.theme.IconGap
+import com.clearchain.app.ui.theme.ImpactDiscSize
+import com.clearchain.app.ui.theme.ImpactPillPadding
 import com.clearchain.app.ui.theme.LabelGap
 import com.clearchain.app.ui.theme.LegendDotSize
 import com.clearchain.app.ui.theme.MeterBarHeight
 import com.clearchain.app.ui.theme.StatusColors
 import com.clearchain.app.ui.theme.TileGap
+import com.clearchain.app.ui.theme.TitleIconSize
 import kotlin.math.roundToInt
 
 // Chart vocabulary shared by the admin dashboard, the admin statistics screen and
@@ -286,8 +290,8 @@ private const val SLICE_GAP_DEGREES = 2f
 private const val MIN_SWEEP_DEGREES = 0.5f
 
 /**
- * Circular icon badge, label, then the value in a tinted pill - the impact cell the
- * profile and analytics screens already use.
+ * Circular icon badge, label, then the value in a tinted pill - the impact cell the dashboards and the analytics
+ * screen use. The label wraps to as many lines as it needs, so a long Vietnamese label is never cut.
  */
 @Composable
 fun ImpactStatCell(
@@ -300,32 +304,30 @@ fun ImpactStatCell(
     Column(
         modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(4.dp)
+        verticalArrangement = Arrangement.spacedBy(LabelGap)
     ) {
         Box(
             modifier = Modifier
-                .size(36.dp)
+                .size(ImpactDiscSize)
                 .clip(CircleShape)
-                .background(color.copy(alpha = 0.15f)),
+                .background(color.copy(alpha = Alpha.ImpactDisc)),
             contentAlignment = Alignment.Center
         ) {
-            Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(20.dp))
+            Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(TitleIconSize))
         }
         Text(
             label,
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis
+            textAlign = TextAlign.Center
         )
-        Surface(shape = ButtonShape, color = color.copy(alpha = 0.12f)) {
+        Surface(shape = ButtonShape, color = color.copy(alpha = Alpha.ImpactPill)) {
             Text(
                 value,
                 style = MaterialTheme.typography.labelSmall,
                 fontWeight = FontWeight.Bold,
                 color = color,
-                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                modifier = Modifier.padding(ImpactPillPadding),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )

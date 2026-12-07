@@ -51,3 +51,6 @@ val TitleRowVPadding = 6.dp
 
 /** Between a donut chart's ring and the legend beside it; no design-system token yet. */
 val DonutLegendGap = 20.dp
+
+/** Inside an impact figure's value pill; no design-system token yet. */
+val ImpactPillPadding = PaddingValues(horizontal = 6.dp, vertical = 2.dp)

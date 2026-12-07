@@ -1,7 +1,9 @@
 package com.clearchain.app.presentation.components
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.material.icons.Icons
@@ -17,7 +19,6 @@ import androidx.compose.ui.res.stringResource
 import com.clearchain.app.R
 import com.clearchain.app.ui.theme.BrandGreen
 import com.clearchain.app.ui.theme.BrandTeal
-import com.clearchain.app.ui.theme.ImpactDividerHeight
 
 /**
  * The three-column impact row: food saved, the meals it stands for, and the CO2e it kept
@@ -38,18 +39,22 @@ fun ImpactSummaryRow(
     modifier: Modifier = Modifier
 ) {
     Row(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            // The dividers run the row's full height, however far a label wraps.
+            .height(IntrinsicSize.Min),
         horizontalArrangement = Arrangement.SpaceEvenly,
-        verticalAlignment = Alignment.CenterVertically
+        // Top-aligned, so a label that wraps further than its neighbours doesn't push its icon down.
+        verticalAlignment = Alignment.Top
     ) {
         ImpactStatCell(
             icon = Icons.Default.Scale,
             label = stringResource(R.string.impact_food_saved),
-            value = "${kgSaved}kg",
+            value = quantityText(kgSaved, KILOGRAMS),
             color = BrandGreen,
             modifier = Modifier.weight(1f)
         )
-        VerticalDivider(modifier = Modifier.height(ImpactDividerHeight))
+        VerticalDivider(modifier = Modifier.fillMaxHeight())
         ImpactStatCell(
             icon = Icons.Default.Restaurant,
             label = stringResource(R.string.impact_meals),
@@ -57,13 +62,16 @@ fun ImpactSummaryRow(
             color = MaterialTheme.colorScheme.tertiary,
             modifier = Modifier.weight(1f)
         )
-        VerticalDivider(modifier = Modifier.height(ImpactDividerHeight))
+        VerticalDivider(modifier = Modifier.fillMaxHeight())
         ImpactStatCell(
             icon = Icons.Default.EnergySavingsLeaf,
             label = stringResource(R.string.impact_co2),
-            value = "${co2EstimateKg}kg",
+            value = quantityText(co2EstimateKg, KILOGRAMS),
             color = BrandTeal,
             modifier = Modifier.weight(1f)
         )
     }
 }
+
+/** The unit both weights are in, written through [quantityText] ("9 kg"). */
+private const val KILOGRAMS = "kg"

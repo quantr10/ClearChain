@@ -185,8 +185,8 @@ val MiniMapHeight = 220.dp
 /** The activity sparkline's chart (the mockup's 64px); no design-system token yet. */
 val SparklineHeight = 64.dp
 
-/** The divider between the impact row's three figures; no design-system token yet. */
-val ImpactDividerHeight = 64.dp
+/** The tinted disc holding an impact figure's icon; no design-system token yet. */
+val ImpactDiscSize = 36.dp
 
 /** The weekly goal's progress bar; no design-system token yet. */
 val GoalBarHeight = 8.dp

@@ -47,6 +47,12 @@ object Alpha {
     /** The activity sparkline's line and dots when every day is zero; no design-system token yet. */
     val SparklineMuted = 0.35f
 
+    /** An impact figure's icon disc, as the figure's colour at this alpha; no design-system token yet. */
+    val ImpactDisc = 0.15f
+
+    /** An impact figure's value pill, as the figure's colour at this alpha; no design-system token yet. */
+    val ImpactPill = 0.12f
+
     /** A menu row's trailing chevron or link icon, as on-surface-variant at this alpha. No design-system token. */
     val Chevron = 0.5f
 }
