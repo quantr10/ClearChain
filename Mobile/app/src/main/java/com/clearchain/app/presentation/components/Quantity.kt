@@ -1,9 +1,10 @@
 package com.clearchain.app.presentation.components
 
+import android.content.Context
 import androidx.annotation.PluralsRes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.platform.LocalContext
 import com.clearchain.app.R
 import java.text.NumberFormat
 
@@ -26,11 +27,18 @@ private const val FRACTION_PLURAL_COUNT = 2
 /** A quantity and its unit in the app's language: "2 kg", "2.5 kg", "1 piece", "5 cái". */
 @Composable
 fun quantityText(quantity: Double, unit: String): String {
+    // Read so the text is rebuilt when the language changes.
+    LocalConfiguration.current
+    return quantityText(LocalContext.current, quantity, unit)
+}
+
+/** [quantityText] outside composition, for text a service or a ViewModel builds. */
+fun quantityText(context: Context, quantity: Double, unit: String): String {
     val isWhole = quantity % 1.0 == 0.0
     val number = if (isWhole) {
         quantity.toLong().toString()
     } else {
-        NumberFormat.getNumberInstance(LocalConfiguration.current.locales[0])
+        NumberFormat.getNumberInstance(context.resources.configuration.locales[0])
             .apply { maximumFractionDigits = 2 }
             .format(quantity)
     }
@@ -41,7 +49,7 @@ fun quantityText(quantity: Double, unit: String): String {
     if (plural == null) return "$number $trimmed"
 
     val count = if (isWhole) quantity.toLong().coerceIn(0L, Int.MAX_VALUE.toLong()).toInt() else FRACTION_PLURAL_COUNT
-    return pluralStringResource(plural, count, number)
+    return context.resources.getQuantityString(plural, count, number)
 }
 
 /** [quantityText] for a whole quantity. */

@@ -75,7 +75,10 @@ the Hangfire job registrations and the hub routes.
   2. `PushNotificationService.SendNotificationAsync` sends user-facing notifications. It saves an inbox
      row, broadcasts it on `NotificationHub`, then pushes it over FCM. Each step can fail without
      stopping the others, and the client uses the inbox row's id to drop duplicates. With no
-     `firebase-adminsdk.json`, push is skipped and the other two steps still run.
+     `firebase-adminsdk.json`, push is skipped and the other two steps still run. Each notification
+     also carries `NotificationFacts`, and the app writes its title and body from them
+     (`notificationText`) for the inbox and the phone's alert; the stored English text is for
+     older app versions.
 
   `ListingsController.CreateListing` is a compact example of the full sequence.
 - **Background jobs** live in `Jobs/NotificationJobs.cs` and are registered with cron expressions in
@@ -354,6 +357,12 @@ The package is `com.clearchain.app`, split into `data` / `domain` / `presentatio
   `Mobile/.../presentation/components/ActivityRow.kt`. A kind the app doesn't know shows the row's names
   and time, and the row can't be opened; a status it doesn't know drops the badge. Nothing checks that
   the two match.
+- Notification `type` keys, set in `PushNotificationService`, and the fact names in `NotificationFacts`
+  must match `NotificationKind` and `NotificationFactsDto` in `Mobile/.../presentation/notifications/`.
+  The `outcome` values (`for_you`, `for_other`, `dismissed`, from the reader's side) and `cause` values
+  (`account_closed`, `no_answer`) are fixed. A type the app doesn't know, or facts missing what its
+  wording needs, shows the stored English text with its emoji removed. Nothing checks that the two
+  match.
 - `CartItemData.note()` in the app repeats the rules of `CartService.ValidateItems`, so that the notes are
   in the app's language. A new rule on the server needs a note in the app. Until it has one, the app
   shows the server's English `InvalidReason`.

@@ -372,7 +372,7 @@ public class PushNotificationService : IPushNotificationService
                 { "type", "verification_approved" },
                 { "organizationType", organizationType },
                 { "screen", DashboardFor(organizationType) }
-            });
+            }, new NotificationFacts());
 
     public Task SendVerificationRejectedNotification(Guid organizationId, string? reason) =>
         SendNotificationAsync(
@@ -385,7 +385,7 @@ public class PushNotificationService : IPushNotificationService
             {
                 { "type", "verification_rejected" },
                 { "screen", "pending_review" }
-            }, string.IsNullOrWhiteSpace(reason) ? null : new NotificationFacts { Note = reason });
+            }, new NotificationFacts { Note = string.IsNullOrWhiteSpace(reason) ? null : reason });
 
     /// <summary>
     /// Carries the disputed pickup's id, so the admin's row opens the request the report is about.
