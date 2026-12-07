@@ -28,6 +28,13 @@ interface NotificationDao {
     @Query("UPDATE notifications SET isRead = 1")
     suspend fun markAllAsRead()
 
+    /** The newest unread row of a type about one thing, for a phone alert that carried no inbox id. */
+    @Query(
+        "SELECT id FROM notifications WHERE type = :type AND relatedId IS :relatedId AND isRead = 0 " +
+            "ORDER BY createdAt DESC LIMIT 1"
+    )
+    suspend fun newestUnreadId(type: String, relatedId: String?): String?
+
     @Query("DELETE FROM notifications WHERE createdAt < :timestamp")
     suspend fun deleteOlderThan(timestamp: Long)
 

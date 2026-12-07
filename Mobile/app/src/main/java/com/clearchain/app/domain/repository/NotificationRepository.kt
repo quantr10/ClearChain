@@ -19,6 +19,12 @@ interface NotificationRepository {
 
     suspend fun markAsRead(id: String)
 
+    /**
+     * Marks the row an opened phone alert belongs to as read, here and on the server: [notificationId] when the
+     * alert carried one, else the newest unread row of [type] about [relatedId], if a sync has brought it in.
+     */
+    suspend fun markReadFromAlert(notificationId: String?, type: String, relatedId: String?)
+
     /** Optimistic: the inbox updates at once and is restored if the server refuses. */
     suspend fun markAllAsRead(): Result<Unit>
     suspend fun insert(notification: AppNotification)

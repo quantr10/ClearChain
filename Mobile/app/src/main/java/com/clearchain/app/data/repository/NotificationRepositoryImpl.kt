@@ -93,6 +93,11 @@ class NotificationRepositoryImpl @Inject constructor(
             .onFailure { Log.w(TAG, "Could not mark $id read on server: ${it.message}") }
     }
 
+    override suspend fun markReadFromAlert(notificationId: String?, type: String, relatedId: String?) {
+        val id = notificationId ?: notificationDao.newestUnreadId(type, relatedId) ?: return
+        markAsRead(id)
+    }
+
     override suspend fun markAllAsRead(): Result<Unit> {
         // Local first so the badge clears at once. If the server refuses, the next sync
         // would quietly bring the unread ones back — so restore them now and say so.

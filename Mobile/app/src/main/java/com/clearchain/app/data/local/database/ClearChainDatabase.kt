@@ -15,7 +15,8 @@ import com.clearchain.app.data.local.entity.*
         InventoryEntity::class,
         NotificationEntity::class
     ],
-    version = 12,
+    // 13: notifications keep the facts they're written from.
+    version = 13,
     exportSchema = false
 )
 abstract class ClearChainDatabase : RoomDatabase() {

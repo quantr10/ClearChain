@@ -1,5 +1,7 @@
 package com.clearchain.app.data.remote.dto
 
+import com.clearchain.app.data.local.entity.toJson
+import com.clearchain.app.domain.model.NotificationFacts
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -9,8 +11,56 @@ data class NotificationData(
     val title: String,
     val body: String,
     val relatedId: String? = null,
+    /** What the app writes the notification from; null for rows written before facts existed. */
+    val facts: NotificationFactsDto? = null,
     val isRead: Boolean = false,
     val createdAt: String
+)
+
+/**
+ * A notification's facts as the server sends them. Every field is nullable because the SignalR client parses with
+ * Gson, which ignores Kotlin defaults.
+ */
+@Serializable
+data class NotificationFactsDto(
+    val itemNames: List<String>? = null,
+    val quantity: Double? = null,
+    val unit: String? = null,
+    val party: String? = null,
+    val days: Int? = null,
+    val organizationType: String? = null,
+    val reason: String? = null,
+    val outcome: String? = null,
+    val note: String? = null,
+    val cause: String? = null
+)
+
+/** The facts with blank names dropped and the rest trimmed. */
+fun NotificationFactsDto.toDomain() = NotificationFacts(
+    itemNames = itemNames.orEmpty().map { it.trim() }.filter { it.isNotEmpty() },
+    quantity = quantity,
+    unit = unit,
+    party = party,
+    days = days,
+    organizationType = organizationType,
+    reason = reason,
+    outcome = outcome,
+    note = note,
+    cause = cause
+)
+
+/** The facts in the server's shape, for storing in Room. */
+fun NotificationFacts.toDto() = NotificationFactsDto(
+    itemNames = itemNames,
+    quantity = quantity,
+    unit = unit,
+    party = party,
+    days = days,
+    organizationType = organizationType,
+    reason = reason,
+    outcome = outcome,
+    note = note,
+    cause = cause
 )
 
 @Serializable
@@ -42,6 +92,7 @@ fun NotificationData.toEntity() = com.clearchain.app.data.local.entity.Notificat
     title = title,
     body = body,
     relatedId = relatedId,
+    factsJson = facts?.toJson(),
     isRead = isRead,
     createdAt = createdAt.toEpochMillis() ?: System.currentTimeMillis()
 )
