@@ -329,6 +329,38 @@ fun <T> FilterChipsRow(
 }
 
 /**
+ * The typed single choice of [FilterChipsRow], for inside a card: no screen gutter, and the chips wrap onto a second
+ * line rather than scroll past the card's edge, as "Cửa hàng thực phẩm" does at large text. Same chips, spacing and
+ * haptic tick.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun <T> FilterChipsFlow(
+    tabs: List<Pair<T, String>>,
+    selectedTab: T,
+    onTabSelected: (T) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val context = LocalContext.current
+    FlowRow(
+        modifier = modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(ListGap),
+        verticalArrangement = Arrangement.spacedBy(ListGap)
+    ) {
+        tabs.forEach { (tab, label) ->
+            HeaderChip(
+                selected = selectedTab == tab,
+                label = label,
+                onClick = {
+                    HapticUtils.tick(context)
+                    onTabSelected(tab)
+                }
+            )
+        }
+    }
+}
+
+/**
  * A [FilterChip] rendered at its 32.dp visual pill height, with the 48.dp minimum-touch-target
  * inflation disabled so header chip rows sit flush on the same 8.dp vertical rhythm as the search
  * row and the content cards. (The chips are wide, so horizontal touch area stays comfortable.)
