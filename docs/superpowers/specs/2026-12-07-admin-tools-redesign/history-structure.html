@@ -1,0 +1,121 @@
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+<style>
+.light { --bg:#fafafa; --surf:#fff; --on:#111827; --var:#6b7280; --ov:#e5e7eb; --sv:#f3f4f6; --pri:#0d9488; --onpri:#fff; --pc:#f0fdfa; --opc:#0f766e; --sc:#dbeafe; --osc:#1e40af; --err:#dc2626; }
+.phones { display:flex; gap:16px; flex-wrap:wrap; align-items:flex-start; margin-top:8px; }
+.ph { width:360px; height:720px; zoom:.72; overflow:hidden; border:1px solid #9ca3af; border-radius:22px; font-family:Roboto, system-ui, sans-serif; background:var(--bg); color:var(--on); display:flex; flex-direction:column; font-size:12px; line-height:16px; text-align:left; }
+.ph * { box-sizing:border-box; }
+.ph .material-icons { font-size:18px; line-height:1; flex:none; }
+.sb { height:24px; display:flex; justify-content:space-between; align-items:center; padding:0 14px; flex:none; }
+.sb .material-icons { font-size:13px; }
+.scroll { flex:1; min-height:0; overflow:hidden; display:flex; flex-direction:column; gap:8px; padding:8px 16px 0; }
+.srch { display:flex; gap:8px; align-items:center; }
+.field { flex:1; height:32px; border:1px solid var(--ov); border-radius:14px; display:flex; align-items:center; gap:6px; padding:0 10px; color:var(--var); }
+.aib { width:32px; height:32px; border-radius:50%; background:var(--sv); color:var(--var); display:flex; align-items:center; justify-content:center; flex:none; }
+.chips { display:flex; gap:8px; overflow:hidden; }
+.chip { height:32px; padding:0 12px; border:1px solid var(--ov); border-radius:10px; display:flex; align-items:center; font-weight:500; color:var(--var); white-space:nowrap; }
+.chip.on { background:var(--sc); color:var(--osc); border-color:transparent; }
+.cnt { display:flex; justify-content:space-between; align-items:center; color:var(--var); }
+.sort { background:var(--sv); border-radius:10px; padding:6px 10px; color:var(--on); font-weight:500; display:flex; align-items:center; gap:2px; }
+.crd { background:var(--surf); border-radius:12px; box-shadow:0 1px 2px rgba(0,0,0,.2), 0 1px 3px 1px rgba(0,0,0,.07); padding:12px; display:flex; flex-direction:column; gap:6px; flex:none; }
+.hd { display:flex; gap:10px; align-items:center; }
+.av { width:38px; height:38px; border-radius:50%; background:#dbeafe; color:#1e40af; font-size:14px; font-weight:700; display:flex; align-items:center; justify-content:center; flex:none; }
+.av.sm { width:32px; height:32px; font-size:12px; }
+.nm { font-size:16px; line-height:22px; font-weight:700; }
+.to { color:var(--var); font-weight:500; }
+.badge { display:inline-flex; align-items:center; gap:3px; border-radius:6px; padding:4px 10px; font-weight:600; white-space:nowrap; flex:none; }
+.badge .material-icons { font-size:12px; }
+.b-pend { background:#fef3c7; color:#92400e; }
+.b-done { background:#ccfbf1; color:#115e59; }
+.b-can { background:#fee2e2; color:#991b1b; }
+.b-ready { background:#ede9fe; color:#5b21b6; }
+.div { height:1px; background:var(--ov); }
+.thumbs { display:flex; gap:6px; }
+.th { width:44px; height:44px; border-radius:8px; background:#d6a77a; }
+.th.b { background:#6b5b3e; }
+.items { font-weight:600; }
+.cdr { display:flex; align-items:center; gap:6px; font-weight:600; color:var(--var); }
+.cdr .material-icons { font-size:14px; }
+.secth { display:flex; align-items:center; gap:6px; font-weight:700; margin-top:4px; }
+.secth .material-icons { font-size:16px; }
+.secth .n { color:var(--var); font-weight:500; }
+.lrow { background:var(--surf); border-radius:12px; box-shadow:0 1px 2px rgba(0,0,0,.2); padding:10px 12px; display:flex; gap:10px; align-items:center; flex:none; }
+.lrow .tx { flex:1; min-width:0; }
+.lrow .t1 { font-weight:700; font-size:14px; line-height:20px; }
+.lrow .t2 { color:var(--var); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.lrow .end { display:flex; flex-direction:column; align-items:flex-end; gap:4px; }
+.dl { display:flex; align-items:center; gap:4px; color:#92400e; font-weight:600; }
+.dl .material-icons { font-size:14px; }
+.nav { height:56px; background:#ecf5f4; display:flex; justify-content:space-around; align-items:center; flex:none; color:var(--var); font-size:11px; }
+.nav div { display:flex; flex-direction:column; align-items:center; gap:2px; }
+.nav .on { color:var(--pri); font-weight:600; }
+.cap { font-size:12px; max-width:270px; margin-top:4px; }
+</style>
+
+<h2>History: how should the list read?</h2>
+<p class="subtitle">Both add the missing Cancelled and Rejected chips, keep search, filters, export and sort, open request details on tap, and show no red expiry on finished requests. Click one, then answer in the terminal.</p>
+
+<div class="options">
+
+<div class="option" data-choice="a" onclick="toggleSelect(this)">
+<div class="letter">A</div>
+<div class="content">
+<h3>Request cards in sections</h3>
+<p>The same request card the grocery and NGO lists use, with both parties in the head. Grouped by what an admin might act on first: open disputes, requests stuck with a grocery for over 3 days, then under way, then finished.</p>
+<div class="phones">
+<div class="ph light">
+ <div class="sb"><span>10:04</span><span class="material-icons">signal_cellular_alt</span></div>
+ <div class="scroll">
+  <div class="srch"><div class="field"><span class="material-icons">search</span>Search requests…</div><div class="aib"><span class="material-icons">file_download</span></div><div class="aib"><span class="material-icons">tune</span></div></div>
+  <div class="chips"><div class="chip on">All</div><div class="chip">Pending</div><div class="chip">Approved</div><div class="chip">Ready</div><div class="chip">Completed</div><div class="chip">Cancelled</div></div>
+  <div class="cnt"><span>5 requests</span><span class="sort">Newest <span class="material-icons">expand_more</span></span></div>
+  <div class="secth" style="color:#991b1b"><span class="material-icons">report_problem</span><span style="color:var(--on)">Open disputes</span><span class="n">1</span></div>
+  <div class="crd">
+   <div class="hd"><div class="av">W</div><div style="flex:1"><div class="nm">Walmart</div><div class="to">to AmericanRedCross</div></div><span class="badge b-done"><span class="material-icons">done</span>Completed</span></div>
+   <div class="div"></div>
+   <div class="thumbs"><div class="th"></div><div class="th b"></div></div>
+   <div class="items">Chicken sausages, Ripe bananas</div>
+   <div class="cdr"><span class="material-icons">task_alt</span>Picked up Oct 6, 2026 at 04:50</div>
+   <div class="cdr" style="color:var(--on)"><span class="material-icons">report_problem</span>Dispute open: Quantity mismatch</div>
+  </div>
+  <div class="secth" style="color:#92400e"><span class="material-icons">hourglass_top</span><span style="color:var(--on)">Waiting over 3 days</span><span class="n">1</span></div>
+  <div class="crd">
+   <div class="hd"><div class="av">W</div><div style="flex:1"><div class="nm">Walmart</div><div class="to">to AmericanRedCross</div></div><span class="badge b-pend"><span class="material-icons">schedule</span>Pending</span></div>
+   <div class="div"></div>
+   <div class="thumbs"><div class="th"></div></div>
+   <div class="items">Chicken sausages</div>
+   <div class="cdr"><span class="material-icons">hourglass_top</span>Waiting for Walmart to approve it · 5 days</div>
+  </div>
+  <div class="secth" style="color:var(--var)"><span class="material-icons">history</span><span style="color:var(--on)">Finished</span><span class="n">3</span></div>
+ </div>
+ <div class="nav"><div><span class="material-icons">home</span>Home</div><div><span class="material-icons">verified_user</span>Verify</div><div><span class="material-icons">bar_chart</span>Stats</div><div class="on"><span class="material-icons">history</span>History</div><div><span class="material-icons">person</span>Profile</div></div>
+</div>
+</div>
+</div>
+</div>
+
+<div class="option" data-choice="b" onclick="toggleSelect(this)">
+<div class="letter">B</div>
+<div class="content">
+<h3>A compact log</h3>
+<p>One short row per request, newest first, no sections: who to whom, the food on one line, the date, and the status. A dispute or a long wait shows as a line on the row. Denser for looking things up, but a third request layout in the app.</p>
+<div class="phones">
+<div class="ph light">
+ <div class="sb"><span>10:04</span><span class="material-icons">signal_cellular_alt</span></div>
+ <div class="scroll">
+  <div class="srch"><div class="field"><span class="material-icons">search</span>Search requests…</div><div class="aib"><span class="material-icons">file_download</span></div><div class="aib"><span class="material-icons">tune</span></div></div>
+  <div class="chips"><div class="chip on">All</div><div class="chip">Pending</div><div class="chip">Approved</div><div class="chip">Ready</div><div class="chip">Completed</div><div class="chip">Cancelled</div></div>
+  <div class="cnt"><span>5 requests</span><span class="sort">Newest <span class="material-icons">expand_more</span></span></div>
+  <div class="lrow"><div class="av sm">W</div><div class="tx"><div class="t1">Walmart → AmericanRedCross</div><div class="t2">Chicken sausages, Ripe bananas</div><div class="t2">Requested Oct 7, 2026</div></div><div class="end"><span class="badge b-can"><span class="material-icons">cancel</span>Cancelled</span></div></div>
+  <div class="lrow"><div class="av sm">W</div><div class="tx"><div class="t1">Walmart → AmericanRedCross</div><div class="t2">Chicken sausages, Ripe bananas</div><div class="t2">Picked up Oct 6, 2026 at 04:50</div><div class="dl" style="color:var(--on)"><span class="material-icons">report_problem</span>Dispute open</div></div><div class="end"><span class="badge b-done"><span class="material-icons">done</span>Completed</span></div></div>
+  <div class="lrow"><div class="av sm">W</div><div class="tx"><div class="t1">Walmart → AmericanRedCross</div><div class="t2">Chicken sausages</div><div class="t2">Requested Oct 2, 2026</div><div class="dl"><span class="material-icons">hourglass_top</span>Waiting 5 days</div></div><div class="end"><span class="badge b-pend"><span class="material-icons">schedule</span>Pending</span></div></div>
+  <div class="lrow"><div class="av sm">W</div><div class="tx"><div class="t1">Walmart → AmericanRedCross</div><div class="t2">Chicken sausages, Ripe bananas</div><div class="t2">Picked up Oct 5, 2026 at 14:12</div></div><div class="end"><span class="badge b-done"><span class="material-icons">done</span>Completed</span></div></div>
+  <div class="lrow"><div class="av sm">W</div><div class="tx"><div class="t1">Walmart → AmericanRedCross</div><div class="t2">Chicken sausages, Tomatoes</div><div class="t2">Requested Sep 27, 2026</div></div><div class="end"><span class="badge b-can"><span class="material-icons">cancel</span>Cancelled</span></div></div>
+ </div>
+ <div class="nav"><div><span class="material-icons">home</span>Home</div><div><span class="material-icons">verified_user</span>Verify</div><div><span class="material-icons">bar_chart</span>Stats</div><div class="on"><span class="material-icons">history</span>History</div><div><span class="material-icons">person</span>Profile</div></div>
+</div>
+</div>
+</div>
+</div>
+
+</div>

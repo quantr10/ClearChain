@@ -1,0 +1,166 @@
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+<style>
+.light { --bg:#fafafa; --surf:#fff; --on:#111827; --var:#6b7280; --ov:#e5e7eb; --sv:#f3f4f6; --pri:#0d9488; --onpri:#fff; --pc:#f0fdfa; --opc:#0f766e; --sc:#dbeafe; --osc:#1e40af; --err:#dc2626; }
+.phones { display:flex; gap:16px; flex-wrap:wrap; align-items:flex-start; margin-top:8px; }
+.ph { width:360px; height:680px; zoom:.72; overflow:hidden; border:1px solid #9ca3af; border-radius:22px; font-family:Roboto, system-ui, sans-serif; background:var(--bg); color:var(--on); display:flex; flex-direction:column; font-size:12px; line-height:16px; text-align:left; position:relative; }
+.ph * { box-sizing:border-box; }
+.ph .material-icons { font-size:18px; line-height:1; flex:none; }
+.sb { height:24px; display:flex; justify-content:space-between; align-items:center; padding:0 14px; flex:none; }
+.sb .material-icons { font-size:13px; }
+.scroll { flex:1; min-height:0; overflow:hidden; display:flex; flex-direction:column; gap:8px; padding:8px 16px 0; }
+.srch { display:flex; gap:8px; align-items:center; }
+.field { flex:1; height:32px; border:1px solid var(--ov); border-radius:14px; display:flex; align-items:center; gap:6px; padding:0 10px; color:var(--var); }
+.aib { width:32px; height:32px; border-radius:50%; background:var(--sv); color:var(--var); display:flex; align-items:center; justify-content:center; flex:none; }
+.chips { display:flex; gap:8px; }
+.chip { height:32px; padding:0 12px; border:1px solid var(--ov); border-radius:10px; display:flex; align-items:center; font-weight:500; color:var(--var); white-space:nowrap; }
+.chip.on { background:var(--sc); color:var(--osc); border-color:transparent; }
+.crd { background:var(--surf); border-radius:12px; box-shadow:0 1px 2px rgba(0,0,0,.2), 0 1px 3px 1px rgba(0,0,0,.07); padding:12px; display:flex; flex-direction:column; gap:6px; flex:none; }
+.crd.r14 { border-radius:14px; }
+.hd { display:flex; gap:10px; align-items:center; }
+.av { width:38px; height:38px; border-radius:50%; background:#dbeafe; color:#1e40af; font-size:14px; font-weight:700; display:flex; align-items:center; justify-content:center; flex:none; }
+.av.big { width:56px; height:56px; font-size:20px; }
+.nm { font-size:16px; line-height:24px; font-weight:700; }
+.sub { color:var(--var); }
+.badge { display:inline-flex; align-items:center; gap:3px; border-radius:6px; padding:4px 10px; font-weight:600; white-space:nowrap; flex:none; }
+.badge .material-icons { font-size:12px; }
+.b-pend { background:#fef3c7; color:#92400e; }
+.b-rej { background:#fee2e2; color:#991b1b; }
+.cdr { display:flex; align-items:center; gap:6px; font-weight:600; }
+.cdr .material-icons { font-size:14px; color:var(--var); }
+.prev { height:120px; border-radius:10px; background:#9ca3af; position:relative; }
+.btns { display:flex; gap:8px; }
+.btn { flex:1; height:36px; border-radius:10px; display:flex; align-items:center; justify-content:center; gap:6px; font-weight:500; }
+.btn.out { border:1px solid var(--ov); color:var(--err); }
+.btn.out2 { border:1px solid var(--ov); color:var(--pri); }
+.btn.fill { background:var(--pri); color:var(--onpri); }
+.btn.dis { background:rgba(13,148,136,.38); color:#fff; }
+.btn.red { background:var(--err); color:#fff; }
+.tr { display:flex; align-items:center; gap:12px; padding:6px 16px; flex:none; }
+.tr .t { flex:1; font-size:16px; line-height:24px; font-weight:600; }
+.back { width:36px; height:36px; border-radius:50%; background:var(--sv); color:var(--var); display:flex; align-items:center; justify-content:center; }
+.ct { font-weight:700; }
+.bar { background:var(--surf); box-shadow:0 -1px 3px rgba(0,0,0,.12); padding:10px 16px; flex:none; }
+.nav { height:56px; background:#ecf5f4; display:flex; justify-content:space-around; align-items:center; flex:none; color:var(--var); font-size:11px; }
+.nav div { display:flex; flex-direction:column; align-items:center; gap:2px; }
+.nav .on { color:var(--pri); font-weight:600; }
+.empty { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; text-align:center; padding:0 24px; }
+.disc { width:100px; height:100px; border-radius:50%; background:rgba(13,148,136,.08); display:flex; align-items:center; justify-content:center; }
+.disc > div { width:78px; height:78px; border-radius:50%; background:rgba(13,148,136,.12); display:flex; align-items:center; justify-content:center; }
+.disc > div > div { width:56px; height:56px; border-radius:50%; background:var(--pc); color:var(--pri); display:flex; align-items:center; justify-content:center; }
+.disc .material-icons { font-size:28px; }
+.et { font-size:16px; line-height:24px; font-weight:600; }
+.scrim { position:absolute; inset:0; background:rgba(0,0,0,.32); display:flex; align-items:center; justify-content:center; padding:0 20px; }
+.dlg { background:var(--surf); border-radius:28px; padding:20px; width:100%; display:flex; flex-direction:column; gap:10px; }
+.dlg .ic { text-align:center; color:var(--pri); } .dlg .ic.r { color:var(--err); }
+.dlg .ic .material-icons { font-size:24px; }
+.dlg .dt { font-size:20px; line-height:26px; font-weight:600; text-align:center; }
+.dlg .dt.r { color:var(--err); }
+.dlg .dm { font-size:13px; line-height:18px; color:var(--var); }
+.ck { display:flex; gap:10px; align-items:flex-start; padding:5px 0; font-size:13px; line-height:18px; }
+.box { width:18px; height:18px; border-radius:3px; border:2px solid var(--var); flex:none; margin-top:1px; }
+.box.on { background:var(--pri); border-color:var(--pri); position:relative; }
+.box.on::after { content:"✓"; color:#fff; font-size:13px; position:absolute; top:-2px; left:2px; font-weight:700; }
+.rd { width:18px; height:18px; border-radius:50%; border:2px solid var(--var); flex:none; margin-top:1px; }
+.rd.on { border-color:var(--pri); box-shadow:inset 0 0 0 3px var(--surf); background:var(--pri); }
+.tf { border:1px solid var(--pri); border-radius:14px; padding:8px 10px; min-height:52px; color:var(--on); font-size:13px; }
+.tfl { font-weight:500; font-size:12px; }
+.dbtns { display:flex; gap:8px; justify-content:flex-end; }
+.dbtns .btn { flex:none; padding:0 16px; }
+.reason { background:#fee2e2; color:#991b1b; border-radius:14px; padding:12px; display:flex; flex-direction:column; gap:4px; }
+.cap { font-size:12px; max-width:270px; margin-top:4px; }
+</style>
+
+<h2>Verify, as I understand it</h2>
+<p class="subtitle">Option B, filled in. Anything marked "my call" is a proposal: tell me in the terminal what's wrong or missing.</p>
+
+<div class="phones">
+
+<div>
+<div class="ph light">
+ <div class="sb"><span>10:03</span><span class="material-icons">signal_cellular_alt</span></div>
+ <div class="scroll">
+  <div class="srch"><div class="field"><span class="material-icons">search</span>Search organizations…</div><div class="aib"><span class="material-icons">file_download</span></div><div class="aib"><span class="material-icons">tune</span></div></div>
+  <div class="chips"><div class="chip">All</div><div class="chip on">Pending</div><div class="chip">Approved</div><div class="chip">Rejected</div></div>
+  <div class="empty">
+   <div class="disc"><div><div><span class="material-icons">task_alt</span></div></div></div>
+   <div class="et">Nothing to review</div>
+   <div class="sub" style="font-size:14px;line-height:20px">New organizations show up here when they finish signing up.</div>
+  </div>
+ </div>
+ <div class="nav"><div><span class="material-icons">home</span>Home</div><div class="on"><span class="material-icons">verified_user</span>Verify</div><div><span class="material-icons">bar_chart</span>Stats</div><div><span class="material-icons">history</span>History</div><div><span class="material-icons">person</span>Profile</div></div>
+</div>
+<p class="cap"><b>1. Queue empty.</b> Today's "No organizations in this category / Switch filter" becomes "Nothing to review". With All selected, the list shows Waiting for review, then Approved, then Rejected; an empty section is hidden. Long-press selection and the bulk bar are gone.</p>
+</div>
+
+<div>
+<div class="ph light">
+ <div class="sb"><span>10:03</span><span class="material-icons">signal_cellular_alt</span></div>
+ <div class="tr"><div class="back"><span class="material-icons">arrow_back</span></div><div class="t">Review Kroger</div></div>
+ <div class="scroll">
+  <div class="crd r14"><div class="hd"><div class="av big">K</div><div style="flex:1"><div class="nm">Kroger</div><div class="sub">Grocery store</div></div><span class="badge b-pend"><span class="material-icons">schedule</span>Pending</span></div></div>
+  <div class="crd r14"><div class="ct">Verification document</div><div class="prev"></div></div>
+ </div>
+ <div class="bar"><div class="btns"><div class="btn out"><span class="material-icons">close</span>Reject</div><div class="btn fill"><span class="material-icons">check</span>Approve</div></div></div>
+ <div class="scrim"><div class="dlg">
+  <div class="ic"><span class="material-icons">checklist</span></div>
+  <div class="dt">Approve Kroger?</div>
+  <div class="dm">Tick each item once you've checked it.</div>
+  <div>
+   <div class="ck"><span class="box on"></span>Organization name is valid and complete</div>
+   <div class="ck"><span class="box on"></span>Email address is verified</div>
+   <div class="ck"><span class="box on"></span>Phone number provided</div>
+   <div class="ck"><span class="box"></span>Physical address provided</div>
+   <div class="ck"><span class="box"></span>Business registration or charity status verified</div>
+   <div class="ck"><span class="box"></span>Contact person identified</div>
+  </div>
+  <div class="dbtns"><div class="btn out2">Cancel</div><div class="btn dis">Approve</div></div>
+ </div></div>
+</div>
+<p class="cap"><b>2. Approve.</b> Your six items, unchanged, as full-width checkbox rows (each row is one control for screen readers). The title names the organization. Approve stays off until all six are ticked.</p>
+</div>
+
+<div>
+<div class="ph light">
+ <div class="sb"><span>10:03</span><span class="material-icons">signal_cellular_alt</span></div>
+ <div class="tr"><div class="back"><span class="material-icons">arrow_back</span></div><div class="t">Review Kroger</div></div>
+ <div class="scroll">
+  <div class="crd r14"><div class="hd"><div class="av big">K</div><div style="flex:1"><div class="nm">Kroger</div></div></div></div>
+ </div>
+ <div class="bar"><div class="btns"><div class="btn out"><span class="material-icons">close</span>Reject</div><div class="btn fill"><span class="material-icons">check</span>Approve</div></div></div>
+ <div class="scrim"><div class="dlg">
+  <div class="ic r"><span class="material-icons">cancel</span></div>
+  <div class="dt r">Reject Kroger?</div>
+  <div class="dm">Kroger sees this reason and can fix it and send its details again.</div>
+  <div>
+   <div class="ck"><span class="rd"></span>Incomplete documentation — please resubmit with all required fields</div>
+   <div class="ck"><span class="rd on"></span>Unable to verify business registration</div>
+   <div class="ck"><span class="rd"></span>Organization address could not be verified</div>
+   <div class="ck"><span class="rd"></span>Contact information appears invalid</div>
+   <div class="ck"><span class="rd"></span>Duplicate account detected</div>
+   <div class="ck"><span class="rd"></span>Does not meet eligibility criteria</div>
+   <div class="ck"><span class="rd"></span>Another reason</div>
+  </div>
+  <div class="dbtns"><div class="btn out2">Cancel</div><div class="btn red">Reject</div></div>
+ </div></div>
+</div>
+<p class="cap"><b>3. Reject (my call).</b> The six reasons become radio rows, plus "Another reason", which opens a text field the admin must fill. Reject stays off until a reason is chosen. The dialog scrolls at large text.</p>
+</div>
+
+<div>
+<div class="ph light">
+ <div class="sb"><span>10:03</span><span class="material-icons">signal_cellular_alt</span></div>
+ <div class="tr"><div class="back"><span class="material-icons">arrow_back</span></div><div class="t">Review Fresh Mart</div></div>
+ <div class="scroll">
+  <div class="crd r14"><div class="hd"><div class="av big">F</div><div style="flex:1"><div class="nm">Fresh Mart</div><div class="sub">Grocery store</div></div><span class="badge b-rej"><span class="material-icons">cancel</span>Rejected</span></div></div>
+  <div class="reason"><div class="ct">Reason given</div><div>Unable to verify business registration</div></div>
+  <div class="crd r14"><div class="ct">Verification document</div><div class="prev"></div></div>
+  <div class="crd r14"><div class="ct">Contact</div>
+   <div class="cdr"><span class="material-icons">person</span>Jane Doe</div>
+   <div class="cdr"><span class="material-icons">phone</span>5550100123</div></div>
+ </div>
+</div>
+<p class="cap"><b>4. Already decided (my call).</b> Approved and rejected organizations open the same screen with no bar. A rejected one shows the reason it was given. There's no undo, as today. After Approve or Reject, the screen closes back to the queue with "Kroger approved" (my call), so the next one is right there.</p>
+</div>
+
+</div>
