@@ -154,7 +154,7 @@ fun AdminDashboardScreen(
 
                 // Completion rate meter
                 if (stats.totalPickupRequests > 0) {
-                    val rate = (stats.completedRequests.toFloat() / stats.totalPickupRequests * 100).toInt()
+                    val rate = completionPercent(stats.completedRequests, stats.totalPickupRequests)
                     DrillDownSection(
                         // The meter inside already names itself, next to the figure
                         // it belongs to; a section title above would say it twice.

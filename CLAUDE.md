@@ -171,6 +171,14 @@ The package is `com.clearchain.app`, split into `data` / `domain` / `presentatio
     inventory alike. Categories have no colours of their own. Inventory stores its category as text:
     `inventoryCategoryLabel` translates a known one and formats the rest, for `InventoryCategoryBadge` and
     wherever the category is plain text (the inventory row, the QR label).
+  - **Charts** (`AnalyticsCharts.kt`, `ActivitySparklineCard.kt`). A part-to-whole figure is a `DonutChart`:
+    its slices add up to the number in its centre, its legend names every slice with its count, and with
+    large text the ring grows and the legend drops below it when it would get less than half the width.
+    Requests are always a `RequestsRing`, whose centre is `completionPercent` (completed over every
+    request, rounded): the one completion rate, which the admin dashboard's meter uses too. A bar against
+    a scale is a `MeterBar`, and a chart with nothing to show says so with `ChartEmptyNote`. The sparkline
+    writes its dates through `formatShortDate` and thins them out when they don't fit. Red is for errors
+    only: a low rate or a dispute reason is never red.
   - **Quantities.** `quantityText` (`Quantity.kt`) writes a quantity and its unit in the app's language
     ("2 kg", "5 cái"). The inventory screens and notifications use it; other screens still show the
     stored unit. `quantityText(context, …)` does the same outside composition, for text a service or a

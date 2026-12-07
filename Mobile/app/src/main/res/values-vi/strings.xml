@@ -462,6 +462,7 @@
     <string name="stat_total">Tổng</string>
 
     <!-- Analytics compound strings -->
+    <string name="analytics_ring_completed">hoàn thành</string>
     <plurals name="analytics_completed_of_requests">
         <item quantity="other">%1$d hoàn thành trong %2$d yêu cầu</item>
     </plurals>

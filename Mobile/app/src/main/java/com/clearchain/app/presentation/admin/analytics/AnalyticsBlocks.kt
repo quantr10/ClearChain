@@ -1,7 +1,6 @@
 package com.clearchain.app.presentation.admin.analytics
 
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -14,13 +13,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.clearchain.app.presentation.components.AvatarImage
 import com.clearchain.app.presentation.components.DashboardSection
+import com.clearchain.app.presentation.components.MeterBar
 import java.util.Locale
 import kotlin.math.roundToInt
 
@@ -59,42 +57,6 @@ internal fun SubHeading(text: String) {
         fontWeight = FontWeight.SemiBold,
         modifier = Modifier.padding(top = 4.dp)
     )
-}
-
-@Composable
-internal fun EmptyChartNote(text: String) {
-    Text(
-        text,
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(vertical = 12.dp)
-    )
-}
-
-/**
- * A rounded track filled to [fraction] in [color]. Silent to accessibility services: the
- * figure beside it is what they read out. A NaN fraction (0 / 0) draws an empty track.
- */
-@Composable
-internal fun MeterBar(fraction: Float, color: Color, height: Dp, modifier: Modifier = Modifier) {
-    val shape = RoundedCornerShape(height / 2)
-    // coerceIn passes NaN through, and fillMaxWidth(NaN) throws when it rounds the width.
-    val filled = if (fraction.isNaN()) 0f else fraction.coerceIn(0f, 1f)
-    Box(
-        modifier = modifier
-            .height(height)
-            .clip(shape)
-            .background(MaterialTheme.colorScheme.surfaceVariant)
-            .clearAndSetSemantics {}
-    ) {
-        Box(
-            Modifier
-                .fillMaxWidth(filled)
-                .fillMaxHeight()
-                .clip(shape)
-                .background(color)
-        )
-    }
 }
 
 // ── Leaderboard ──────────────────────────────────────────────────────────────

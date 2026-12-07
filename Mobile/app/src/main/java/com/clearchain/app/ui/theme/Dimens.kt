@@ -205,6 +205,9 @@ val DonutDiameter = 104.dp
 /** The dot beside each name in a chart's legend; no design-system token yet. */
 val LegendDotSize = 10.dp
 
+/** The height of a bar measured against a scale (leaderboards, dispute reasons); no design-system token yet. */
+val MeterBarHeight = 6.dp
+
 // ── Maps ─────────────────────────────────────────────────────────────────────
 
 /** Design system `map-pin`: a grocery's pin, and the location picker's. */

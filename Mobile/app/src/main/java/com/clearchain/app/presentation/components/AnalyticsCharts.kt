@@ -17,6 +17,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
@@ -28,13 +29,16 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.clearchain.app.R
 import com.clearchain.app.ui.theme.ButtonShape
+import com.clearchain.app.ui.theme.CardPadding
 import com.clearchain.app.ui.theme.DonutDiameter
 import com.clearchain.app.ui.theme.DonutLegendGap
 import com.clearchain.app.ui.theme.IconGap
 import com.clearchain.app.ui.theme.LabelGap
 import com.clearchain.app.ui.theme.LegendDotSize
+import com.clearchain.app.ui.theme.MeterBarHeight
 import com.clearchain.app.ui.theme.StatusColors
 import com.clearchain.app.ui.theme.TileGap
+import kotlin.math.roundToInt
 
 // Chart vocabulary shared by the admin dashboard, the admin statistics screen and
 // the NGO / grocery analytics screen, so a bar means the same thing everywhere.
@@ -385,3 +389,82 @@ fun requestStatusBars(
     BarData(stringResource(R.string.status_cancelled), cancelled, StatusColors.Expired),
     BarData(stringResource(R.string.status_rejected), rejected, StatusColors.Rejected)
 )
+
+// ── Requests ─────────────────────────────────────────────────────────────────
+
+/**
+ * The completion rate every screen shows: completed requests over every request, those still under way included,
+ * rounded to the nearest whole percent. 0 when there are no requests.
+ */
+fun completionPercent(completed: Int, total: Int): Int =
+    if (total > 0) (completed * PERCENT / total).roundToInt() else 0
+
+/**
+ * Where requests stand, as a ring of the six statuses with the completion rate in its centre and "3 completed of 5 total
+ * requests" under the legend. Analytics and the admin's Stats both draw requests through this, so the rate and the
+ * slices behind it can't disagree. With no requests it says so instead of drawing a ring.
+ */
+@Composable
+fun RequestsRing(
+    pending: Int,
+    approved: Int,
+    ready: Int,
+    completed: Int,
+    cancelled: Int,
+    rejected: Int,
+    modifier: Modifier = Modifier
+) {
+    val total = pending + approved + ready + completed + cancelled + rejected
+    if (total == 0) {
+        ChartEmptyNote(stringResource(R.string.chart_no_requests), modifier)
+        return
+    }
+    DonutChart(
+        slices = requestStatusBars(pending, approved, ready, completed, cancelled, rejected),
+        modifier = modifier,
+        centerValue = stringResource(R.string.label_percent, completionPercent(completed, total)),
+        centerLabel = stringResource(R.string.analytics_ring_completed),
+        footnote = pluralStringResource(R.plurals.analytics_completed_of_requests, total, completed, total)
+    )
+}
+
+// ── Bars and notes ───────────────────────────────────────────────────────────
+
+/**
+ * A rounded track filled to [fraction] in [color]: a figure against its scale. Silent to accessibility services, since
+ * the figure beside it is what they read out. A NaN fraction (0 / 0) draws an empty track.
+ */
+@Composable
+fun MeterBar(fraction: Float, color: Color, modifier: Modifier = Modifier, height: Dp = MeterBarHeight) {
+    val shape = RoundedCornerShape(height / 2)
+    // coerceIn passes NaN through, and fillMaxWidth(NaN) throws when it rounds the width.
+    val filled = if (fraction.isNaN()) 0f else fraction.coerceIn(0f, 1f)
+    Box(
+        modifier = modifier
+            .height(height)
+            .clip(shape)
+            .background(MaterialTheme.colorScheme.surfaceVariant)
+            .clearAndSetSemantics {}
+    ) {
+        Box(
+            Modifier
+                .fillMaxWidth(filled)
+                .fillMaxHeight()
+                .clip(shape)
+                .background(color)
+        )
+    }
+}
+
+/** What a chart with nothing to show says in its place ("No pickup requests yet."). */
+@Composable
+fun ChartEmptyNote(text: String, modifier: Modifier = Modifier) {
+    Text(
+        text,
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = modifier.padding(vertical = CardPadding)
+    )
+}
+
+private const val PERCENT = 100.0

@@ -512,6 +512,7 @@
     <string name="stat_total">Total</string>
 
     <!-- Analytics compound strings -->
+    <string name="analytics_ring_completed">completed</string>
     <plurals name="analytics_completed_of_requests">
         <item quantity="one">%1$d completed of %2$d total request</item>
         <item quantity="other">%1$d completed of %2$d total requests</item>

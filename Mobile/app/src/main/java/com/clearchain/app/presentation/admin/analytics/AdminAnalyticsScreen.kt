@@ -157,7 +157,7 @@ private fun RequestStatusCard(data: AdminDetailedStatsData, highlighted: Analyti
 
     AnalyticsCard(AnalyticsSection.REQUESTS, stringResource(R.string.section_request_status_breakdown), highlighted) {
         if (f.requests == 0) {
-            EmptyChartNote(stringResource(R.string.chart_no_requests))
+            ChartEmptyNote(stringResource(R.string.chart_no_requests))
         } else {
             ColumnBarChart(
                 bars = requestStatusBars(
@@ -250,7 +250,7 @@ private fun LeaderList(
     onOpenOrganization: (String) -> Unit
 ) {
     if (leaders.isEmpty()) {
-        EmptyChartNote(emptyText)
+        ChartEmptyNote(emptyText)
         return
     }
     val unknown = stringResource(R.string.label_unknown_item)
@@ -295,7 +295,7 @@ private fun QualityCard(data: AdminDetailedStatsData, highlighted: AnalyticsSect
 
     AnalyticsCard(AnalyticsSection.QUALITY, stringResource(R.string.section_quality), highlighted) {
         if (q.disputesOpened == 0) {
-            EmptyChartNote(stringResource(R.string.quality_no_data))
+            ChartEmptyNote(stringResource(R.string.quality_no_data))
             return@AnalyticsCard
         }
 
@@ -420,7 +420,7 @@ private fun OrganizationsCard(data: AdminDetailedStatsData, highlighted: Analyti
 
     AnalyticsCard(AnalyticsSection.ORGANIZATIONS, stringResource(R.string.section_organizations), highlighted) {
         if (o.total == 0) {
-            EmptyChartNote(stringResource(R.string.chart_no_organizations))
+            ChartEmptyNote(stringResource(R.string.chart_no_organizations))
             return@AnalyticsCard
         }
 
