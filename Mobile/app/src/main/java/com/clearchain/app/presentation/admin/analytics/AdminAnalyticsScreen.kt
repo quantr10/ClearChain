@@ -1,12 +1,9 @@
 package com.clearchain.app.presentation.admin.analytics
 
 import androidx.annotation.StringRes
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -14,28 +11,26 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.paneTitle
-import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.clearchain.app.R
 import com.clearchain.app.data.remote.dto.*
 import com.clearchain.app.presentation.components.*
 import com.clearchain.app.presentation.dispute.NgoDisputeReason
-import com.clearchain.app.ui.theme.BrandGreen
+import com.clearchain.app.ui.theme.ListGap
+import com.clearchain.app.ui.theme.ReasonBarWidth
+import com.clearchain.app.ui.theme.ReasonCountMinWidth
 import com.clearchain.app.ui.theme.ScreenHPadding
 import com.clearchain.app.ui.theme.ScreenPadding
 import com.clearchain.app.ui.theme.StatusColors
+import com.clearchain.app.ui.theme.TileGap
 import com.clearchain.app.util.UiEvent
+import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 
 // Admin Stats & Analytics.
@@ -46,10 +41,14 @@ import kotlinx.coroutines.delay
 // deep links the admin home uses to jump into one - stable.
 //
 // Every figure covers the platform's whole history; the organization register is the
-// platform as it stands now.
+// platform as it stands now. Requests and the other part-to-whole figures are rings,
+// the same vocabulary as the grocery and NGO Analytics screen.
 
 /** The sections are the list's only items, so the first sits at index 0. */
 private const val FIRST_SECTION_INDEX = 0
+
+/** How long a card linked from the admin home stays marked. */
+private const val HIGHLIGHT_MILLIS = 2400L
 
 @Composable
 fun AdminAnalyticsScreen(
@@ -64,8 +63,7 @@ fun AdminAnalyticsScreen(
     LaunchedEffect(Unit) {
         viewModel.uiEvent.collect { event ->
             when (event) {
-                is UiEvent.ShowSnackbar ->
-                    snackbarHostState.showSnackbar(event.message, duration = SnackbarDuration.Short)
+                is UiEvent.ShowSnackbar -> launchSnackbar(snackbarHostState, event.message)
                 else -> {}
             }
         }
@@ -85,7 +83,7 @@ fun AdminAnalyticsScreen(
     // consumed, which would leave the marker on the card for good.
     LaunchedEffect(highlighted) {
         if (highlighted != null) {
-            delay(2400)
+            delay(HIGHLIGHT_MILLIS)
             highlighted = null
         }
     }
@@ -132,7 +130,7 @@ fun AdminAnalyticsScreen(
                                 state = listState,
                                 modifier = Modifier.fillMaxSize(),
                                 contentPadding = ScreenPadding,
-                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                                verticalArrangement = Arrangement.spacedBy(ListGap)
                             ) {
                                 // One item per section, in enum order: see FIRST_SECTION_INDEX.
                                 item { RequestStatusCard(data, highlighted) }
@@ -148,49 +146,44 @@ fun AdminAnalyticsScreen(
     }
 }
 
-// ── Request status ───────────────────────────────────────────────────────────
+// ── Requests ─────────────────────────────────────────────────────────────────
 
-/** Where every request ever raised stands now. */
+/**
+ * Where every request ever raised stands now, with the completion rate in the ring's centre: the rate the admin
+ * dashboard's meter shows, which opens this card.
+ */
 @Composable
 private fun RequestStatusCard(data: AdminDetailedStatsData, highlighted: AnalyticsSection?) {
     val f = data.funnel
 
     AnalyticsCard(AnalyticsSection.REQUESTS, stringResource(R.string.section_request_status_breakdown), highlighted) {
-        if (f.requests == 0) {
-            ChartEmptyNote(stringResource(R.string.chart_no_requests))
-        } else {
-            ColumnBarChart(
-                bars = requestStatusBars(
-                    pending = f.pending,
-                    approved = f.approved,
-                    ready = f.ready,
-                    completed = f.completed,
-                    cancelled = f.cancelled,
-                    rejected = f.rejected
-                )
-            )
-        }
+        RequestsRing(
+            pending = f.pending,
+            approved = f.approved,
+            ready = f.ready,
+            completed = f.completed,
+            cancelled = f.cancelled,
+            rejected = f.rejected
+        )
     }
 }
 
 // ── Leaderboards ─────────────────────────────────────────────────────────────
 
-/** Which boards are on show, and how that side is labelled and coloured. */
+/** Which boards are on show, and how that side is labelled. */
 private enum class LeaderboardSide(
     @StringRes val labelRes: Int,
-    val icon: ImageVector,
-    val color: Color,
     val board: (StatsLeaderboards) -> StatsLeaderboard
 ) {
-    STORES(R.string.org_type_groceries, Icons.Default.Store, BrandGreen, { it.groceries }),
-    NGOS(R.string.org_type_ngos, Icons.Default.VolunteerActivism, StatusColors.Approved, { it.ngos })
+    STORES(R.string.org_type_groceries, { it.groceries }),
+    NGOS(R.string.org_type_ngos, { it.ngos })
 }
 
 private enum class LeaderMetric { PICKUPS, RATING }
 
 /**
- * The top ten stores or NGOs by pickups, then by rating. Each row backs its score up with
- * the other measures, so a place earned on volume alone is visible as such.
+ * The top ten stores or NGOs by pickups, then by rating, with the rule that decides who is rated. Two chips pick the
+ * side; inside the card they wrap rather than scroll.
  */
 @Composable
 private fun LeaderboardCard(
@@ -202,29 +195,16 @@ private fun LeaderboardCard(
     val board = side.board(data.leaderboards)
 
     AnalyticsCard(AnalyticsSection.LEADERBOARDS, stringResource(R.string.section_leaderboards), highlighted) {
-        // The side on show is the filled button; the other is the outlined one beside it.
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            LeaderboardSide.entries.forEach { option ->
-                val label = stringResource(option.labelRes)
-                val modifier = Modifier.weight(1f).semantics { selected = side == option }
-                if (side == option) {
-                    ClearChainButton(text = label, onClick = {}, icon = option.icon, modifier = modifier)
-                } else {
-                    ClearChainOutlinedButton(
-                        text = label,
-                        onClick = { side = option },
-                        icon = option.icon,
-                        modifier = modifier
-                    )
-                }
-            }
-        }
+        FilterChipsFlow(
+            tabs = LeaderboardSide.entries.map { it to stringResource(it.labelRes) },
+            selectedTab = side,
+            onTabSelected = { side = it }
+        )
 
         SubHeading(stringResource(R.string.leaderboard_metric_pickups))
         LeaderList(
             board.byPickups,
             LeaderMetric.PICKUPS,
-            side.color,
             stringResource(R.string.chart_no_activity),
             onOpenOrganization
         )
@@ -233,9 +213,15 @@ private fun LeaderboardCard(
         LeaderList(
             board.byRating,
             LeaderMetric.RATING,
-            side.color,
             stringResource(R.string.leaderboard_no_ratings),
             onOpenOrganization
+        )
+        // Always shown: it also explains an empty ranking.
+        val minRatings = data.leaderboards.minRatingsToRank
+        Text(
+            pluralStringResource(R.plurals.leaderboard_rating_note, minRatings, minRatings),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
 }
@@ -245,7 +231,6 @@ private fun LeaderboardCard(
 private fun LeaderList(
     leaders: List<StatsLeader>,
     metric: LeaderMetric,
-    color: Color,
     emptyText: String,
     onOpenOrganization: (String) -> Unit
 ) {
@@ -258,35 +243,48 @@ private fun LeaderList(
     val top = leaders.first()
     Column {
         leaders.forEach { leader ->
+            val name = leader.name.ifBlank { unknown }
+            val rating = formatRating(leader.averageRating ?: 0.0)
+            val summary = when (metric) {
+                LeaderMetric.PICKUPS -> pluralStringResource(
+                    R.plurals.cd_leader_pickups,
+                    leader.completedPickups,
+                    leader.rank,
+                    name,
+                    leader.completedPickups
+                )
+                LeaderMetric.RATING -> stringResource(R.string.cd_leader_rating, leader.rank, name, rating)
+            }
             LeaderRow(
                 rank = leader.rank,
-                name = leader.name.ifBlank { unknown },
+                name = name,
                 pictureUrl = leader.profilePictureUrl,
-                value = leaderValue(leader, metric),
+                score = when (metric) {
+                    LeaderMetric.PICKUPS -> leader.completedPickups.toString()
+                    LeaderMetric.RATING -> rating
+                },
+                isRating = metric == LeaderMetric.RATING,
                 fraction = when (metric) {
                     LeaderMetric.PICKUPS -> leader.completedPickups.toFloat() / top.completedPickups.coerceAtLeast(1)
                     // Against the whole scale, not the leader: 4.2 is not "84% of first place".
-                    LeaderMetric.RATING -> ((leader.averageRating ?: 0.0) / 5).toFloat()
+                    LeaderMetric.RATING -> ((leader.averageRating ?: 0.0) / MAX_RATING).toFloat()
                 },
-                color = color,
                 // A deleted account's profile is gone, so its row says so instead of opening it.
                 caption = deleted.takeIf { leader.isDeleted },
+                description = if (leader.isDeleted) "$summary, $deleted" else summary,
                 onClick = { onOpenOrganization(leader.id) }.takeUnless { leader.isDeleted }
             )
         }
     }
 }
 
-private fun leaderValue(leader: StatsLeader, metric: LeaderMetric): String = when (metric) {
-    LeaderMetric.PICKUPS -> leader.completedPickups.toString()
-    LeaderMetric.RATING -> "${formatRating(leader.averageRating ?: 0.0)} ★"
-}
+private const val MAX_RATING = 5.0
 
 // ── Disputes ─────────────────────────────────────────────────────────────────
 
 /**
- * Every dispute opened, twice over: where they stand now, and what they were
- * about. Empty parts are left out, since a zero row says nothing.
+ * Every dispute opened: how many against the pickups completed, where they stand now, what they were about, and how
+ * long closing them took. Empty parts are left out, since a zero row says nothing.
  */
 @Composable
 private fun QualityCard(data: AdminDetailedStatsData, highlighted: AnalyticsSection?) {
@@ -299,117 +297,103 @@ private fun QualityCard(data: AdminDetailedStatsData, highlighted: AnalyticsSect
             return@AnalyticsCard
         }
 
+        val opened = q.disputesOpened
+        val pickups = data.funnel.completed
+        Text(
+            stringResource(
+                R.string.quality_summary,
+                pluralStringResource(R.plurals.quality_dispute_count, opened, opened),
+                pluralStringResource(R.plurals.quality_completed_pickup_count, pickups, pickups)
+            ),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+
         SubHeading(stringResource(R.string.quality_dispute_status_title))
-        ShareBar(
-            segments = listOf(
+        DonutChart(
+            slices = listOf(
                 BarData(stringResource(R.string.dispute_status_open), o.open, StatusColors.Pending),
                 BarData(stringResource(R.string.quality_outcome_ngo_short), o.resolvedForNgo, StatusColors.Approved),
                 BarData(stringResource(R.string.quality_outcome_grocery_short), o.resolvedForGrocery, StatusColors.Available),
                 BarData(stringResource(R.string.dispute_status_dismissed), o.dismissed, StatusColors.Expired)
-            )
+            ),
+            centerValue = opened.toString(),
+            centerLabel = stringResource(R.string.stat_total)
         )
 
         if (q.disputeReasons.isNotEmpty()) {
             SubHeading(stringResource(R.string.quality_dispute_reasons_title))
             // Against every dispute, not the top reason: three reasons at one each are a
             // third apiece, not three full bars.
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(ListGap)) {
                 q.disputeReasons.forEach { reason ->
                     ReasonRow(
                         label = NgoDisputeReason.label(reason.key),
                         count = reason.count,
-                        fraction = reason.count.toFloat() / q.disputesOpened
+                        fraction = reason.count.toFloat() / opened
                     )
                 }
             }
         }
-    }
-}
 
-/** One bar split by [segments], then a legend naming the non-empty ones with their counts. */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun ShareBar(segments: List<BarData>) {
-    val visible = segments.filter { it.value > 0 }
-    if (visible.isEmpty()) return
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(10.dp)
-            .clip(RoundedCornerShape(5.dp))
-            // The legend below reads the same figures out.
-            .clearAndSetSemantics {},
-        horizontalArrangement = Arrangement.spacedBy(2.dp)
-    ) {
-        visible.forEach { segment ->
-            Box(
-                Modifier
-                    .weight(segment.value.toFloat())
-                    .fillMaxHeight()
-                    .background(segment.color)
+        val medianHours = q.medianHoursToResolve
+        if (q.disputesResolved > 0 && medianHours != null) {
+            Text(
+                pluralStringResource(
+                    R.plurals.quality_resolution_time,
+                    q.disputesResolved,
+                    durationText(medianHours),
+                    q.disputesResolved
+                ),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
     }
-    FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp)
-    ) {
-        visible.forEach { segment ->
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                Box(
-                    Modifier
-                        .size(8.dp)
-                        .clip(CircleShape)
-                        .background(segment.color)
-                )
-                Text(
-                    segment.label,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Text(
-                    segment.value.toString(),
-                    style = MaterialTheme.typography.labelSmall,
-                    fontWeight = FontWeight.Bold
-                )
-            }
-        }
-    }
 }
 
-/** A reason on one line: its name, a bar for its share of all disputes, and its count. */
+/** A reason on one line or more: its name, which wraps, a bar for its share of all disputes, and its count. */
 @Composable
 private fun ReasonRow(label: String, count: Int, fraction: Float) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp)
+        horizontalArrangement = Arrangement.spacedBy(TileGap)
     ) {
         Text(
             label,
             style = MaterialTheme.typography.bodySmall,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f)
         )
         MeterBar(
             fraction = fraction,
-            color = MaterialTheme.colorScheme.error,
-            height = 6.dp,
-            modifier = Modifier.width(72.dp)
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.width(ReasonBarWidth)
         )
         Text(
             count.toString(),
             style = MaterialTheme.typography.bodySmall,
             fontWeight = FontWeight.SemiBold,
             textAlign = TextAlign.End,
-            modifier = Modifier.widthIn(min = 20.dp)
+            modifier = Modifier.widthIn(min = ReasonCountMinWidth)
         )
     }
 }
+
+/**
+ * A median time in words, in the app's language ("45 minutes", "5 hours", "2 days"), at the thresholds
+ * `formatDuration` uses for the PDF: minutes under an hour, hours under two days, then days.
+ */
+@Composable
+private fun durationText(hours: Double): String = when {
+    hours < 1 -> (hours * MINUTES_PER_HOUR).roundToInt().let { pluralStringResource(R.plurals.duration_minutes, it, it) }
+    hours < HOURS_BEFORE_DAYS -> hours.roundToInt().let { pluralStringResource(R.plurals.duration_hours, it, it) }
+    else -> (hours / HOURS_PER_DAY).roundToInt().let { pluralStringResource(R.plurals.duration_days, it, it) }
+}
+
+private const val MINUTES_PER_HOUR = 60
+private const val HOURS_BEFORE_DAYS = 48
+private const val HOURS_PER_DAY = 24
 
 // ── Organizations ────────────────────────────────────────────────────────────
 
@@ -434,8 +418,7 @@ private fun OrganizationsCard(data: AdminDetailedStatsData, highlighted: Analyti
                 BarData(stringResource(R.string.stat_awaiting_verification), o.pendingGroceries + o.pendingNgos, StatusColors.Pending)
             ),
             centerValue = o.total.toString(),
-            centerLabel = stringResource(R.string.stat_total),
-            legendFirst = true
+            centerLabel = stringResource(R.string.stat_total)
         )
     }
 }

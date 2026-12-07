@@ -388,7 +388,7 @@
         <item quantity="one">%1$d of %2$d request completed</item>
         <item quantity="other">%1$d of %2$d requests completed</item>
     </plurals>
-    <string name="section_request_status_breakdown">Request Status Breakdown</string>
+    <string name="section_request_status_breakdown">Requests</string>
     <string name="org_type_groceries">Grocery Stores</string>
     <string name="org_type_ngos">NGOs</string>
 
@@ -1223,6 +1223,32 @@
     <!-- Admin Stats & Analytics: PDF report -->
     <string name="pdf_leaderboard_heading">%1$s · %2$s</string>
     <string name="pdf_dispute_rate">Dispute rate</string>
+    <string name="quality_summary">%1$s on %2$s</string>
+    <plurals name="quality_dispute_count">
+        <item quantity="one">%d dispute</item>
+        <item quantity="other">%d disputes</item>
+    </plurals>
+    <plurals name="quality_completed_pickup_count">
+        <item quantity="one">%d completed pickup</item>
+        <item quantity="other">%d completed pickups</item>
+    </plurals>
+    <plurals name="duration_minutes">
+        <item quantity="one">%d minute</item>
+        <item quantity="other">%d minutes</item>
+    </plurals>
+    <plurals name="duration_hours">
+        <item quantity="one">%d hour</item>
+        <item quantity="other">%d hours</item>
+    </plurals>
+    <plurals name="duration_days">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
+    <plurals name="cd_leader_pickups">
+        <item quantity="one">Rank %1$d, %2$s, %3$d pickup</item>
+        <item quantity="other">Rank %1$d, %2$s, %3$d pickups</item>
+    </plurals>
+    <string name="cd_leader_rating">Rank %1$d, %2$s, rated %3$s</string>
 
     <!-- Relative time — shared by chat timestamps (verbose) and the notification inbox (compact) -->
     <string name="time_just_now">Just now</string>

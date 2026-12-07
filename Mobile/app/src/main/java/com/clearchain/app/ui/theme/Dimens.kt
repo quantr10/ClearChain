@@ -208,6 +208,21 @@ val LegendDotSize = 10.dp
 /** The height of a bar measured against a scale (leaderboards, dispute reasons); no design-system token yet. */
 val MeterBarHeight = 6.dp
 
+/** The width of a dispute reason's bar on Stats; no design-system token yet. */
+val ReasonBarWidth = 72.dp
+
+/** The smallest width of a dispute reason's count, so the bars above and below line up; no design-system token yet. */
+val ReasonCountMinWidth = 20.dp
+
+/** The rank disc at the start of a leaderboard row; no design-system token yet. */
+val RankBadgeSize = 24.dp
+
+/** The organization's avatar on a leaderboard row; no design-system token yet. */
+val LeaderAvatarSize = 32.dp
+
+/** The border that marks the Stats card the admin dashboard opened; no design-system token yet. */
+val HighlightBorderWidth = 2.dp
+
 // ── Maps ─────────────────────────────────────────────────────────────────────
 
 /** Design system `map-pin`: a grocery's pin, and the location picker's. */

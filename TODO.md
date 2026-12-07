@@ -193,11 +193,11 @@ collector, which suspends until the snackbar goes. The channels have no buffer, 
 next `send` waits too: a navigation, a share or the code after the `send` runs about four seconds
 late. Browse, the location picker, listing details, Cart, the pickup form, My listings, Create listing,
 Edit listing, both request lists, request details, Inventory, item details, Profile, Account details,
-Change password, the public profile, the notification inbox and Analytics use
+Change password, the public profile, the notification inbox, Analytics and Stats use
 [`launchSnackbar`](Mobile/app/src/main/java/com/clearchain/app/presentation/components/ClearChainSnackbarHost.kt)
 instead. These collectors still wait:
 
-- **Admin:** `AdminAnalyticsScreen`, `TransactionsScreen`, `VerificationQueueScreen`
+- **Admin:** `TransactionsScreen`, `VerificationQueueScreen`
 - **Sign-in and first run:** `ForgotPasswordScreen`, `LoginScreen`, `RegisterScreen`,
   `EmailVerificationScreen`, `OnboardingScreen`, `PendingReviewScreen`
 - **Fix:** call `launchSnackbar(snackbarHostState, event.message)` in each collector. A screen that
@@ -291,6 +291,17 @@ which `NavGraph` opens once the user is past the sign-in screens.
 
 ## Deferred cleanups
 
+### The stats PDF writes durations in English
+
+[`AdminAnalyticsViewModel.writePdf`](Mobile/app/src/main/java/com/clearchain/app/presentation/admin/analytics/AdminAnalyticsViewModel.kt)
+writes the median time to resolve a dispute through `formatDuration` ("45m", "5h", "2d"), in a
+PDF that is otherwise in the app's language. The Stats screen writes the same figure in words
+through the `duration_minutes`, `duration_hours` and `duration_days` plurals ("2 days", "2 ngày").
+
+- **Fix:** have the PDF use the same plurals through `context.resources.getQuantityString`, and
+  drop `formatDuration`.
+- **Why deferred:** it changes the ViewModel, which the analytics redesign kept as it was.
+
 ### The NGO reputation endpoint has no caller
 
 [`OrganizationsController.GetNgoReputation`](Backend/ClearChain.API/Controllers/OrganizationsController.cs)
@@ -362,18 +373,6 @@ disputes, which neither event changes.
 
 - **Fix:** reload only the statistics on those two events, but keep the spinner, the one-load-at-a-time
   lock and the partial-failure snackbar that `loadAndReport` provides.
-
-## Design decisions
-
-### Dispute outcomes: bar or donut
-
-`ShareBar` ([`AdminAnalyticsScreen.kt:332`](Mobile/app/src/main/java/com/clearchain/app/presentation/admin/analytics/AdminAnalyticsScreen.kt#L332))
-rebuilds the split bar and legend that `DonutChart` in `components/AnalyticsCharts.kt` already
-provides, and the Organizations card below it uses a donut.
-
-- **If the bar is wanted:** move `ShareBar` into `AnalyticsCharts.kt` and share the legend row
-  with `DonutLegend`.
-- **Otherwise:** use `DonutChart`.
 
 ## Minor
 

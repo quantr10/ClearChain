@@ -340,7 +340,7 @@
     <plurals name="admin_completion_detail">
         <item quantity="other">%1$d trong %2$d yêu cầu đã hoàn thành</item>
     </plurals>
-    <string name="section_request_status_breakdown">Phân tích trạng thái yêu cầu</string>
+    <string name="section_request_status_breakdown">Yêu cầu</string>
     <string name="org_type_groceries">Cửa hàng thực phẩm</string>
     <string name="org_type_ngos">NGO</string>
 
@@ -810,7 +810,7 @@
     <string name="snack_item_added">Đã thêm vào giỏ hàng</string>
     <string name="snack_new_admin_notification">%1$s mới: %2$s</string>
     <string name="snack_new_transaction">Giao dịch: %1$s</string>
-    <string name="snack_new_dispute">Khiếu nại mới: %1$s từ %2$s</string>
+    <string name="snack_new_dispute">Tranh chấp mới: %1$s từ %2$s</string>
     <string name="snack_new_registration">%1$s mới đăng ký: %2$s</string>
     <string name="snack_org_approved">Đã duyệt tổ chức</string>
     <string name="snack_org_rejected">Đã từ chối tổ chức</string>
@@ -1092,9 +1092,9 @@
     <string name="stats_analytics_title">Thống kê &amp; Phân tích</string>
     <string name="action_retry">Thử lại</string>
 
-    <string name="section_quality">Khiếu nại</string>
-    <string name="quality_disputes">Khiếu nại đã mở</string>
-    <string name="quality_no_data">Chưa có khiếu nại nào.</string>
+    <string name="section_quality">Tranh chấp</string>
+    <string name="quality_disputes">Tranh chấp đã mở</string>
+    <string name="quality_no_data">Chưa có tranh chấp nào.</string>
 
     <string name="chart_no_organizations">Chưa có tổ chức nào đăng ký.</string>
 
@@ -1107,7 +1107,7 @@
         <item quantity="other">Chỉ xếp hạng các tổ chức nhận ít nhất %1$d lượt đánh giá.</item>
     </plurals>
 
-    <!-- Thống kê admin: khiếu nại -->
+    <!-- Thống kê admin: tranh chấp -->
     <string name="quality_dispute_reasons_title">Lý do</string>
     <string name="quality_dispute_status_title">Trạng thái</string>
     <string name="quality_outcome_ngo_short">Có lợi cho NGO</string>
@@ -1118,7 +1118,27 @@
 
     <!-- Thống kê admin: báo cáo PDF -->
     <string name="pdf_leaderboard_heading">%1$s · %2$s</string>
-    <string name="pdf_dispute_rate">Tỷ lệ khiếu nại</string>
+    <string name="pdf_dispute_rate">Tỷ lệ tranh chấp</string>
+    <string name="quality_summary">%1$s trên %2$s</string>
+    <plurals name="quality_dispute_count">
+        <item quantity="other">%d tranh chấp</item>
+    </plurals>
+    <plurals name="quality_completed_pickup_count">
+        <item quantity="other">%d lượt lấy hàng đã hoàn thành</item>
+    </plurals>
+    <plurals name="duration_minutes">
+        <item quantity="other">%d phút</item>
+    </plurals>
+    <plurals name="duration_hours">
+        <item quantity="other">%d giờ</item>
+    </plurals>
+    <plurals name="duration_days">
+        <item quantity="other">%d ngày</item>
+    </plurals>
+    <plurals name="cd_leader_pickups">
+        <item quantity="other">Hạng %1$d, %2$s, %3$d lượt lấy hàng</item>
+    </plurals>
+    <string name="cd_leader_rating">Hạng %1$d, %2$s, đánh giá %3$s</string>
 
     <!-- ── Thống kê admin: các chuỗi trước đây chỉ có bản tiếng Anh ── -->
     <string name="stats_unavailable">Chưa có số liệu</string>
