@@ -10,11 +10,14 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import com.clearchain.app.R
 import com.clearchain.app.data.remote.dto.ActivityItemData
 import com.clearchain.app.ui.theme.Alpha
+import com.clearchain.app.ui.theme.ListGap
 import com.clearchain.app.ui.theme.SparklineHeight
 import com.clearchain.app.ui.theme.TileGap
 import java.time.LocalDate
@@ -22,50 +25,35 @@ import java.time.OffsetDateTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import kotlin.math.roundToInt
 
 /**
- * Aggregates activity items into daily counts for the last [days] days, ending today — the same
- * window the activity endpoint filters to, so the sparkline and the list below it always cover
- * the same span. Returns a list of (dayLabel, count) from oldest to newest. [labelPattern]
- * controls how each day is labeled — the default "EEE" (Mon, Tue, …) reads fine over a week but
- * repeats every 7 days, so a longer trend should pass a date pattern like "MMM d" instead.
+ * Aggregates activity items into daily counts for the last [days] days, ending today — the same window the activity
+ * endpoint filters to, so the sparkline and the list below it always cover the same span. Returns (label, count) pairs
+ * from oldest to newest, each day labelled by [labelOf]. The default, the weekday's short name ("Mon", "Th 2"), suits a
+ * week but repeats every seven days, so a longer trend passes `DateTimeUtils::formatShortDate` instead.
  */
 fun buildDailyActivityCounts(
     activities: List<ActivityItemData>,
     days: Int = 7,
-    labelPattern: String = "EEE"
+    labelOf: (LocalDate) -> String = ::weekdayLabel
 ): List<Pair<String, Int>> {
-    val dateFormatter = DateTimeFormatter.ISO_LOCAL_DATE
-    val labelFormatter = DateTimeFormatter.ofPattern(labelPattern, Locale.getDefault())
-    val parsedDates = activities.mapNotNull { parseActivityDate(it.timestamp) }
     val endDate = LocalDate.now()
     val startDate = endDate.minusDays((days - 1).toLong())
+    val dates = (0 until days).map { startDate.plusDays(it.toLong()) }
+    val counts = dates.associateWith { 0 }.toMutableMap()
 
-    val counts = mutableMapOf<String, Int>()
-    val keys = mutableListOf<String>()
-    for (i in 0 until days) {
-        val date = startDate.plusDays(i.toLong())
-        val key = date.format(dateFormatter)
-        counts[key] = 0
-        keys.add(key)
-    }
+    val parsedDates = activities.mapNotNull { parseActivityDate(it.timestamp) }
+    parsedDates.forEach { date -> counts[date]?.let { counts[date] = it + 1 } }
+    // Timestamps that never parse still count, on today, rather than leaving the chart flat.
+    if (parsedDates.isEmpty() && activities.isNotEmpty()) counts[endDate] = activities.size
 
-    parsedDates.forEach { date ->
-        val key = date.format(dateFormatter)
-        if (counts.containsKey(key)) counts[key] = (counts[key] ?: 0) + 1
-    }
-
-    if (parsedDates.isEmpty() && activities.isNotEmpty()) {
-        counts[keys.last()] = activities.size
-    }
-
-    return keys.map { key ->
-        val label = runCatching {
-            LocalDate.parse(key, dateFormatter).format(labelFormatter)
-        }.getOrDefault(key.takeLast(2))
-        label to (counts[key] ?: 0)
-    }
+    return dates.map { labelOf(it) to (counts[it] ?: 0) }
 }
+
+/** A day's short weekday name in the app's language ("Mon", "Th 2"). */
+private fun weekdayLabel(date: LocalDate): String =
+    date.format(DateTimeFormatter.ofPattern(WEEKDAY_PATTERN, Locale.getDefault()))
 
 private fun parseActivityDate(timestamp: String): LocalDate? {
     val offsetDate = runCatching {
@@ -79,17 +67,16 @@ private fun parseActivityDate(timestamp: String): LocalDate? {
 }
 
 /**
- * A smoothed line of daily counts with the days under it. [title] and [periodLabel] form an
- * optional header row; a dashboard leaves both out and titles its section instead. With empty
- * [data] there's nothing to draw; with only zeros the card says there's no data yet.
+ * A smoothed line of daily counts with the days under it. With empty [data] there's nothing to draw; with only zeros the
+ * card says there's no data yet. [labelCount] day labels show under the line when they fit (see [DayLabels]). With a
+ * [summary], the whole chart reads to screen readers as that one sentence; without one, only the day labels are silent.
  */
 @Composable
 fun ActivitySparklineCard(
     data: List<Pair<String, Int>>,
     modifier: Modifier = Modifier,
-    title: String? = null,
-    periodLabel: String? = null,
-    maxLabels: Int = 7
+    labelCount: Int = 7,
+    summary: String? = null
 ) {
     if (data.isEmpty()) return
     val lineColor = MaterialTheme.colorScheme.primary
@@ -100,33 +87,11 @@ fun ActivitySparklineCard(
     val maxVal = data.maxOf { it.second }.coerceAtLeast(1).toFloat()
 
     Column(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .then(if (summary != null) Modifier.clearAndSetSemantics { contentDescription = summary } else Modifier),
         verticalArrangement = Arrangement.spacedBy(TileGap)
     ) {
-        if (title != null || periodLabel != null) {
-            Row(
-                Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                title?.let {
-                    Text(
-                        text = it,
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                }
-                periodLabel?.let {
-                    Text(
-                        text = it,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
-        }
-
         Canvas(
             modifier = Modifier
                 .fillMaxWidth()
@@ -141,8 +106,8 @@ fun ActivitySparklineCard(
 
             fun xAt(i: Int) = i * stepX
             fun yAt(v: Int): Float {
-                val normalized = if (hasData) v / maxVal else 0.18f
-                return h - normalized * h * 0.85f - h * 0.05f
+                val normalized = if (hasData) v / maxVal else FLAT_LINE_FRACTION
+                return h - normalized * h * PLOT_HEIGHT_FRACTION - h * BOTTOM_MARGIN_FRACTION
             }
 
             val fillPath = Path().apply {
@@ -175,16 +140,16 @@ fun ActivitySparklineCard(
             drawPath(
                 linePath,
                 color = if (hasData) lineColor else lineColor.copy(alpha = Alpha.SparklineMuted),
-                style = Stroke(width = 3f)
+                style = Stroke(width = LINE_STROKE_PX)
             )
 
             data.forEachIndexed { i, (_, v) ->
                 drawCircle(
                     color = if (hasData) dotColor else dotColor.copy(alpha = Alpha.SparklineMuted),
-                    radius = 5f,
+                    radius = DOT_RADIUS_PX,
                     center = Offset(xAt(i), yAt(v))
                 )
-                drawCircle(color = dotFill, radius = 3f, center = Offset(xAt(i), yAt(v)))
+                drawCircle(color = dotFill, radius = DOT_HOLE_RADIUS_PX, center = Offset(xAt(i), yAt(v)))
             }
         }
 
@@ -197,19 +162,26 @@ fun ActivitySparklineCard(
             )
         }
 
-        // Day labels — sampled down to at most maxLabels so a long trend (e.g. 30 days)
-        // doesn't cram one label per point. Laid out as just the sampled labels spread
-        // across the full width (not one box per raw data point) so a longer label like
-        // "Aug 11" always has room to sit on a single line instead of wrapping into a
-        // slot as narrow as 1/30th of the card.
-        val n = data.size
-        val stride = (n / maxLabels.coerceAtLeast(1)).coerceAtLeast(1)
-        val visibleLabels = data.filterIndexed { i, _ -> i % stride == 0 || i == n - 1 }.map { it.first }
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            visibleLabels.forEach { label ->
+        DayLabels(labels = data.map { it.first }, labelCount = labelCount)
+    }
+}
+
+/**
+ * The day labels under the line: [labelCount] of them, spaced evenly and always including the first day and the last,
+ * or, when those don't fit on one line at the current text size, the most that do, down to the first and last. The first
+ * sits at the start edge, the last at the end edge and the rest evenly between. Silent to screen readers: they're axis
+ * ticks, and the chart's summary says what the chart shows.
+ */
+@Composable
+private fun DayLabels(labels: List<String>, labelCount: Int) {
+    if (labels.isEmpty()) return
+    val most = labelCount.coerceIn(1, labels.size)
+    Layout(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clearAndSetSemantics {},
+        content = {
+            labels.forEach { label ->
                 Text(
                     text = label,
                     style = MaterialTheme.typography.labelSmall,
@@ -219,5 +191,54 @@ fun ActivitySparklineCard(
                 )
             }
         }
+    ) { measurables, constraints ->
+        val loose = constraints.copy(minWidth = 0, minHeight = 0)
+        val placeables = measurables.map { it.measure(loose) }
+        val gap = ListGap.roundToPx()
+        val width = constraints.maxWidth
+
+        fun widthOf(indices: List<Int>) = indices.sumOf { placeables[it].width } + gap * (indices.size - 1)
+
+        val chosen = (most downTo 2).asSequence()
+            .map { labelIndices(labels.size, it) }
+            .firstOrNull { widthOf(it) <= width }
+            ?: labelIndices(labels.size, minOf(most, 2))
+
+        val height = chosen.maxOf { placeables[it].height }
+        layout(width, height) {
+            if (chosen.size == 1) {
+                placeables[chosen.first()].placeRelative(0, 0)
+                return@layout
+            }
+            val space = ((width - chosen.sumOf { placeables[it].width }) / (chosen.size - 1)).coerceAtLeast(0)
+            var x = 0
+            chosen.forEach { index ->
+                placeables[index].placeRelative(x, 0)
+                x += placeables[index].width + space
+            }
+        }
     }
 }
+
+/** [count] indices spread evenly over [size] points, always including the first and, from two on, the last. */
+private fun labelIndices(size: Int, count: Int): List<Int> =
+    if (count <= 1) {
+        listOf(0)
+    } else {
+        (0 until count).map { i -> (i * (size - 1).toFloat() / (count - 1)).roundToInt() }.distinct()
+    }
+
+private const val WEEKDAY_PATTERN = "EEE"
+
+/** Where a chart with only zeros draws its flat line, as a share of the plot's height. */
+private const val FLAT_LINE_FRACTION = 0.18f
+
+/** The share of the canvas's height the line may use. */
+private const val PLOT_HEIGHT_FRACTION = 0.85f
+
+/** The space kept under the lowest point, as a share of the canvas's height. */
+private const val BOTTOM_MARGIN_FRACTION = 0.05f
+
+private const val LINE_STROKE_PX = 3f
+private const val DOT_RADIUS_PX = 5f
+private const val DOT_HOLE_RADIUS_PX = 3f

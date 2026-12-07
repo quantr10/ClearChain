@@ -1,6 +1,7 @@
 package com.clearchain.app.util
 
 import android.content.Context
+import android.text.format.DateFormat
 import com.clearchain.app.R
 import java.time.DateTimeException
 import java.time.Duration
@@ -24,6 +25,7 @@ object DateTimeUtils {
 
     private const val ISO_DATE_LENGTH = 10
     private const val DISPLAY_TIME_FORMAT = "HH:mm"
+    private const val SHORT_DATE_SKELETON = "MMMd"
     private const val SECONDS_PER_MINUTE = 60L
     private const val MINUTES_PER_HOUR = 60L
     private const val HOURS_PER_DAY = 24L
@@ -44,6 +46,17 @@ object DateTimeUtils {
             }
         }
         return toLocal(isoDate)?.format(formatter) ?: isoDate
+    }
+
+    /**
+     * Writes a day without its year, in the app language's own order: "Oct 12" in English, "12 thg 10" in Vietnamese.
+     * For chart labels and other places too narrow for [formatDate].
+     */
+    fun formatShortDate(date: LocalDate): String {
+        // Built on each call, because the default locale moves with the app's language.
+        val locale = Locale.getDefault()
+        val pattern = DateFormat.getBestDateTimePattern(locale, SHORT_DATE_SKELETON)
+        return date.format(DateTimeFormatter.ofPattern(pattern, locale))
     }
 
     /** Writes the local time of an ISO date-time in 24-hour form ("19:31"). Anything else comes back as it is. */

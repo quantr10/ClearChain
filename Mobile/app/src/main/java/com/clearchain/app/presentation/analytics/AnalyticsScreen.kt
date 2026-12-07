@@ -33,6 +33,7 @@ import com.clearchain.app.ui.theme.BrandGreen
 import com.clearchain.app.ui.theme.ScreenHPadding
 import com.clearchain.app.ui.theme.ScreenPadding
 import com.clearchain.app.ui.theme.StatusColors
+import com.clearchain.app.util.DateTimeUtils
 import com.clearchain.app.util.UiEvent
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -240,12 +241,19 @@ private fun GroceryAnalytics(s: DashboardStatsData, activities: List<ActivityIte
 /** The 30-day activity sparkline, shared by both roles. */
 @Composable
 private fun ActivityTrendSection(activities: List<ActivityItemData>) {
-    SectionCard(title = "") {
+    SectionCard(
+        title = stringResource(R.string.analytics_activity_trend),
+        action = {
+            Text(
+                stringResource(R.string.analytics_last_30_days),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    ) {
         ActivitySparklineCard(
-            title = stringResource(R.string.analytics_activity_trend),
-            data = buildDailyActivityCounts(activities, days = 30, labelPattern = "MMM d"),
-            periodLabel = stringResource(R.string.analytics_last_30_days),
-            maxLabels = 6
+            data = buildDailyActivityCounts(activities, days = 30, labelOf = DateTimeUtils::formatShortDate),
+            labelCount = 3
         )
     }
 }
