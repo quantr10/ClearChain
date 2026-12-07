@@ -269,3 +269,11 @@ val EmptyStatePadding = 40.dp
 
 /** Design system `empty-action-min-width`: the smallest width of an empty state's button. */
 val EmptyActionMinWidth = 160.dp
+
+// ── Photo viewer and documents ───────────────────────────────────────────────
+
+/** The full-screen photo viewer's close icon; no design-system token yet. */
+val PhotoViewerCloseIconSize = 32.dp
+
+/** The height of a verification document's preview on the admin's review screen; no design-system token yet. */
+val DocumentPreviewHeight = 200.dp

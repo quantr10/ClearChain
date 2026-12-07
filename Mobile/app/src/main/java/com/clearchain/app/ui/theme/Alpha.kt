@@ -55,4 +55,7 @@ object Alpha {
 
     /** A menu row's trailing chevron or link icon, as on-surface-variant at this alpha. No design-system token. */
     val Chevron = 0.5f
+
+    /** The photo viewer's "Pinch to zoom" hint, as its content colour at this alpha; no design-system token yet. */
+    val PhotoViewerHint = 0.7f
 }

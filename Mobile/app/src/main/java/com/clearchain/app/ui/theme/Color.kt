@@ -94,6 +94,12 @@ object LabelColors {
     val Ink = Color.Black
 }
 
+/** The full-screen photo viewer's background, black in both themes like any photo viewer; no design-system token yet. */
+val PhotoViewerBackground = Color.Black
+
+/** The full-screen photo viewer's controls and hint, on [PhotoViewerBackground]; no design-system token yet. */
+val PhotoViewerContent = Color.White
+
 // ── Rating colors ────────────────────────────────────────────────────────────
 
 /**

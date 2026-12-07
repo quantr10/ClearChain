@@ -9,21 +9,29 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import coil.compose.AsyncImage
 import com.clearchain.app.R
+import com.clearchain.app.ui.theme.Alpha
+import com.clearchain.app.ui.theme.PhotoViewerBackground
+import com.clearchain.app.ui.theme.PhotoViewerCloseIconSize
+import com.clearchain.app.ui.theme.PhotoViewerContent
+import com.clearchain.app.ui.theme.ScreenHPadding
 
+/**
+ * A photo filling the screen on black, with pinch-to-zoom and a close button. Screen readers name it by
+ * [contentDescription], or as a proof photo when that's null.
+ */
 @Composable
 fun FullPhotoDialog(
     photoUrl: String,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    contentDescription: String? = null
 ) {
     var scale by remember { mutableFloatStateOf(1f) }
     var offsetX by remember { mutableFloatStateOf(0f) }
@@ -38,12 +46,12 @@ fun FullPhotoDialog(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(Color.Black)
+                .background(PhotoViewerBackground)
         ) {
             // Photo with pinch-to-zoom
             AsyncImage(
                 model = photoUrl,
-                contentDescription = stringResource(R.string.proof_photo),
+                contentDescription = contentDescription ?: stringResource(R.string.proof_photo),
                 modifier = Modifier
                     .fillMaxSize()
                     .graphicsLayer(
@@ -71,13 +79,13 @@ fun FullPhotoDialog(
                 onClick = onDismiss,
                 modifier = Modifier
                     .align(Alignment.TopEnd)
-                    .padding(16.dp)
+                    .padding(ScreenHPadding)
             ) {
                 Icon(
                     imageVector = Icons.Default.Close,
                     contentDescription = stringResource(R.string.close),
-                    tint = Color.White,
-                    modifier = Modifier.size(32.dp)
+                    tint = PhotoViewerContent,
+                    modifier = Modifier.size(PhotoViewerCloseIconSize)
                 )
             }
 
@@ -85,11 +93,11 @@ fun FullPhotoDialog(
             if (scale == 1f) {
                 Text(
                     text = stringResource(R.string.hint_pinch_to_zoom),
-                    color = Color.White.copy(alpha = 0.7f),
+                    color = PhotoViewerContent.copy(alpha = Alpha.PhotoViewerHint),
                     style = MaterialTheme.typography.bodySmall,
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
-                        .padding(16.dp)
+                        .padding(ScreenHPadding)
                 )
             }
         }
