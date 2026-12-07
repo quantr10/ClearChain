@@ -393,11 +393,18 @@
     <string name="org_type_ngos">NGOs</string>
 
     <!-- Analytics -->
-    <string name="analytics_listings_overview">Listings Overview</string>
-    <string name="analytics_inventory_status">Inventory Status</string>
+    <string name="analytics_listings_overview">Your listings</string>
+    <string name="analytics_inventory_status">Your inventory</string>
     <string name="analytics_impact">Impact</string>
     <string name="status_in_stock">In stock</string>
-    <string name="analytics_activity_trend">Activity Trend</string>
+    <string name="analytics_activity_trend">Activity</string>
+    <string name="analytics_your_requests">Your requests</string>
+    <string name="analytics_no_listings">No listings yet.</string>
+    <string name="analytics_no_inventory">Nothing in your inventory yet.</string>
+    <plurals name="analytics_activity_summary">
+        <item quantity="one">%d action in the last 30 days</item>
+        <item quantity="other">%d actions in the last 30 days</item>
+    </plurals>
     <string name="analytics_last_30_days">Last 30 days</string>
 
     <!-- Email Verification -->
@@ -517,7 +524,6 @@
         <item quantity="one">%1$d completed of %2$d total request</item>
         <item quantity="other">%1$d completed of %2$d total requests</item>
     </plurals>
-    <string name="analytics_pickup_completion_rate">Pickup completion rate</string>
 
     <!-- Admin Dashboard compound strings -->
 

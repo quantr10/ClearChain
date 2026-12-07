@@ -42,18 +42,6 @@ data class PublicProfileData(
 @Serializable
 data class PublicProfileResponse(val data: PublicProfileData)
 
-@SuppressLint("UnsafeOptInUsageError")
-@Serializable
-data class NgoReputationData(
-    val totalRequests: Int = 0,
-    val completedPickups: Int = 0,
-    val completionRate: Double = 0.0
-)
-
-@SuppressLint("UnsafeOptInUsageError")
-@Serializable
-data class NgoReputationResponse(val data: NgoReputationData)
-
 interface OrganizationApi {
 
     @GET("organizations/my/stats")
@@ -80,9 +68,6 @@ interface OrganizationApi {
 
     @GET("organizations/{id}/public")
     suspend fun getPublicProfile(@Path("id") id: String): PublicProfileResponse
-
-    @GET("organizations/{id}/reputation")
-    suspend fun getNgoReputation(@Path("id") id: String): NgoReputationResponse
 
     @Multipart
     @POST("organizations/avatar")

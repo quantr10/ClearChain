@@ -345,11 +345,17 @@
     <string name="org_type_ngos">NGO</string>
 
     <!-- Analytics -->
-    <string name="analytics_listings_overview">Tổng quan niêm yết</string>
-    <string name="analytics_inventory_status">Trạng thái kho</string>
+    <string name="analytics_listings_overview">Niêm yết của bạn</string>
+    <string name="analytics_inventory_status">Kho hàng của bạn</string>
     <string name="analytics_impact">Tác động</string>
     <string name="status_in_stock">Còn hàng</string>
-    <string name="analytics_activity_trend">Xu hướng hoạt động</string>
+    <string name="analytics_activity_trend">Hoạt động</string>
+    <string name="analytics_your_requests">Yêu cầu của bạn</string>
+    <string name="analytics_no_listings">Chưa có niêm yết nào.</string>
+    <string name="analytics_no_inventory">Kho hàng của bạn chưa có gì.</string>
+    <plurals name="analytics_activity_summary">
+        <item quantity="other">%d hoạt động trong 30 ngày qua</item>
+    </plurals>
     <string name="analytics_last_30_days">30 ngày qua</string>
 
     <!-- Email Verification -->
@@ -466,7 +472,6 @@
     <plurals name="analytics_completed_of_requests">
         <item quantity="other">%1$d hoàn thành trong %2$d yêu cầu</item>
     </plurals>
-    <string name="analytics_pickup_completion_rate">Tỷ lệ hoàn thành lấy hàng</string>
 
     <!-- Admin Dashboard compound strings -->
     <!-- Date range presets -->

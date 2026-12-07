@@ -335,40 +335,6 @@ fun ImpactStatCell(
     }
 }
 
-/** A single ratio against its limit, with the sentence that explains the number. */
-@Composable
-fun RateContent(
-    percent: Int,
-    description: String,
-    modifier: Modifier = Modifier,
-    goodThreshold: Int = 70,
-    barColor: Color? = null,
-    spacing: Dp = 8.dp
-) {
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(spacing)) {
-        LinearProgressIndicator(
-            progress = { percent / 100f },
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(6.dp)
-                .clip(RoundedCornerShape(3.dp)),
-            color = barColor
-                ?: if (percent >= goodThreshold) {
-                    com.clearchain.app.ui.theme.BrandGreen
-                } else {
-                    MaterialTheme.colorScheme.error
-                },
-            trackColor = MaterialTheme.colorScheme.surfaceVariant,
-            drawStopIndicator = {}
-        )
-        Text(
-            description,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-    }
-}
-
 /**
  * The six pickup-request statuses as bars, in pipeline order and always in the same
  * colours. Every screen that charts this breakdown - the admin report, and an NGO or

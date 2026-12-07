@@ -5,31 +5,25 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material3.*
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.*
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.clearchain.app.R
-import com.clearchain.app.data.remote.api.NgoReputationData
 import com.clearchain.app.data.remote.api.OrganizationApi
 import com.clearchain.app.data.remote.dto.ActivityItemData
 import com.clearchain.app.data.remote.dto.DashboardStatsData
-import com.clearchain.app.data.remote.dto.RequestStatusCounts
+import com.clearchain.app.data.remote.dto.InventoryStatusCounts
+import com.clearchain.app.data.remote.dto.ListingStatusCounts
 import com.clearchain.app.domain.model.OrganizationType
 import com.clearchain.app.domain.usecase.auth.GetCurrentUserUseCase
 import com.clearchain.app.presentation.components.*
-import com.clearchain.app.ui.theme.BrandGreen
+import com.clearchain.app.ui.theme.ListGap
 import com.clearchain.app.ui.theme.ScreenHPadding
 import com.clearchain.app.ui.theme.ScreenPadding
 import com.clearchain.app.ui.theme.StatusColors
@@ -48,7 +42,6 @@ data class AnalyticsState(
     val stats: DashboardStatsData? = null,
     val orgType: OrganizationType = OrganizationType.GROCERY,
     val activities: List<ActivityItemData> = emptyList(),
-    val ngoReputation: NgoReputationData? = null,
     val isLoading: Boolean = false,
     val isRefreshing: Boolean = false,
     val error: String? = null
@@ -87,22 +80,14 @@ class AnalyticsViewModel @Inject constructor(
             val orgType = user?.type ?: OrganizationType.GROCERY
             val stats = organizationApi.getMyStats()
 
-            // Supplementary sections degrade gracefully: if any of these fail, the core
-            // stats above still render — only the extra section they feed goes missing.
-            // 30 days to match the analytics activity-trend chart below.
-            val activities = runCatching { organizationApi.getMyActivity(days = 30).data }
+            // The activity feed only feeds the trend chart: if it fails, the rest still renders.
+            val activities = runCatching { organizationApi.getMyActivity(days = ACTIVITY_DAYS).data }
                 .getOrDefault(emptyList())
-            val reputation = if (orgType == OrganizationType.NGO && user != null) {
-                runCatching { organizationApi.getNgoReputation(user.id).data }.getOrNull()
-            } else {
-                null
-            }
             _state.update {
                 it.copy(
                     stats = stats.data,
                     orgType = orgType,
                     activities = activities,
-                    ngoReputation = reputation,
                     isLoading = false
                 )
             }
@@ -122,7 +107,10 @@ class AnalyticsViewModel @Inject constructor(
 
 // ── Screen ───────────────────────────────────────────────────────────────────
 
-@OptIn(ExperimentalMaterial3Api::class)
+/**
+ * A grocery's or an NGO's track record: what its food has added up to, how its requests end, how busy the last 30 days
+ * were, and where its listings or inventory stand. The dashboard covers today and this week; this covers the long view.
+ */
 @Composable
 fun AnalyticsScreen(
     onNavigateBack: () -> Unit,
@@ -132,13 +120,13 @@ fun AnalyticsScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     LaunchedEffect(Unit) {
         viewModel.uiEvent.collect { event ->
-            if (event is UiEvent.ShowSnackbar) snackbarHostState.showSnackbar(event.message)
+            if (event is UiEvent.ShowSnackbar) launchSnackbar(snackbarHostState, event.message)
         }
     }
 
     Scaffold(
         snackbarHost = { ClearChainSnackbarHost(snackbarHostState) },
-        containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
+        containerColor = MaterialTheme.colorScheme.background
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
             ScreenTitleRow(
@@ -150,26 +138,22 @@ fun AnalyticsScreen(
                 if (state.isLoading && state.stats == null) {
                     LoadingState(Modifier.fillMaxSize())
                 } else {
+                    // Pull is off on an error: the empty state's Retry does that job.
                     HapticPullToRefreshBox(
                         isRefreshing = state.isRefreshing,
-                        onRefresh = viewModel::refresh
+                        onRefresh = viewModel::refresh,
+                        enabled = state.stats != null
                     ) {
                         Column(
                             modifier = Modifier
                                 .fillMaxSize()
                                 .verticalScroll(rememberScrollState())
                                 .padding(ScreenPadding),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                            verticalArrangement = Arrangement.spacedBy(ListGap)
                         ) {
                             val s = state.stats
                             if (s != null) {
-                                // Each role orders its own sections, the activity trend
-                                // included, so neither is stuck with the other's layout.
-                                if (state.orgType == OrganizationType.GROCERY) {
-                                    GroceryAnalytics(s, state.activities)
-                                } else {
-                                    NgoAnalytics(s, state.ngoReputation, state.activities)
-                                }
+                                AnalyticsContent(s, state.orgType, state.activities)
                             } else if (state.error != null) {
                                 EmptyState(
                                     icon = Icons.Default.BarChart,
@@ -179,7 +163,6 @@ fun AnalyticsScreen(
                                     onAction = viewModel::refresh
                                 )
                             }
-                            Spacer(Modifier.height(12.dp))
                         }
                     }
                 }
@@ -188,60 +171,48 @@ fun AnalyticsScreen(
     }
 }
 
+/** The four cards, in the same order for both roles; only the last one differs. */
 @Composable
-private fun GroceryAnalytics(s: DashboardStatsData, activities: List<ActivityItemData>) {
-    AnalyticsImpactSection(
-        kgSaved = s.foodSaved,
-        mealsEstimate = s.mealsEstimate,
-        co2Estimate = s.co2EstimateKg
-    )
-
-    // Collected listings are deleted on pickup, so this ring covers what has *not* moved
-    // rather than everything the store ever offered.
-    val listingRing = s.listingStatus
-    SectionCard(stringResource(R.string.analytics_listings_overview)) {
-        DonutChart(
-            slices = listOf(
-                BarData(stringResource(R.string.status_active), listingRing.open, StatusColors.Available),
-                BarData(stringResource(R.string.stat_reserved), listingRing.reserved, StatusColors.Reserved),
-                BarData(stringResource(R.string.status_expired), listingRing.expired, StatusColors.Expired)
-            ),
-            centerValue = listingRing.total.toString(),
-            centerLabel = stringResource(R.string.stat_total)
+private fun AnalyticsContent(
+    s: DashboardStatsData,
+    orgType: OrganizationType,
+    activities: List<ActivityItemData>
+) {
+    DashboardSection(title = stringResource(R.string.analytics_impact)) {
+        ImpactSummaryRow(
+            kgSaved = s.foodSaved,
+            mealsEstimate = s.mealsEstimate,
+            co2EstimateKg = s.co2EstimateKg
         )
     }
 
-    ActivityTrendSection(activities)
-
-    val pickupTotal = s.completed + s.pendingRequests
-    val pickupCompletionRate = if (pickupTotal > 0) (s.completed.toFloat() / pickupTotal * 100).toInt() else 0
-    SectionCard(
-        title = stringResource(R.string.analytics_pickup_completion_rate),
-        action = {
-            Text(
-                "$pickupCompletionRate%",
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = 14.sp,
-                color = if (pickupCompletionRate >= 70) BrandGreen else MaterialTheme.colorScheme.error
-            )
-        },
-        contentSpacing = RATE_CARD_SPACING
-    ) {
-        RateContent(
-            percent = pickupCompletionRate,
-            description = pluralStringResource(R.plurals.analytics_completed_of_requests, pickupTotal, s.completed, pickupTotal),
-            spacing = RATE_CARD_SPACING
+    val requests = s.requestStatus
+    DashboardSection(title = stringResource(R.string.analytics_your_requests)) {
+        RequestsRing(
+            pending = requests.pending,
+            approved = requests.approved,
+            ready = requests.ready,
+            completed = requests.completed,
+            cancelled = requests.cancelled,
+            rejected = requests.rejected
         )
     }
 
-    RequestStatusSection(s.requestStatus)
+    ActivitySection(activities)
+
+    if (orgType == OrganizationType.GROCERY) {
+        ListingsSection(s.listingStatus)
+    } else {
+        InventorySection(s.inventoryStatus)
+    }
 }
 
-/** The 30-day activity sparkline, shared by both roles. */
+/** The last 30 days as a sparkline, read to screen readers as one sentence ("4 actions in the last 30 days"). */
 @Composable
-private fun ActivityTrendSection(activities: List<ActivityItemData>) {
-    SectionCard(
+private fun ActivitySection(activities: List<ActivityItemData>) {
+    val days = buildDailyActivityCounts(activities, days = ACTIVITY_DAYS, labelOf = DateTimeUtils::formatShortDate)
+    val total = days.sumOf { it.second }
+    DashboardSection(
         title = stringResource(R.string.analytics_activity_trend),
         action = {
             Text(
@@ -252,109 +223,64 @@ private fun ActivityTrendSection(activities: List<ActivityItemData>) {
         }
     ) {
         ActivitySparklineCard(
-            data = buildDailyActivityCounts(activities, days = 30, labelOf = DateTimeUtils::formatShortDate),
-            labelCount = 3
-        )
-    }
-}
-
-@Composable
-private fun NgoAnalytics(
-    s: DashboardStatsData,
-    reputation: NgoReputationData?,
-    activities: List<ActivityItemData>
-) {
-    AnalyticsImpactSection(
-        kgSaved = s.foodSaved,
-        mealsEstimate = s.mealsEstimate,
-        co2Estimate = s.co2EstimateKg
-    )
-
-    // A ring, not bars: these three are parts of one whole, all of it food this NGO holds.
-    val inventory = s.inventoryStatus
-    SectionCard(stringResource(R.string.analytics_inventory_status)) {
-        DonutChart(
-            slices = listOf(
-                BarData(stringResource(R.string.status_in_stock), inventory.active, StatusColors.Available),
-                BarData(stringResource(R.string.status_distributed), inventory.distributed, StatusColors.Distributed),
-                BarData(stringResource(R.string.status_expired), inventory.expired, StatusColors.Expired)
-            ),
-            centerValue = inventory.total.toString(),
-            centerLabel = stringResource(R.string.stat_total)
-        )
-    }
-
-    ActivityTrendSection(activities)
-
-    // Prefer the server-computed, all-time reputation numbers (also shown to groceries
-    // reviewing this NGO); fall back to a local estimate if that call failed.
-    val fallbackTotal = s.totalCompleted + s.activeRequests
-    val fallbackRate = if (fallbackTotal > 0) (s.totalCompleted.toFloat() / fallbackTotal * 100).toInt() else 0
-    val completionRate = reputation?.completionRate?.toInt() ?: fallbackRate
-    val totalRequests = reputation?.totalRequests ?: fallbackTotal
-    val completedRequests = reputation?.completedPickups ?: s.totalCompleted
-
-    SectionCard(
-        title = stringResource(R.string.analytics_pickup_completion_rate),
-        action = {
-            Text(
-                "$completionRate%",
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = 14.sp,
-                color = if (completionRate >= 70) BrandGreen else MaterialTheme.colorScheme.error
-            )
-        },
-        contentSpacing = RATE_CARD_SPACING
-    ) {
-        RateContent(
-            percent = completionRate,
-            description = pluralStringResource(R.plurals.analytics_completed_of_requests, totalRequests, completedRequests, totalRequests),
-            spacing = RATE_CARD_SPACING
-        )
-    }
-
-    RequestStatusSection(s.requestStatus)
-}
-
-/**
- * Request status breakdown — the same chart the admin report shows, scoped to the one
- * organization looking at it.
- */
-
-@Composable
-private fun RequestStatusSection(status: RequestStatusCounts) {
-    if (status.total == 0) return
-
-    SectionCard(stringResource(R.string.section_request_status_breakdown)) {
-        ColumnBarChart(
-            bars = requestStatusBars(
-                pending = status.pending,
-                approved = status.approved,
-                ready = status.ready,
-                completed = status.completed,
-                cancelled = status.cancelled,
-                rejected = status.rejected
-            )
+            data = days,
+            labelCount = ACTIVITY_LABELS,
+            summary = pluralStringResource(R.plurals.analytics_activity_summary, total, total)
         )
     }
 }
 
 /**
- * Impact section, shared by GroceryAnalytics and NgoAnalytics: food saved, meals saved and
- * CO₂ reduced as three ImpactStatCell columns.
+ * A store's listings as they stand. Collected listings are deleted on pickup, so the ring covers the listings that
+ * haven't been picked up: on offer, held, or left over.
  */
-
 @Composable
-private fun AnalyticsImpactSection(kgSaved: Int, mealsEstimate: Int, co2Estimate: Int) {
-    SectionCard(stringResource(R.string.analytics_impact)) {
-        ImpactSummaryRow(
-            kgSaved = kgSaved,
-            mealsEstimate = mealsEstimate,
-            co2EstimateKg = co2Estimate
-        )
+private fun ListingsSection(status: ListingStatusCounts) {
+    DashboardSection(title = stringResource(R.string.analytics_listings_overview)) {
+        if (status.total == 0) {
+            ChartEmptyNote(stringResource(R.string.analytics_no_listings))
+        } else {
+            DonutChart(
+                slices = listOf(
+                    BarData(stringResource(R.string.status_active), status.open, StatusColors.Available),
+                    BarData(stringResource(R.string.stat_reserved), status.reserved, StatusColors.Reserved),
+                    BarData(stringResource(R.string.status_expired), status.expired, StatusColors.Expired),
+                    // On a badge Archived shares Expired's grey; side by side in a ring the two would read as one.
+                    BarData(
+                        stringResource(R.string.status_archived),
+                        status.archived,
+                        MaterialTheme.colorScheme.outline
+                    )
+                ),
+                centerValue = status.total.toString(),
+                centerLabel = stringResource(R.string.stat_total)
+            )
+        }
     }
 }
 
-/** Matches the rhythm of [WeeklyGoalCard], which the rate cards sit alongside. */
-private val RATE_CARD_SPACING = 12.dp
+/** What an NGO holds: on the shelf, handed on, or spoiled before it could be. */
+@Composable
+private fun InventorySection(status: InventoryStatusCounts) {
+    DashboardSection(title = stringResource(R.string.analytics_inventory_status)) {
+        if (status.total == 0) {
+            ChartEmptyNote(stringResource(R.string.analytics_no_inventory))
+        } else {
+            DonutChart(
+                slices = listOf(
+                    BarData(stringResource(R.string.status_in_stock), status.active, StatusColors.Available),
+                    BarData(stringResource(R.string.status_distributed), status.distributed, StatusColors.Distributed),
+                    BarData(stringResource(R.string.status_expired), status.expired, StatusColors.Expired)
+                ),
+                centerValue = status.total.toString(),
+                centerLabel = stringResource(R.string.stat_total)
+            )
+        }
+    }
+}
+
+/** The activity window, the same for the feed the ViewModel loads and the chart drawn from it. */
+private const val ACTIVITY_DAYS = 30
+
+/** The chart's date labels: the first day, the middle day and today. */
+private const val ACTIVITY_LABELS = 3
