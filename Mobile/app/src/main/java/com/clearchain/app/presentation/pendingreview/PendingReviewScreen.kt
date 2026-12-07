@@ -212,7 +212,7 @@ private fun HelpAndLogOut(
     enabled: Boolean,
     loggingOut: Boolean
 ) {
-    val helpLabel = stringResource(R.string.help)
+    val helpLabel = stringResource(R.string.label_help_faq)
     val logoutLabel = stringResource(R.string.pending_review_logout)
     val measurer = rememberTextMeasurer()
     val labelStyle = MaterialTheme.typography.labelSmall

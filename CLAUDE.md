@@ -225,6 +225,10 @@ The package is `com.clearchain.app`, split into `data` / `domain` / `presentatio
     less than half the width. `ActivityItemData.route()` says what a row opens (the request, listing or
     inventory item), and `pickupRequestStatusOf(key)` reads the API's lowercase status key, for today's
     pickups too.
+  - **Help.** `faqGroupsFor(role)` (`help/FaqContent.kt`) gives the reader's role's groups, then "Your
+    account"; an organization on Pending review gets the same list. Each question is a folding row,
+    read with "Collapsed" or "Expanded". The answers name the app's real buttons, so renaming a
+    button means rewording its answer in both strings files.
   - **Inbox.** Notifications are grouped by the day they arrived ("Today", "Yesterday", then the date),
     each day a heading over a card of rows. A row is written by `notificationText` and laid out like
     an activity row; an unread row is tinted, bold and dotted, and read as "Unread". Each row opens

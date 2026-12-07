@@ -14,13 +14,15 @@ fun dialPhone(context: Context, phone: String) {
     }
 }
 
-/** Opens an email composer addressed to [email], with an optional [subject] pre-filled. */
-fun sendEmail(context: Context, email: String, subject: String? = null) {
+/**
+ * Opens an email composer addressed to [email], with an optional [subject] pre-filled. Returns false when no app could
+ * open it, so a caller can say so.
+ */
+fun sendEmail(context: Context, email: String, subject: String? = null): Boolean =
     runCatching {
         context.startActivity(
             Intent(Intent.ACTION_SENDTO, "mailto:$email".toUri()).apply {
                 subject?.let { putExtra(Intent.EXTRA_SUBJECT, it) }
             }
         )
-    }
-}
+    }.isSuccess
